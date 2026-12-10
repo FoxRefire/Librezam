@@ -3,6 +3,7 @@ import { auddGuess } from "/backendModules/auddGuess.js"
 import { acrGuess } from "/backendModules/acrGuess.js"
 import { tencentGuess } from "/backendModules/tencentGuess.js"
 import { neteaseGuess } from "/backendModules/neteaseGuess.js"
+import { kugouGuess } from "/backendModules/kugouGuess.js"
 import { STREAMING_PROVIDERS } from "/common/streamingProviders.js"
 
 export async function Recognize(audio, backend) {
@@ -23,6 +24,9 @@ export async function Recognize(audio, backend) {
             break
         case "netease":
             backendCall = neteaseGuess
+            break
+        case "kugou":
+            backendCall = kugouGuess
             break
     }
 

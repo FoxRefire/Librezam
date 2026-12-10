@@ -7,6 +7,7 @@ import { t } from "./i18n.js"
         { key: 'acr', label: 'ACRCloud' },
         { key: 'tencent', label: 'Tencent' },
         { key: 'netease', label: 'NetEase' },
+        { key: 'kugou', label: 'Kugou' },
     ];
 
     const defaultFallbackRules = Defaults.fallbackRules

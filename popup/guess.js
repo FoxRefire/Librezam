@@ -2,7 +2,6 @@ import { Recognize } from "/backendModules/Recognize.js"
 import { getStorage, setStorage } from "../common/storageHelper.js"
 import { t } from "./i18n.js"
 import { STREAMING_PROVIDERS } from "../common/streamingProviders.js"
-import { startVisualizer, stopVisualizer, attachStream } from "./visualizer.js"
 
 let isBusy = false
 
@@ -25,7 +24,6 @@ function init() {
 // UI state: "idle" | "listening" | "result" | "error"
 function setState(state) {
     document.body.dataset.state = state
-    if (state !== "listening") stopVisualizer()
 }
 
 function menuController() {
@@ -72,7 +70,6 @@ async function startTabRecognition() {
 async function runTabRecognition() {
     getTabId.tabId = null
     showStatus(t("listening"))
-    startVisualizer()
 
     let fallbackRules = await getStorage("fallbackRules")
     let times = Object.keys(fallbackRules).map(t => Number(t))
@@ -146,8 +143,6 @@ async function recordFromTabCapture(times) {
                     return reject(chrome.runtime.lastError || new Error("Stream capture failed"))
                 }
                 
-                attachStream(stream)
-
                 // To prevent muting the tab, play the audio through a new AudioContext
                 const audioContext = new AudioContext()
                 const source = audioContext.createMediaStreamSource(stream)
@@ -370,8 +365,7 @@ async function deleteHistoryItem(index) {
 }
 
 async function recordAudiosInTab(times){
-    // levels: ask the page to send live audio levels for the equalizer
-    return await sendMessagePromises({action: "Record", times: times, levels: true})
+    return await sendMessagePromises({action: "Record", times: times})
 }
 
 async function getNextRecorded() {
@@ -573,7 +567,6 @@ async function startMicRecognition() {
     isBusy = true
     try {
         showStatus(t("listening"))
-        startVisualizer()
 
         // Get fallback rules
         let fallbackRules = await getStorage("fallbackRules")
@@ -616,7 +609,6 @@ async function recordFromMicrophone(times) {
             throw new Error("Microphone access denied")
         }
         const stream = await navigator.mediaDevices.getUserMedia({ audio: true })
-        attachStream(stream)
         const recorder = new MediaRecorder(stream)
         const data = []
 

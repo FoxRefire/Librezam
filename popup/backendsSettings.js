@@ -209,6 +209,31 @@ import { t } from "./i18n.js"
             }
         }
 
+        // Place a chip immediately after the chips that are already enabled.
+        // The chip itself is excluded so enabling it does not count as the anchor.
+        function placeChipAfterEnabledGroup(chip) {
+            const enabledChips = Array.from(list.querySelectorAll('.chip[data-included="true"]'))
+                .filter(el => el !== chip);
+            const anchor = enabledChips.length > 0
+                ? enabledChips[enabledChips.length - 1].nextSibling
+                : list.firstChild;
+            if (anchor !== chip) {
+                list.insertBefore(chip, anchor);
+            }
+        }
+
+        // Return a disabled chip to its canonical spot among the other disabled chips.
+        // Enabled chips keep their current order and stay in front.
+        function placeChipInOriginalDisabledOrder(chip) {
+            const orderIndex = (el) => BACKENDS.findIndex(b => b.key === el.getAttribute('data-backend'));
+            const enabled = Array.from(list.querySelectorAll('.chip[data-included="true"]'));
+            const disabled = Array.from(list.querySelectorAll('.chip'))
+                .filter(el => el.getAttribute('data-included') !== 'true');
+            if (!disabled.includes(chip)) disabled.push(chip);
+            disabled.sort((a, b) => orderIndex(a) - orderIndex(b));
+            enabled.concat(disabled).forEach(el => list.appendChild(el));
+        }
+
         function insertDraggedAtNearest(clientX, clientY) {
             const enabledChips = Array.from(list.querySelectorAll('.chip[data-included="true"]'));
             if (enabledChips.length === 0 || !draggingEl) return;
@@ -313,19 +338,14 @@ import { t } from "./i18n.js"
                     chip.classList.remove('blue', 'lighten-4');
                     chip.classList.add('grey', 'lighten-2');
                     chip.draggable = false;
+                    placeChipInOriginalDisabledOrder(chip);
                 } else {
                     chip.setAttribute('data-included', 'true');
                     chip.classList.remove('grey', 'lighten-2');
                     chip.classList.add('blue', 'lighten-4');
                     chip.draggable = true;
-                    // move next to the last enabled chip to keep enabled group together
-                    const enabledChips = Array.from(list.querySelectorAll('.chip[data-included="true"]'));
-                    if (enabledChips.length > 0) {
-                        const lastEnabled = enabledChips[enabledChips.length - 1];
-                        list.insertBefore(chip, lastEnabled.nextSibling);
-                    } else {
-                        list.insertBefore(chip, list.firstChild);
-                    }
+                    // Move to the right of chips that were already enabled.
+                    placeChipAfterEnabledGroup(chip);
                 }
                 saveRulesFromDom();
             });

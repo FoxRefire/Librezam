@@ -307,6 +307,7 @@ html[data-style="midnight"] .history-card-date { font-family: var(--mono); font-
 
 /* Settings pages */
 html[data-style="midnight"] body.themed .btn { border-radius: 8px !important; }
+html[data-style="midnight"] body.themed .recommended-settings .ui-select-button { border-radius: 8px !important; }
 html[data-style="midnight"] body.themed nav .back_button { border-radius: 8px; }
 
 /* =====================================================================
@@ -490,6 +491,8 @@ html[data-style="stage"] .history-card-date { font-size: 12.5px; color: var(--mu
 
 /* Settings pages: pills */
 html[data-style="stage"] body.themed .btn { border-radius: 500px !important; font-weight: 700 !important; }
+html[data-style="stage"] body.themed .recommended-settings .ui-select-button { border-radius: 500px !important; font-weight: 700 !important; }
+html[data-style="stage"] body.themed .recommended-settings .ui-select-menu { border-radius: 12px; }
 
 /* =====================================================================
    DAYLIGHT
@@ -660,4 +663,14 @@ html[data-style="daylight"] .history-empty { color: var(--muted); }
 /* Settings pages */
 html[data-style="daylight"] body.themed nav.navbar { backdrop-filter: saturate(180%) blur(20px) !important; }
 html[data-style="daylight"] body.themed .btn { border-radius: 999px !important; font-weight: 400 !important; font-size: 14px !important; }
+html[data-style="daylight"] body.themed .recommended-settings .ui-select-button {
+    border-radius: 999px !important;
+    font-weight: 400 !important;
+    font-size: 14px !important;
+    background: #fff !important;
+}
+html[data-style="daylight"] body.themed .recommended-settings .ui-select-button:hover,
+html[data-style="daylight"] body.themed .recommended-settings .ui-select.open .ui-select-button {
+    background: var(--brand-soft) !important;
+}
 html[data-style="daylight"] body.themed .bg-opt { border-color: var(--line-strong) !important; }

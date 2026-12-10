@@ -30,7 +30,13 @@
             <div id="fallbackRulesContainer" class="fallback-rules-container"></div>
             <div class="inline-button-row">
                 <button id="addFallbackRule" class="btn filled icon-left"><i class="material-icons">add</i><span data-i18n="addRule">Add Rule</span></button>
-                <button id="resetFallbackRules" class="btn-flat" data-i18n="resetToDefault">Reset to Default</button>
+                <div class="recommended-settings">
+                    <select id="recommendedFallbackRules" class="browser-default" aria-label="Recommended settings" data-i18n-aria-label="recommendedSettings">
+                        <option value="" selected hidden data-i18n="recommendedSettings">Recommended settings</option>
+                        <option value="shazamOnly" data-icon="music_note" data-i18n="presetShazamOnly">Shazam only (default)</option>
+                        <option value="accuracy" data-icon="verified" data-i18n="presetAccuracy">Accuracy optimized</option>
+                    </select>
+                </div>
             </div>
         </div>
 

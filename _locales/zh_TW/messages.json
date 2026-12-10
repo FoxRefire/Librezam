@@ -113,6 +113,28 @@
     "message": "新增規則",
     "description": "Add rule button"
   },
+  "recommendedSettings": {
+    "message": "推薦設定",
+    "description": "Preset picker for recognition rules"
+  },
+  "presetShazamOnly": {
+    "message": "僅 Shazam（預設）",
+    "description": "Recommended preset that uses only Shazam"
+  },
+  "presetAccuracy": {
+    "message": "精確度最佳化",
+    "description": "Recommended preset that favors recognition accuracy"
+  },
+  "recommendedSettingsApplied": {
+    "message": "已套用推薦設定：$1",
+    "description": "Toast shown after a recommended preset is applied",
+    "placeholders": {
+      "preset": {
+        "content": "$1",
+        "example": "僅 Shazam（預設）"
+      }
+    }
+  },
   "resetToDefault": {
     "message": "重設為預設值",
     "description": "Reset to default button"

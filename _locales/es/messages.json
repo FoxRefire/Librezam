@@ -113,6 +113,28 @@
     "message": "Agregar regla",
     "description": "Add rule button"
   },
+  "recommendedSettings": {
+    "message": "Ajustes recomendados",
+    "description": "Preset picker for recognition rules"
+  },
+  "presetShazamOnly": {
+    "message": "Solo Shazam (predeterminado)",
+    "description": "Recommended preset that uses only Shazam"
+  },
+  "presetAccuracy": {
+    "message": "Precisión optimizada",
+    "description": "Recommended preset that favors recognition accuracy"
+  },
+  "recommendedSettingsApplied": {
+    "message": "Ajustes recomendados aplicados: $1",
+    "description": "Toast shown after a recommended preset is applied",
+    "placeholders": {
+      "preset": {
+        "content": "$1",
+        "example": "Solo Shazam (predeterminado)"
+      }
+    }
+  },
   "resetToDefault": {
     "message": "Restablecer a predeterminado",
     "description": "Reset to default button"

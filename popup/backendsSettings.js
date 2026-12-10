@@ -11,12 +11,20 @@ import { t } from "./i18n.js"
     ];
 
     const defaultFallbackRules = Defaults.fallbackRules
+    const recommendedPresets = {
+        shazamOnly: defaultFallbackRules,
+        accuracy: {"3500":["shazam","tencent"],"7200":["shazam"],"12000":["shazam","tencent","kugou","acr"]},
+    }
+    const presetLabelKeys = {
+        shazamOnly: 'presetShazamOnly',
+        accuracy: 'presetAccuracy',
+    }
 
     const container = document.getElementById('fallbackRulesContainer');
     const addBtn = document.getElementById('addFallbackRule');
-    const resetBtn = document.getElementById('resetFallbackRules');
+    const presetSelect = document.getElementById('recommendedFallbackRules');
 
-    if (!container || !addBtn || !resetBtn) return;
+    if (!container || !addBtn || !presetSelect) return;
 
     function sortNumericAsc(a, b) { return Number(a) - Number(b); }
 
@@ -606,11 +614,16 @@ import { t } from "./i18n.js"
         slider && slider.focus();
     });
 
-    resetBtn.addEventListener('click', async () => {
-        await setStorage("fallbackRules", defaultFallbackRules)
-        renderRules(defaultFallbackRules);
+    presetSelect.addEventListener('change', async () => {
+        const presetKey = presetSelect.value;
+        const preset = recommendedPresets[presetKey];
+        presetSelect.value = '';
+        if (!preset) return;
+        const rules = JSON.parse(JSON.stringify(preset));
+        await setStorage("fallbackRules", rules);
+        renderRules(rules);
         if (window.M && M.toast) {
-            M.toast({ html: t('fallbackRulesResetToDefault') });
+            M.toast({ html: t('recommendedSettingsApplied', [t(presetLabelKeys[presetKey])]) });
         }
     });
 

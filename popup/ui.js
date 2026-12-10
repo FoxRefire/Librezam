@@ -119,16 +119,27 @@ function enhanceSelect(select) {
         if (openMenu) openMenu()
         menu.innerHTML = ""
         ;[...select.options].forEach((opt, i) => {
+            if (opt.hidden) return
             const li = document.createElement("li")
             li.setAttribute("role", "option")
-            li.textContent = opt.textContent.trim()
+            li.dataset.optionIndex = String(i)
+            if (opt.dataset.icon) {
+                const icon = document.createElement("i")
+                icon.className = "material-icons"
+                icon.setAttribute("aria-hidden", "true")
+                icon.textContent = opt.dataset.icon
+                li.appendChild(icon)
+            }
+            const text = document.createElement("span")
+            text.textContent = opt.textContent.trim()
+            li.appendChild(text)
             if (opt.disabled) li.classList.add("disabled")
             if (i === nativeIndex.get.call(select)) {
                 li.classList.add("selected")
                 li.setAttribute("aria-selected", "true")
             }
             li.addEventListener("click", () => choose(i))
-            li.addEventListener("pointermove", () => setActive(i))
+            li.addEventListener("pointermove", () => setActive(items().indexOf(li)))
             menu.appendChild(li)
         })
         // Open upwards when there isn't room below
@@ -139,7 +150,8 @@ function enhanceSelect(select) {
             wrap.classList.add("up")
         }
         button.setAttribute("aria-expanded", "true")
-        setActive(Math.max(0, nativeIndex.get.call(select)))
+        const selectedMenuIndex = items().findIndex(li => Number(li.dataset.optionIndex) === nativeIndex.get.call(select))
+        setActive(Math.max(0, selectedMenuIndex))
         openMenu = close
     }
 
@@ -161,7 +173,11 @@ function enhanceSelect(select) {
             setActive(active + (e.key === "ArrowDown" ? 1 : -1))
         } else if (e.key === "Home" && isOpen) { e.preventDefault(); setActive(0) }
         else if (e.key === "End" && isOpen) { e.preventDefault(); setActive(-1) }
-        else if ((e.key === "Enter" || e.key === " ") && isOpen) { e.preventDefault(); choose(active) }
+        else if ((e.key === "Enter" || e.key === " ") && isOpen) {
+            e.preventDefault()
+            const item = items()[active]
+            if (item) choose(Number(item.dataset.optionIndex))
+        }
         else if (e.key === "Escape" && isOpen) { e.preventDefault(); close() }
         else if (e.key === "Tab" && isOpen) close()
     })

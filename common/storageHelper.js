@@ -7,7 +7,7 @@ export const Defaults = {
     acrHost: "",
     acrKey: "",
     acrSecret: "",
-    acrIsUseDefaultCredential: false,
+    acrIsUseDefaultCredential: true,
     acrMode: "both",
     tencentMode: "both",
     selectedStreamingProviders: ["apple", "deezer", "spotify", "youtube"],

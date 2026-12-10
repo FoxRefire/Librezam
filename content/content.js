@@ -30,11 +30,15 @@ function mainRecorder(times) {
 
 function getNextRecorded() {
     if (audioPromisesMap.length === 0) {
-        return Promise.resolve(-1);
+        return Promise.resolve([]);
     }
     const promises = audioPromisesMap.shift();
     return Promise.allSettled(promises).then(results =>
-        results.map(result => Array.from(result.value))
+        results.flatMap(result =>
+            result.status === "fulfilled" && result.value != null
+                ? [Array.from(result.value)]
+                : []
+        )
     );
 }
 

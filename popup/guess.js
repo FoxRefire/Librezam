@@ -369,8 +369,16 @@ async function recordAudiosInTab(times){
 }
 
 async function getNextRecorded() {
-    let responses = await sendMessagePromises({action: "GetNextRecorded"})
-    return [].concat(...responses).map(arr => new Uint8Array(arr))
+    const responses = await sendMessagePromises({action: "GetNextRecorded"})
+    const audios = []
+    for (const response of responses) {
+        // Frames without a recording queue, or without the content script, do not return byte arrays.
+        if (!Array.isArray(response)) continue
+        for (const bytes of response) {
+            if (Array.isArray(bytes)) audios.push(new Uint8Array(bytes))
+        }
+    }
+    return audios
 }
 
 async function getTabId() {

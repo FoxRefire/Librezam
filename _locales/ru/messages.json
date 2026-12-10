@@ -359,6 +359,14 @@
     "message": "Пожалуйста, разрешите доступ к микрофону из диалогового окна",
     "description": "Microphone access request message"
   },
+  "pleaseSelectBackupFile": {
+    "message": "Выберите файл резервной копии в диалоговом окне",
+    "description": "Prompt on the import tab asking the user to choose a backup file"
+  },
+  "selectBackupFile": {
+    "message": "Выбрать файл резервной копии",
+    "description": "Button that opens the backup file dialog"
+  },
   "recognizeFromTabAudio": {
     "message": "Распознать из аудио вкладки",
     "description": "Command description for tab recognition"

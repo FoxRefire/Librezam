@@ -509,11 +509,30 @@ body.themed.grant-mic .text-center-hint {
     line-height: 1.4 !important;
     text-align: center;
 }
-body.themed.grant-mic .text-center-hint .material-icons {
+body.themed.grant-mic .text-center-hint .icon-top .material-icons {
     display: block;
     margin: 0 auto 10px;
     font-size: 32px;
     color: var(--brand-light);
+}
+body.themed.import-data .text-center-hint .btn {
+    width: 100%;
+    height: auto !important;
+    min-height: 36px;
+    margin-top: 16px;
+    padding: 8px 14px !important;
+    line-height: 1.3 !important;
+    white-space: normal;
+}
+body.themed.import-data .import-file-input {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    padding: 0;
+    margin: 0;
+    opacity: 0;
+    overflow: hidden;
+    border: 0;
 }
 
 /* ---------- Fixes ---------- */

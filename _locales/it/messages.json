@@ -359,6 +359,14 @@
     "message": "Si prega di consentire l'accesso al microfono dalla finestra di dialogo",
     "description": "Microphone access request message"
   },
+  "pleaseSelectBackupFile": {
+    "message": "Seleziona un file di backup dalla finestra di dialogo",
+    "description": "Prompt on the import tab asking the user to choose a backup file"
+  },
+  "selectBackupFile": {
+    "message": "Seleziona file di backup",
+    "description": "Button that opens the backup file dialog"
+  },
   "recognizeFromTabAudio": {
     "message": "Riconosci dall'audio della scheda",
     "description": "Command description for tab recognition"

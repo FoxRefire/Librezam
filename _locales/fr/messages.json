@@ -359,6 +359,14 @@
     "message": "Veuillez autoriser l'accès au microphone depuis la boîte de dialogue",
     "description": "Microphone access request message"
   },
+  "pleaseSelectBackupFile": {
+    "message": "Veuillez sélectionner un fichier de sauvegarde dans la boîte de dialogue",
+    "description": "Prompt on the import tab asking the user to choose a backup file"
+  },
+  "selectBackupFile": {
+    "message": "Sélectionner un fichier de sauvegarde",
+    "description": "Button that opens the backup file dialog"
+  },
   "recognizeFromTabAudio": {
     "message": "Reconnaître depuis l'audio de l'onglet",
     "description": "Command description for tab recognition"

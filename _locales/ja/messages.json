@@ -359,6 +359,14 @@
     "message": "ダイアログボックスからマイクへのアクセスを許可してください",
     "description": "Microphone access request message"
   },
+  "pleaseSelectBackupFile": {
+    "message": "ダイアログからバックアップファイルを選択してください",
+    "description": "Prompt on the import tab asking the user to choose a backup file"
+  },
+  "selectBackupFile": {
+    "message": "バックアップファイルを選択",
+    "description": "Button that opens the backup file dialog"
+  },
   "recognizeFromTabAudio": {
     "message": "タブの音声から認識",
     "description": "Command description for tab recognition"

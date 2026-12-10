@@ -363,6 +363,14 @@
     "message": "Zezwól na dostęp do mikrofonu w oknie dialogowym",
     "description": "Microphone access request message"
   },
+  "pleaseSelectBackupFile": {
+    "message": "Wybierz plik kopii zapasowej w oknie dialogowym",
+    "description": "Prompt on the import tab asking the user to choose a backup file"
+  },
+  "selectBackupFile": {
+    "message": "Wybierz plik kopii zapasowej",
+    "description": "Button that opens the backup file dialog"
+  },
   "recognizeFromTabAudio": {
     "message": "Rozpoznaj dźwięk z karty",
     "description": "Command description for tab recognition"

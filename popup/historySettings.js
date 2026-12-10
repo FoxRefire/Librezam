@@ -56,47 +56,8 @@ exportAllData.addEventListener("click", async () => {
     }
 });
 
-// Import settings and histories from JSON
+// Import runs in its own tab. A file dialog closes the Firefox popup and
+// drops the selection, so the picker has to live on a real tab.
 importAllData.addEventListener("click", () => {
-    const input = document.createElement('input')
-    input.type = 'file'
-    input.accept = '.json'
-    
-    input.addEventListener('change', async (event) => {
-        const file = event.target.files[0]
-        if (!file) return
-        
-        try {
-            const text = await file.text()
-            const data = JSON.parse(text)
-            
-            // Validate metadata
-            if (!data._metadata || !data._metadata.version) {
-                throw new Error(t('importedBackupFileFormatIsInvalid'))
-            }
-            
-            // Confirm import
-            const confirmed = await uiConfirm(t('confirmOverwritingSettings', [
-                data._metadata.exportDate,
-                data.histories ? data.histories.length : 0,
-            ]))
-            
-            if (!confirmed) return
-            
-            // Import all settings except metadata
-            for (const [key, value] of Object.entries(data)) {
-                if (key !== '_metadata' && Object.prototype.hasOwnProperty.call(Defaults, key)) {
-                    await setStorage(key, value)
-                }
-            }
-            
-            await uiAlert(t('settingsImportCompleted'))
-            
-        } catch (error) {
-            console.error("Import failed:", error)
-            await uiAlert(t('settingsImportFailed') + error.message)
-        }
-    })
-    
-    input.click()
+    window.open("/popup/importData.html", "_blank")
 });

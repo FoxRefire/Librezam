@@ -359,6 +359,14 @@
     "message": "请从对话框允许麦克风访问",
     "description": "Microphone access request message"
   },
+  "pleaseSelectBackupFile": {
+    "message": "请从对话框中选择备份文件",
+    "description": "Prompt on the import tab asking the user to choose a backup file"
+  },
+  "selectBackupFile": {
+    "message": "选择备份文件",
+    "description": "Button that opens the backup file dialog"
+  },
   "recognizeFromTabAudio": {
     "message": "从标签页音频识别",
     "description": "Command description for tab recognition"

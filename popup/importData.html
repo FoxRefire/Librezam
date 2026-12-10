@@ -1,0 +1,29 @@
+<html>
+    <head>
+        <script src="/popup/styleInit.js"></script>
+        <link href="/libs/material-icons/material-icons.css" rel="stylesheet">
+        <link rel="stylesheet" href="/libs/materialize/materialize.min.css"/>
+        <link href="popup.css" rel="stylesheet">
+        <link href="theme.css" rel="stylesheet">
+        <link href="ui.css" rel="stylesheet">
+        <link href="/popup/styles.css" rel="stylesheet">
+        <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+        <title data-i18n="importAllSettingsHistories">Import All Settings & Histories (JSON)</title>
+    </head>
+    <body class="themed grant-mic import-data">
+        <div class="text-center-hint">
+            <div class="icon-top">
+                <i class="material-icons">folder_open</i>
+                <span data-i18n="pleaseSelectBackupFile">Please select a backup file from the dialogue box</span>
+            </div>
+            <button type="button" id="chooseBackupFile" class="btn icon-left">
+                <i class="material-icons">restore</i>
+                <span data-i18n="selectBackupFile">Select backup file</span>
+            </button>
+        </div>
+        <input id="backupFile" class="import-file-input" type="file" accept=".json,application/json" tabindex="-1" aria-hidden="true">
+        <script src="./i18n.js" type="module"></script>
+        <script src="./ui.js" type="module"></script>
+        <script src="./importData.js" type="module"></script>
+    </body>
+</html>

@@ -285,6 +285,10 @@
     "message": "錄製另一個分頁的音訊",
     "description": "Record another tab audio checkbox"
   },
+  "showAutomaticRecognitionNotifications": {
+    "message": "顯示自動識別通知",
+    "description": "Show notifications when a song is recognized automatically"
+  },
   "theme": {
     "message": "主題",
     "description": "Theme section title"
@@ -468,6 +472,34 @@
   "settingsImportFailed": {
     "message": "導入失敗: ",
     "description": "Message shown when settings import failed"
+  },
+  "listen": {
+    "message": "聆聽",
+    "description": "Main popup"
+  },
+  "listenAgain": {
+    "message": "再次聆聽",
+    "description": "Main popup"
+  },
+  "tapToRetry": {
+    "message": "點擊標誌再試一次",
+    "description": "Main popup"
+  },
+  "openInSpotifyApp": {
+    "message": "在 Spotify 中開啟",
+    "description": "Spotify open mode"
+  },
+  "openSpotifyLinksIn": {
+    "message": "在以下位置開啟 Spotify 連結",
+    "description": "Spotify open mode"
+  },
+  "spotifyOpenModeApp": {
+    "message": "Spotify 應用程式（未安裝時使用瀏覽器）",
+    "description": "Spotify open mode"
+  },
+  "spotifyOpenModeBrowser": {
+    "message": "瀏覽器",
+    "description": "Spotify open mode"
   },
   "uiStyle": {
     "message": "樣式",

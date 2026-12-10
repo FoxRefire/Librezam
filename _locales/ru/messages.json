@@ -285,6 +285,10 @@
     "message": "Записывать аудио другой вкладки",
     "description": "Record another tab audio checkbox"
   },
+  "showAutomaticRecognitionNotifications": {
+    "message": "Показывать уведомления об автоматическом распознавании",
+    "description": "Show notifications when a song is recognized automatically"
+  },
   "theme": {
     "message": "Тема",
     "description": "Theme section title"
@@ -468,6 +472,34 @@
   "settingsImportFailed": {
     "message": "Ошибка импорт: ",
     "description": "Message shown when settings import failed"
+  },
+  "listen": {
+    "message": "Слушать",
+    "description": "Main popup"
+  },
+  "listenAgain": {
+    "message": "Слушать снова",
+    "description": "Main popup"
+  },
+  "tapToRetry": {
+    "message": "Нажмите на логотип, чтобы попробовать снова",
+    "description": "Main popup"
+  },
+  "openInSpotifyApp": {
+    "message": "Открыть в Spotify",
+    "description": "Spotify open mode"
+  },
+  "openSpotifyLinksIn": {
+    "message": "Открывать ссылки Spotify в",
+    "description": "Spotify open mode"
+  },
+  "spotifyOpenModeApp": {
+    "message": "Приложение Spotify (браузер, если не установлено)",
+    "description": "Spotify open mode"
+  },
+  "spotifyOpenModeBrowser": {
+    "message": "Браузер",
+    "description": "Spotify open mode"
   },
   "uiStyle": {
     "message": "Стиль",

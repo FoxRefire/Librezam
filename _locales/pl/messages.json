@@ -473,6 +473,34 @@
     "message": "Import nie powiódł się: ",
     "description": "Message shown when settings import failed"
   },
+  "listen": {
+    "message": "Słuchaj",
+    "description": "Main popup"
+  },
+  "listenAgain": {
+    "message": "Słuchaj ponownie",
+    "description": "Main popup"
+  },
+  "tapToRetry": {
+    "message": "Kliknij logo, aby spróbować ponownie",
+    "description": "Main popup"
+  },
+  "openInSpotifyApp": {
+    "message": "Otwórz w Spotify",
+    "description": "Spotify open mode"
+  },
+  "openSpotifyLinksIn": {
+    "message": "Otwieraj linki Spotify w",
+    "description": "Spotify open mode"
+  },
+  "spotifyOpenModeApp": {
+    "message": "Aplikacja Spotify (przeglądarka, jeśli nie jest zainstalowana)",
+    "description": "Spotify open mode"
+  },
+  "spotifyOpenModeBrowser": {
+    "message": "Przeglądarka",
+    "description": "Spotify open mode"
+  },
   "uiStyle": {
     "message": "Styl",
     "description": "UI style setting title"

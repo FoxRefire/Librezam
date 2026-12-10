@@ -285,6 +285,10 @@
     "message": "別のタブの音声を録音",
     "description": "Record another tab audio checkbox"
   },
+  "showAutomaticRecognitionNotifications": {
+    "message": "自動認識の通知を表示",
+    "description": "Show notifications when a song is recognized automatically"
+  },
   "theme": {
     "message": "テーマ",
     "description": "Theme section title"
@@ -468,6 +472,34 @@
   "settingsImportFailed": {
     "message": "インポートに失敗しました: ",
     "description": "Message shown when settings import failed"
+  },
+  "listen": {
+    "message": "聞く",
+    "description": "Main popup"
+  },
+  "listenAgain": {
+    "message": "もう一度聞く",
+    "description": "Main popup"
+  },
+  "tapToRetry": {
+    "message": "ロゴをクリックしてもう一度試す",
+    "description": "Main popup"
+  },
+  "openInSpotifyApp": {
+    "message": "Spotifyで開く",
+    "description": "Spotify open mode"
+  },
+  "openSpotifyLinksIn": {
+    "message": "Spotifyのリンクを開く場所",
+    "description": "Spotify open mode"
+  },
+  "spotifyOpenModeApp": {
+    "message": "Spotifyアプリ（未インストール時はブラウザ）",
+    "description": "Spotify open mode"
+  },
+  "spotifyOpenModeBrowser": {
+    "message": "ブラウザ",
+    "description": "Spotify open mode"
   },
   "uiStyle": {
     "message": "スタイル",

@@ -285,6 +285,10 @@
     "message": "Audio eines anderen Tabs aufnehmen",
     "description": "Record another tab audio checkbox"
   },
+  "showAutomaticRecognitionNotifications": {
+    "message": "Benachrichtigungen bei automatischer Erkennung anzeigen",
+    "description": "Show notifications when a song is recognized automatically"
+  },
   "theme": {
     "message": "Thema",
     "description": "Theme section title"
@@ -468,6 +472,34 @@
   "settingsImportFailed": {
     "message": "Import fehlgeschlagen: ",
     "description": "Message shown when settings import failed"
+  },
+  "listen": {
+    "message": "Anhören",
+    "description": "Main popup"
+  },
+  "listenAgain": {
+    "message": "Erneut anhören",
+    "description": "Main popup"
+  },
+  "tapToRetry": {
+    "message": "Zum erneuten Versuch auf das Logo klicken",
+    "description": "Main popup"
+  },
+  "openInSpotifyApp": {
+    "message": "In Spotify öffnen",
+    "description": "Spotify open mode"
+  },
+  "openSpotifyLinksIn": {
+    "message": "Spotify-Links öffnen in",
+    "description": "Spotify open mode"
+  },
+  "spotifyOpenModeApp": {
+    "message": "Spotify-App (Browser, falls nicht installiert)",
+    "description": "Spotify open mode"
+  },
+  "spotifyOpenModeBrowser": {
+    "message": "Browser",
+    "description": "Spotify open mode"
   },
   "uiStyle": {
     "message": "Stil",

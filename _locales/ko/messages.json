@@ -285,6 +285,10 @@
     "message": "다른 탭 오디오 녹음",
     "description": "Record another tab audio checkbox"
   },
+  "showAutomaticRecognitionNotifications": {
+    "message": "자동 인식 알림 표시",
+    "description": "Show notifications when a song is recognized automatically"
+  },
   "theme": {
     "message": "테마",
     "description": "Theme section title"
@@ -468,6 +472,34 @@
   "settingsImportFailed": {
     "message": "설정 가져오기 실패: ",
     "description": "Message shown when settings import failed"
+  },
+  "listen": {
+    "message": "듣기",
+    "description": "Main popup"
+  },
+  "listenAgain": {
+    "message": "다시 듣기",
+    "description": "Main popup"
+  },
+  "tapToRetry": {
+    "message": "로고를 클릭하여 다시 시도",
+    "description": "Main popup"
+  },
+  "openInSpotifyApp": {
+    "message": "Spotify에서 열기",
+    "description": "Spotify open mode"
+  },
+  "openSpotifyLinksIn": {
+    "message": "Spotify 링크를 여는 위치",
+    "description": "Spotify open mode"
+  },
+  "spotifyOpenModeApp": {
+    "message": "Spotify 앱 (설치되어 있지 않으면 브라우저)",
+    "description": "Spotify open mode"
+  },
+  "spotifyOpenModeBrowser": {
+    "message": "브라우저",
+    "description": "Spotify open mode"
   },
   "uiStyle": {
     "message": "스타일",

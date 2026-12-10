@@ -285,6 +285,10 @@
     "message": "Enregistrer l'audio d'un autre onglet",
     "description": "Record another tab audio checkbox"
   },
+  "showAutomaticRecognitionNotifications": {
+    "message": "Afficher les notifications de reconnaissance automatique",
+    "description": "Show notifications when a song is recognized automatically"
+  },
   "theme": {
     "message": "Thème",
     "description": "Theme section title"

@@ -1173,6 +1173,18 @@ body a[class="btn filled icon-left modal-trigger"] {
     }
 }
 
+/* Spotify open mode */
+.open-mode-section {
+    margin-top: 20px;
+    padding-top: 12px;
+    border-top: 1px solid rgba(255, 255, 255, 0.1);
+}
+.open-mode-section select {
+    border-radius: 8px;
+    padding: 6px 8px;
+    height: auto;
+}
+
 /* Reset button styles */
 .reset-section {
     margin-top: 24px;

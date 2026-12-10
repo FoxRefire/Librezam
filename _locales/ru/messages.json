@@ -438,6 +438,30 @@
   "settingsImportFailed": {
     "message": "Ошибка импорт: ",
     "description": "Message shown when settings import failed"
+  },
+  "uiStyle": {
+    "message": "Стиль",
+    "description": "UI style setting title"
+  },
+  "uiStyleMidnight": {
+    "message": "Полночь (по умолчанию)",
+    "description": "UI style option: near-black with a lavender accent"
+  },
+  "uiStyleStage": {
+    "message": "Сцена",
+    "description": "UI style option: dark, colours taken from the album art"
+  },
+  "uiStyleDaylight": {
+    "message": "Дневной свет",
+    "description": "UI style option: light"
+  },
+  "uiStyleClassic": {
+    "message": "Классический",
+    "description": "UI style option: the original v6 look"
+  },
+  "background": {
+    "message": "Фон",
+    "description": "Background image section title"
   }
 }
 

@@ -438,6 +438,30 @@
   "settingsImportFailed": {
     "message": "Falló la importación: ",
     "description": "Message shown when settings import failed"
+  },
+  "uiStyle": {
+    "message": "Estilo",
+    "description": "UI style setting title"
+  },
+  "uiStyleMidnight": {
+    "message": "Medianoche (predeterminado)",
+    "description": "UI style option: near-black with a lavender accent"
+  },
+  "uiStyleStage": {
+    "message": "Escenario",
+    "description": "UI style option: dark, colours taken from the album art"
+  },
+  "uiStyleDaylight": {
+    "message": "Luz de día",
+    "description": "UI style option: light"
+  },
+  "uiStyleClassic": {
+    "message": "Clásico",
+    "description": "UI style option: the original v6 look"
+  },
+  "background": {
+    "message": "Fondo",
+    "description": "Background image section title"
   }
 }
 

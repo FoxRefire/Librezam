@@ -438,6 +438,30 @@
   "settingsImportFailed": {
     "message": "설정 가져오기 실패: ",
     "description": "Message shown when settings import failed"
+  },
+  "uiStyle": {
+    "message": "스타일",
+    "description": "UI style setting title"
+  },
+  "uiStyleMidnight": {
+    "message": "미드나잇 (기본값)",
+    "description": "UI style option: near-black with a lavender accent"
+  },
+  "uiStyleStage": {
+    "message": "스테이지",
+    "description": "UI style option: dark, colours taken from the album art"
+  },
+  "uiStyleDaylight": {
+    "message": "데이라이트",
+    "description": "UI style option: light"
+  },
+  "uiStyleClassic": {
+    "message": "클래식",
+    "description": "UI style option: the original v6 look"
+  },
+  "background": {
+    "message": "배경",
+    "description": "Background image section title"
   }
 }
 

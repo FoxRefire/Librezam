@@ -2,6 +2,9 @@ import { Recognize } from "/backendModules/Recognize.js"
 import { getStorage, setStorage } from "../common/storageHelper.js"
 import { t } from "./i18n.js"
 import { STREAMING_PROVIDERS } from "../common/streamingProviders.js"
+import { startVisualizer, stopVisualizer, attachStream } from "./visualizer.js"
+
+let isBusy = false
 
 init()
 
@@ -12,33 +15,72 @@ function init() {
         startTabRecognition()
     }
 
-    // Initialize dropdown menu
-    M.Dropdown.init(document.querySelectorAll('.dropdown-trigger'));
-    
+    menuController()
+    listenController()
     writeHistory()
     autoModeController()
     micRecognitionController()
 }
 
+// UI state: "idle" | "listening" | "result" | "error"
+function setState(state) {
+    document.body.dataset.state = state
+    if (state !== "listening") stopVisualizer()
+}
+
+function menuController() {
+    const button = document.getElementById("menuButton")
+    const menu = document.getElementById("dropdownMenu")
+    const close = () => {
+        menu.classList.remove("open")
+        button.setAttribute("aria-expanded", "false")
+    }
+    button.addEventListener("click", e => {
+        e.stopPropagation()
+        const open = menu.classList.toggle("open")
+        button.setAttribute("aria-expanded", String(open))
+    })
+    document.addEventListener("click", e => {
+        if (!menu.contains(e.target) || e.target.closest("a")) close()
+    })
+    document.addEventListener("keydown", e => {
+        if (e.key === "Escape") close()
+    })
+}
+
+function listenController() {
+    document.getElementById("listenButton").addEventListener("click", () => {
+        if (!isBusy) startTabRecognition()
+    })
+    document.getElementById("listenAgain").addEventListener("click", () => {
+        if (!isBusy) startTabRecognition()
+    })
+    document.getElementById("micButton").addEventListener("click", () => {
+        if (!isBusy) startMicRecognition()
+    })
+}
+
 async function startTabRecognition() {
-    // Initialize UI for recognition
-    circler.style.opacity = "0"
-    circler.style.display = "flex"
-    circler.style.transition = "opacity 0.3s ease"
-    setTimeout(() => {
-        circler.style.opacity = "1"
-    }, 50)
-    
-    resultTable.style.display = "none"
-    streamProvidersContainer.style.display = "none"
-    notification.classList.remove("show", "pulse", "recognizing")
-    
+    isBusy = true
+    try {
+        await runTabRecognition()
+    } finally {
+        isBusy = false
+    }
+}
+
+async function runTabRecognition() {
+    getTabId.tabId = null
+    showStatus(t("listening"))
+    startVisualizer()
+
     let fallbackRules = await getStorage("fallbackRules")
     let times = Object.keys(fallbackRules).map(t => Number(t))
     let backendsMap = Object.values(fallbackRules)
 
     const captureMethod = await getStorage("captureMethod")
     let tabCaptureAudios = null
+    showAttempts(times)
 
     if (captureMethod === "tabCapture" && typeof chrome !== 'undefined' && chrome.tabCapture) {
         try {
@@ -57,7 +99,7 @@ async function startTabRecognition() {
         await recordAudiosInTab(times)
     }
 
-        for(let backends of backendsMap) {
+        for(let [i, backends] of backendsMap.entries()) {
             showStatus(t("listening"))
             let audios
             
@@ -78,7 +120,7 @@ async function startTabRecognition() {
             }
 
             for(let backend of backends) {
-                let isFound = await getResult(audios, backend)
+                let isFound = await getResult(audios, backend, times[i])
                 if(isFound) {
                     return
                 }
@@ -104,6 +146,8 @@ async function recordFromTabCapture(times) {
                     return reject(chrome.runtime.lastError || new Error("Stream capture failed"))
                 }
                 
+                attachStream(stream)
+
                 // To prevent muting the tab, play the audio through a new AudioContext
                 const audioContext = new AudioContext()
                 const source = audioContext.createMediaStreamSource(stream)
@@ -143,19 +187,15 @@ async function recordFromTabCapture(times) {
     })
 }
 
-async function getResult(audios, backend) {
+async function getResult(audios, backend, clipMs) {
     for(let audio of audios) {
         try{
             showStatus(t("queryingWith", [backend]))
             let result = await Recognize(audio, backend)
             await writeResult(result)
+            showMatchInfo(backend, clipMs)
             await saveHistory(result)
             await writeHistory() // Update history display immediately
-            banner.classList.remove("blur")
-            notification.style.display = "none"
-            circler.style.opacity = "0"
-            circler.style.transition = "opacity 0.3s ease"
-    
             return true
         } catch(e) {
             console.log(e)
@@ -178,36 +218,52 @@ async function writeHistory(){
 function renderHistoryTable(histories = currentHistories) {
     const container = document.getElementById("historyCards")
     container.innerHTML = ""
-    const escapeStr = t => new Option(t).innerHTML
+    if (!histories.length) {
+        container.innerHTML = `<div class="history-empty">—</div>`
+        return
+    }
 
     histories.forEach((history, index) => {
         const card = document.createElement("div")
-        card.className = "history-card"
+        card.className = "history-card detail-btn"
         card.dataset.index = index
-        
-        // Format date
-        const dateStr = history.timestamp ? new Date(history.timestamp).toLocaleDateString() : ""
-        
-        card.innerHTML = `
-            <div class="history-card-header">
-                <div class="history-card-cover" style="background-image: url('${history.art || ''}')"></div>
-                <div class="history-card-main-info">
-                    <div class="history-card-title">${escapeStr(history.title)}</div>
-                    <div class="history-card-artist">${escapeStr(history.artist)}</div>
-                    ${history.album ? `<div class="history-card-album">${escapeStr(history.album)}</div>` : ''}
-                    ${dateStr ? `<div class="history-card-date">${dateStr}</div>` : ''}
-                </div>
-                <div class="history-card-actions">
-                    <button class="roundButton history-card-btn detail-btn" data-index="${index}">
-                        <i class="material-icons">visibility</i>
-                    </button>
-                    <button class="roundButton history-card-btn delete-btn" data-index="${index}">
-                        <i class="material-icons">delete</i>
-                    </button>
-                </div>
-            </div>
-        `
-        
+        card.title = [history.title, history.artist, history.album].filter(Boolean).join(" · ")
+
+        const dateStr = history.timestamp ? new Date(history.timestamp).toLocaleDateString(undefined, { day: "numeric", month: "short" }) : ""
+
+        const info = document.createElement("div")
+        info.className = "history-card-main-info"
+        const titleEl = document.createElement("div")
+        titleEl.className = "history-card-title"
+        titleEl.textContent = history.title
+        const artistEl = document.createElement("div")
+        artistEl.className = "history-card-artist"
+        artistEl.textContent = history.artist
+        info.append(titleEl, artistEl)
+        card.appendChild(info)
+
+        if (dateStr) {
+            const dateEl = document.createElement("div")
+            dateEl.className = "history-card-date"
+            dateEl.textContent = dateStr
+            card.appendChild(dateEl)
+        }
+
+        const del = document.createElement("button")
+        del.className = "iconButton delete-btn"
+        del.dataset.index = index
+        const delIcon = document.createElement("i")
+        delIcon.className = "material-icons"
+        delIcon.textContent = "delete_outline"
+        del.appendChild(delIcon)
+        card.appendChild(del)
+
+        const cover = document.createElement("img")
+        cover.className = "history-card-cover"
+        cover.alt = ""
+        setCover(cover, history)
+        card.prepend(cover)
+
         container.appendChild(card)
     })
 }
@@ -237,17 +293,15 @@ function setupHistoryControls() {
     // Detail and delete buttons - use event delegation to avoid duplicates
     if (!document.hasHistoryControlsListener) {
         document.addEventListener("click", async (e) => {
-            if (e.target.closest(".detail-btn")) {
-                const index = parseInt(e.target.closest(".detail-btn").dataset.index)
-                await writeResult(currentHistories[index])
-
-                if(notification.style.color === "orange") {
-                    notification.style.display = "none"
-                    banner.classList.remove("blur")
-                }
-            } else if (e.target.closest(".delete-btn")) {
+            if (e.target.closest(".delete-btn")) {
+                e.stopPropagation()
                 const index = parseInt(e.target.closest(".delete-btn").dataset.index)
                 await deleteHistoryItem(index)
+            } else if (e.target.closest(".detail-btn")) {
+                if (isBusy) return
+                const index = parseInt(e.target.closest(".detail-btn").dataset.index)
+                await writeResult(currentHistories[index])
+                document.getElementById("surfaceContainer").scrollIntoView({ behavior: "smooth" })
             }
         })
         document.hasHistoryControlsListener = true
@@ -295,9 +349,11 @@ function updateSortIndicators() {
     document.querySelectorAll('.sort-icon').forEach(icon => {
         icon.textContent = 'unfold_more'
     })
-    
+    document.querySelectorAll('#historyControls .chip').forEach(chip => chip.classList.remove('active'))
+
     // Set the active sort icon
     const activeButton = document.getElementById(`sortBy${currentSort.field.charAt(0).toUpperCase() + currentSort.field.slice(1)}`)
+    activeButton.classList.add('active')
     const activeIcon = activeButton.querySelector('.sort-icon')
     
     if (currentSort.ascending) {
@@ -314,7 +370,8 @@ async function deleteHistoryItem(index) {
 }
 
 async function recordAudiosInTab(times){
-    return await sendMessagePromises({action: "Record", times: times})
+    // levels: ask the page to send live audio levels for the equalizer
+    return await sendMessagePromises({action: "Record", times: times, levels: true})
 }
 
 async function getNextRecorded() {
@@ -352,38 +409,32 @@ async function sendMessagePromises(request) {
 }
 
 async function writeResult(result){
-    menuButtonContainer.classList.add("tint")
+    showMatchInfo(null)
 
-    // Smooth fade in for results
-    resultTable.style.opacity = "0"
-    resultTable.style.display = "flex"
-    resultTable.style.transition = "opacity 0.5s ease"
-    streamProvidersContainer.style.display = "flex"
-    streamProviders.style.opacity = "0"
-    streamProviders.style.transition = "opacity 0.5s ease"
-    
-    // Trigger fade in
-    setTimeout(() => {
-        resultTable.style.opacity = "1"
-        streamProviders.style.opacity = "1"
-    }, 50)
-
-    // Always show coverart
-    surfaceContainer.style.backgroundImage = `url('${result.art}')`
+    // Cover art + blurred backdrop
+    setCover(document.getElementById("coverArt"), result, art => {
+        if (art) {
+            surfaceContainer.style.setProperty("--art", `url("${art.replace(/["\\\n]/g, encodeURIComponent)}")`)
+        } else {
+            surfaceContainer.style.removeProperty("--art")
+        }
+    })
 
     // Update basic info
     let elms = ["title", "artist", "album"]
     elms.forEach(out => {
         let outElm = document.querySelector(`.result.${out}`)
-        outElm.innerText = result[out]
+        outElm.innerText = result[out] || ""
     })
 
     // Update streaming providers
     await updateStreamingProviders(result)
+    setState("result")
 }
 
 async function updateStreamingProviders(result) {
     const selectedProviders = await getStorage("selectedStreamingProviders")
+    const spotifyOpenMode = await getStorage("spotifyOpenMode")
     
     // Provider icons mapping
     // Clear existing providers
@@ -402,7 +453,21 @@ async function updateStreamingProviders(result) {
             img.className = 'circle responsive-img'
             img.title = `Search on ${STREAMING_PROVIDERS[providerId]?.name}`
             
-            providerElement.appendChild(img)
+            // Spotify: try the desktop app first, fall back to the browser
+            const spotifyUri = providerId === "spotify" && spotifyOpenMode === "app" ? toSpotifyUri(result[providerId]) : null
+            if (spotifyUri) {
+                img.title = t("openInSpotifyApp") || img.title
+                providerElement.addEventListener("click", e => {
+                    e.preventDefault()
+                    openInAppOrBrowser(spotifyUri, result[providerId])
+                })
+            }
+
+            const name = document.createElement('span')
+            name.className = 'stream-name'
+            name.textContent = STREAMING_PROVIDERS[providerId]?.name ?? providerId
+
+            providerElement.append(img, name)
             streamProviders.appendChild(providerElement)
         }
     })
@@ -422,47 +487,71 @@ async function saveHistory(result){
     await setStorage("histories", histories)
 }
 
+const BACKEND_NAMES = {
+    shazam: "Shazam",
+    audd: "AudD",
+    acr: "ACRCloud",
+    tencent: "QQ Music",
+    netease: "NetEase",
+}
+
+// "Shazam · 3.5s" under a fresh result (hidden for songs opened from history)
+function showMatchInfo(backend, clipMs) {
+    const el = document.getElementById("matchInfo")
+    if (!backend) {
+        el.textContent = ""
+        return
+    }
+    const name = BACKEND_NAMES[backend] ?? backend
+    el.textContent = clipMs ? `${name} · ${+(clipMs / 1000).toFixed(1)}s` : name
+}
+
+// One bar segment per clip length; each fills while that clip is being recorded
+function showAttempts(times) {
+    const el = document.getElementById("attempts")
+    el.innerHTML = ""
+    let previous = 0
+    for (const time of times) {
+        const length = Math.max(time - previous, 1)
+        const segment = document.createElement("div")
+        segment.className = "attempt"
+        segment.style.flexGrow = String(length)
+        const bar = document.createElement("span")
+        bar.style.animationDuration = `${length}ms`
+        bar.style.animationDelay = `${previous}ms`
+        const label = document.createElement("small")
+        label.textContent = `${+(time / 1000).toFixed(1)}s`
+        segment.append(bar, label)
+        el.appendChild(segment)
+        previous = time
+    }
+}
+
 function showError(msg) {
-    circler.style.display = "none"
-    notification.innerText = msg
-    notification.style.display = ""
-    notification.style.color = "orange"
-    notification.classList.remove("show", "pulse", "recognizing")
-    // Trigger reflow to restart animation
-    void notification.offsetWidth
-    notification.classList.add("show", "text-error")
-    banner.classList.add("blur")
+    notification.textContent = msg
+    const hint = document.createElement("span")
+    hint.className = "hint"
+    hint.textContent = t("tapToRetry")
+    notification.appendChild(hint)
+    setState("error")
 }
 
 function showStatus(msg) {
-    if (msg) {
-        // Check if message ends with "..." or similar pattern
-        const baseMessage = msg.replace(/\.+$/, '')
-        const hasDots = msg.endsWith('...') || msg.endsWith('…')
-        
-        if (hasDots) {
-            // Use CSS-animated dots for smoother animation
-            notification.innerHTML = baseMessage + '<span class="dots"><span class="dot">.</span><span class="dot">.</span><span class="dot">.</span></span>'
-        } else {
-            notification.innerText = msg
-        }
-        
-        notification.style.display = "block"
-        notification.style.color = "white"
-        notification.classList.remove("show", "pulse", "recognizing", "text-error")
-        // Trigger reflow to restart animation
-        void notification.offsetWidth
-        notification.classList.add("show", "pulse", "recognizing")
-        banner.classList.add("blur")
-    } else {
-        // Hide notification smoothly
-        notification.classList.remove("show", "pulse", "recognizing")
-        setTimeout(() => {
-            notification.innerText = ""
-            notification.innerHTML = ""
-        }, 300)
-        banner.classList.remove("blur")
+    if (!msg) {
+        notification.textContent = ""
+        return
     }
+    // Animate trailing dots ("Listening...")
+    const baseMessage = msg.replace(/(\.+|…)$/, '')
+    const hasDots = baseMessage !== msg
+    notification.textContent = baseMessage
+    if (hasDots) {
+        const dots = document.createElement("span")
+        dots.className = "dots"
+        dots.innerHTML = '<span class="dot">.</span><span class="dot">.</span><span class="dot">.</span>'
+        notification.appendChild(dots)
+    }
+    setState("listening")
 }
 
 async function autoModeController() {
@@ -475,29 +564,17 @@ async function autoModeController() {
 async function micRecognitionController() {
     document.getElementById("micRecognition").addEventListener("click", async (e) => {
         e.preventDefault()
-        await startMicRecognition()
+        if (!isBusy) await startMicRecognition()
     })
 }
 
 async function startMicRecognition() {
+    if (isBusy) return
+    isBusy = true
     try {
-        // Reset UI with smooth transitions
-        resultTable.style.opacity = "0"
-        streamProviders.style.opacity = "0"
-        setTimeout(() => {
-            resultTable.style.display = "none"
-            streamProvidersContainer.style.display = "none"
-        }, 300)
-        
-        circler.style.opacity = "0"
-        circler.style.transition = "opacity 0.3s ease"
-        setTimeout(() => {
-            circler.style.opacity = "1"
-        }, 50)
-        
-        notification.classList.remove("show", "pulse", "recognizing")
-        notification.innerText = ""
-        
+        showStatus(t("listening"))
+        startVisualizer()
+
         // Get fallback rules
         let fallbackRules = await getStorage("fallbackRules")
         let times = Object.keys(fallbackRules).map(t => Number(t))
@@ -505,9 +582,10 @@ async function startMicRecognition() {
         
         // Record from microphone
         let micAudios = await recordFromMicrophone(times)
+        showAttempts(times)
         
         // Try recognition with fallback
-        for(let backends of backendsMap) {
+        for(let [i, backends] of backendsMap.entries()) {
             showStatus(t("listening"))
             let audio = await micAudios.shift()
             if(!audio) {
@@ -516,7 +594,7 @@ async function startMicRecognition() {
             }
 
             for(let backend of backends) {
-                let isFound = await getResult([audio], backend)
+                let isFound = await getResult([audio], backend, times[i])
                 if(isFound) {
                     return
                 }
@@ -526,6 +604,8 @@ async function startMicRecognition() {
     } catch(e) {
         console.error("Microphone recognition error:", e)
         showError(t("failedToAccessMicrophone"))
+    } finally {
+        isBusy = false
     }
 }
 
@@ -536,13 +616,17 @@ async function recordFromMicrophone(times) {
             throw new Error("Microphone access denied")
         }
         const stream = await navigator.mediaDevices.getUserMedia({ audio: true })
+        attachStream(stream)
         const recorder = new MediaRecorder(stream)
         const data = []
 
         recorder.ondataavailable = e => data.push(e.data)
         recorder.start(10)
 
-        setTimeout(() => recorder.stop(), Math.max(...times))
+        setTimeout(() => {
+            recorder.stop()
+            stream.getTracks().forEach(track => track.stop()) // release the microphone
+        }, Math.max(...times))
         let audioPromises = []
         for(let time of times) {
             let audioPromise = new Promise(resolve => setTimeout(_ => new Blob([new Blob([])].concat(data)).arrayBuffer().then(r => resolve(new Uint8Array(r))), time))
@@ -552,4 +636,148 @@ async function recordFromMicrophone(times) {
     } catch(error) {
         throw new Error(`Microphone access failed: ${error.message}`)
     }
+}
+
+// ---------- Cover art: placeholder + repair ----------
+
+const PLACEHOLDER_COVER = "/images/icon.png"
+const artLookups = new Map() // "title|artist" -> Promise<string|null>
+
+// Show a song's cover in <img>, falling back to a dimmed Librezam logo.
+// If the cover is missing or broken, look it up once and save it to history.
+function setCover(img, song, onArt = () => {}) {
+    img.dataset.song = songKey(song)
+    const showPlaceholder = () => {
+        img.onerror = null
+        img.src = PLACEHOLDER_COVER
+        img.classList.add("placeholder")
+        onArt(null)
+    }
+    const showArt = url => {
+        img.classList.remove("placeholder")
+        img.onerror = () => {
+            showPlaceholder()
+            repairCover(song, url)
+        }
+        img.src = url
+        onArt(url)
+    }
+
+    if (song.art) {
+        showArt(song.art)
+    } else {
+        showPlaceholder()
+        repairCover(song, null)
+    }
+
+    // When a repaired cover arrives, swap it in (if this <img> still shows that song)
+    function repairCover(song, brokenUrl) {
+        findCover(song, brokenUrl).then(url => {
+            if (url && url !== brokenUrl && img.isConnected && img.dataset.song === songKey(song)) showArt(url)
+        })
+    }
+}
+
+function songKey(song) {
+    return `${song.title}|${song.artist}`
+}
+
+function findCover(song, brokenUrl) {
+    if (song.artLookupFailed && (song.art || null) === brokenUrl) return Promise.resolve(null)
+    const key = songKey(song)
+    if (!artLookups.has(key)) {
+        artLookups.set(key, queued(() => lookupCover(song)).then(async url => {
+            await updateStoredSong(song, url ? { art: url, artLookupFailed: false } : { artLookupFailed: true })
+            return url
+        }).catch(e => {
+            console.log("Cover lookup failed:", e)
+            return null
+        }))
+    }
+    return artLookups.get(key)
+}
+
+// Search the iTunes catalogue for a cover (no API key needed)
+async function lookupCover(song) {
+    if (!song.title) return null
+    const clean = str => (str || "").replace(/\s*[\(\[].*?[\)\]]/g, "").trim()
+    const queries = [`${song.title} ${song.artist || ""}`, `${clean(song.title)} ${clean(song.artist)}`]
+    for (const term of [...new Set(queries.map(q => q.trim()))]) {
+        const url = `https://itunes.apple.com/search?media=music&entity=song&limit=1&term=${encodeURIComponent(term)}`
+        const res = await fetch(url)
+        if (!res.ok) continue
+        const art = (await res.json()).results?.[0]?.artworkUrl100
+        if (art) return art.replace(/\/\d+x\d+bb\./, "/600x600bb.")
+    }
+    return null
+}
+
+// Run lookups one at a time, spaced out, to stay polite with the iTunes API
+let lookupQueue = Promise.resolve()
+function queued(task) {
+    const run = lookupQueue.then(task)
+    lookupQueue = run.catch(() => {}).then(() => new Promise(r => setTimeout(r, 250)))
+    return run
+}
+
+// Serialise history writes so parallel updates don't overwrite each other
+let storageQueue = Promise.resolve()
+function updateStoredSong(song, changes) {
+    Object.assign(song, changes)
+    storageQueue = storageQueue.then(() => writeStoredSong(song, changes)).catch(e => console.log(e))
+    return storageQueue
+}
+
+async function writeStoredSong(song, changes) {
+    const histories = await getStorage("histories") || []
+    const stored = histories.find(h => h.title === song.title && h.artist === song.artist)
+    if (!stored) return
+    Object.assign(stored, changes)
+    await setStorage("histories", histories)
+    // keep in-memory copies in sync
+    currentHistories.forEach(h => {
+        if (h.title === song.title && h.artist === song.artist) Object.assign(h, changes)
+    })
+}
+
+// ---------- Open links in desktop apps ----------
+
+// https://open.spotify.com/track/ID      -> spotify:track:ID
+// https://open.spotify.com/search/QUERY  -> spotify:search:QUERY
+function toSpotifyUri(link) {
+    try {
+        const url = new URL(link)
+        if (url.hostname !== "open.spotify.com") return null
+        const [type, ...rest] = url.pathname.split("/").filter(Boolean)
+        if (!type || !rest.length) return null
+        if (type === "search") return `spotify:search:${rest.join("/")}`
+        if (/^(track|album|artist|playlist|episode|show)$/.test(type)) return `spotify:${type}:${rest[0]}`
+        return null
+    } catch {
+        return null
+    }
+}
+
+// Launch an app link. If the app takes it, the popup loses focus (and usually
+// closes). If nothing happens within the timeout, open the web link instead.
+function openInAppOrBrowser(appUrl, webUrl, timeout = 1200) {
+    let handled = false
+    const markHandled = () => { handled = true }
+    window.addEventListener("blur", markHandled)
+    document.addEventListener("visibilitychange", markHandled)
+    window.addEventListener("pagehide", markHandled)
+
+    // A hidden iframe keeps the popup intact if the protocol isn't registered
+    const frame = document.createElement("iframe")
+    frame.style.display = "none"
+    frame.src = appUrl
+    document.body.appendChild(frame)
+
+    setTimeout(() => {
+        window.removeEventListener("blur", markHandled)
+        document.removeEventListener("visibilitychange", markHandled)
+        window.removeEventListener("pagehide", markHandled)
+        frame.remove()
+        if (!handled) chrome.tabs.create({ url: webUrl })
+    }, timeout)
 }

@@ -16,7 +16,7 @@ Requests unrelated to music recognition, such as telemetry, will not be made.
 This is unofficial project and is not affiliated or supported by *Shazam ltd.*
 
 ## Screenshot
-![](/readme-screenshot.png)
+<p align="center"><img src="https://github.com/user-attachments/assets/9af19e8c-7294-4d13-856b-59443048a27e" width="800" alt="Librezam popup showing a recognised song, streaming links and history"></p>
 
 
 ## Third-party libraries/Referenced codes
@@ -26,8 +26,10 @@ This is unofficial project and is not affiliated or supported by *Shazam ltd.*
   \*Included as [my fork](https://github.com/FoxRefire/node-shazam-api/tree/webpack) with webpack support and some improvements.
 * [Song-identifier](https://gitlab.com/losnappas/Song-identifier/-/blob/master/songid-react/src/record.js?ref_type=heads)([Unlicense](https://gitlab.com/losnappas/Song-identifier/-/blob/master/LICENSE?ref_type=heads)) //Algorithm of record audio from DOM Element
 * [lx-music-desktop-enhanced](https://github.com/xinzhihong-ship-it/lx-music-desktop-enhanced/)([Apache-2.0](https://github.com/xinzhihong-ship-it/lx-music-desktop-enhanced/blob/master/LICENSE)) //Kugou recognition algorithm, based on this project
+* [Librezam Remastered](https://github.com/P0wders/Librezam-Remastered)([AGPL-3.0](https://github.com/P0wders/Librezam-Remastered/blob/main/LICENSE)) //Merged redesigned popup and settings, equalizer, cover lookup, and Spotify app links
 * [Materialize](https://github.com/materializecss/materialize)([MIT](https://github.com/materializecss/materialize/blob/main/LICENSE)) //App interface
 * [Material Symbols & Icons](https://fonts.google.com/icons)([SIL Open Font License](https://openfontlicense.org/)) // App interface
+* [Inter](https://github.com/rsms/inter)([SIL Open Font License](libs/inter/LICENSE)) // Typeface of the Midnight style
 * Apple Music icon source: [Apple Music Identity Guidelines](https://marketing.services.apple/apple-music-identity-guidelines)
 * YouTube icon source: [YouTube Brand Resources](https://brand.youtube/youtube-icon/)
 * Google icon source: [Google Partner Marketing Hub — Branding Guidelines](https://partnermarketinghub.withgoogle.com/brands/google/branding-guidelines/how-to-show-googles-brand/)

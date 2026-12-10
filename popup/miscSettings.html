@@ -1,11 +1,15 @@
 <html>
     <head>
+        <script src="/popup/styleInit.js"></script>
         <link href="/libs/material-icons/material-icons.css" rel="stylesheet">
         <link rel="stylesheet" href="/libs/materialize/materialize.min.css"/>
         <link href="popup.css" rel="stylesheet">
+        <link href="theme.css" rel="stylesheet">
+        <link href="ui.css" rel="stylesheet">
+        <link href="/popup/styles.css" rel="stylesheet">
         <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
     </head>
-    <body>
+    <body class="themed">
         <!-- NavBar -->
         <nav class="nav navbar">
             <div class="nav-wrapper">
@@ -53,8 +57,20 @@
             </p>
         </form>
 
+        <div class="style-selection">
+            <h5 data-i18n="uiStyle">Style</h5>
+            <p>
+                <select id="uiStyleSelect" class="browser-default" aria-label="Style" data-i18n-aria-label="uiStyle">
+                    <option value="midnight" data-i18n="uiStyleMidnight">Midnight (default)</option>
+                    <option value="stage" data-i18n="uiStyleStage">Stage</option>
+                    <option value="daylight" data-i18n="uiStyleDaylight">Daylight</option>
+                    <option value="classic" data-i18n="uiStyleClassic">Classic</option>
+                </select>
+            </p>
+        </div>
+
         <div class="bg-selection">
-            <h5 data-i18n="theme">Theme</h5>
+            <h5 data-i18n="background">Background</h5>
             <div class="bg-opt-container">
                 <div class="bg-opt" style="background-image: none;"></div>
                 <div class="bg-opt" style="background-image: url('/images/background-2.jpg');"></div>
@@ -65,6 +81,7 @@
 
         <script src="/libs/materialize/materialize.min.js"></script>
         <script src="./i18n.js" type="module"></script>
+        <script src="./ui.js" type="module"></script>
         <script src="./miscSettings.js" type="module"></script>
         <script src="./syncBackground.js" type="module"></script>
     </body>

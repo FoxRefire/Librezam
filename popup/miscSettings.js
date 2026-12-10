@@ -136,6 +136,16 @@ languageSelect.addEventListener("change", async (e) => {
     }
 })
 
+// UI style (applied on every page by styleInit.js)
+const uiStyleSelect = document.getElementById("uiStyleSelect")
+uiStyleSelect.value = await getStorage("uiStyle")
+uiStyleSelect.addEventListener("change", async () => {
+    const style = uiStyleSelect.value
+    document.documentElement.dataset.style = style
+    try { localStorage.setItem("uiStyle", style) } catch {}
+    await setStorage("uiStyle", style)
+})
+
 // Background theme
 let currBgImage = await getStorage("bgImage")
 document.querySelectorAll('.bg-opt').forEach(opt => {

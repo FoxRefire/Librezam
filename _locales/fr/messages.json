@@ -438,6 +438,57 @@
   "settingsImportFailed": {
     "message": "Échec de l'importation : ",
     "description": "Message shown when settings import failed"
+  },
+  "listen": {
+    "message": "Écouter",
+    "description": "Main popup"
+  },
+  "listenAgain": {
+    "message": "Écouter à nouveau",
+    "description": "Main popup"
+  },
+  "tapToRetry": {
+    "message": "Cliquez sur le logo pour réessayer",
+    "description": "Main popup"
+  },
+  "openInSpotifyApp": {
+    "message": "Ouvrir dans Spotify",
+    "description": "Spotify open mode"
+  },
+  "openSpotifyLinksIn": {
+    "message": "Ouvrir les liens Spotify dans",
+    "description": "Spotify open mode"
+  },
+  "spotifyOpenModeApp": {
+    "message": "L'application Spotify (navigateur si non installée)",
+    "description": "Spotify open mode"
+  },
+  "spotifyOpenModeBrowser": {
+    "message": "Le navigateur",
+    "description": "Spotify open mode"
+  },
+  "uiStyle": {
+    "message": "Style",
+    "description": "UI style setting title"
+  },
+  "uiStyleMidnight": {
+    "message": "Minuit (par défaut)",
+    "description": "UI style option: near-black with a lavender accent"
+  },
+  "uiStyleStage": {
+    "message": "Scène",
+    "description": "UI style option: dark, colours taken from the album art"
+  },
+  "uiStyleDaylight": {
+    "message": "Jour",
+    "description": "UI style option: light"
+  },
+  "uiStyleClassic": {
+    "message": "Classique",
+    "description": "UI style option: the original v6 look"
+  },
+  "background": {
+    "message": "Arrière-plan",
+    "description": "Background image section title"
   }
 }
-

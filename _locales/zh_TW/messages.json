@@ -438,6 +438,30 @@
   "settingsImportFailed": {
     "message": "導入失敗: ",
     "description": "Message shown when settings import failed"
+  },
+  "uiStyle": {
+    "message": "樣式",
+    "description": "UI style setting title"
+  },
+  "uiStyleMidnight": {
+    "message": "午夜（預設）",
+    "description": "UI style option: near-black with a lavender accent"
+  },
+  "uiStyleStage": {
+    "message": "舞台",
+    "description": "UI style option: dark, colours taken from the album art"
+  },
+  "uiStyleDaylight": {
+    "message": "日光",
+    "description": "UI style option: light"
+  },
+  "uiStyleClassic": {
+    "message": "經典",
+    "description": "UI style option: the original v6 look"
+  },
+  "background": {
+    "message": "背景",
+    "description": "Background image section title"
   }
 }
 

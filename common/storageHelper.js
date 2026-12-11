@@ -1,5 +1,5 @@
 export const Defaults = {
-    isRecordAnotherTab: false,
+    isRecordAnotherTab: true,
     bgImage: 'url("/images/background-2.jpg")',
     fallbackRules: {"3500":["shazam"],"7200":["shazam"],"12000":["shazam"]},
     histories: [],

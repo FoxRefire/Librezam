@@ -75,11 +75,18 @@ async function runTabRecognition() {
     let times = Object.keys(fallbackRules).map(t => Number(t))
     let backendsMap = Object.values(fallbackRules)
 
-    const captureMethod = await getStorage("captureMethod")
+    // chrome.tabCapture only hears the active tab. Recording another audible tab,
+    // and Firefox (no tabCapture), stay on the content script. Auto recognition
+    // in content/autoGuess.js also stays on the content script.
+    const activeTab = await chrome.tabs.query({ active: true, currentWindow: true }).then(tabs => tabs[0])
+    const targetTabId = await getTabId()
+    const recordingAnotherTab = Boolean(activeTab) && targetTabId !== activeTab.id
+    const useTabCapture = !recordingAnotherTab && typeof chrome !== "undefined" && Boolean(chrome.tabCapture)
+
     let tabCaptureAudios = null
     showAttempts(times)
 
-    if (captureMethod === "tabCapture" && typeof chrome !== 'undefined' && chrome.tabCapture) {
+    if (useTabCapture) {
         try {
             tabCaptureAudios = await recordFromTabCapture(times)
         } catch(e) {

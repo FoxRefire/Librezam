@@ -431,18 +431,6 @@
     "message": "Zmiana języka zacznie obowiązywać po ponownym załadowaniu rozszerzenia.",
     "description": "Message shown when language is changed"
   },
-  "captureMethod": {
-    "message": "Metoda nagrywania",
-    "description": "Capture method label"
-  },
-  "captureMethodContentScript": {
-    "message": "Skrypt treści",
-    "description": "Content script capture method option"
-  },
-  "captureMethodTabCapture": {
-    "message": "chrome.tabCapture",
-    "description": "Tab capture method option"
-  },
   "settingsExportFailed": {
     "message": "Eksport nie powiódł się: ",
     "description": "Message shown when settings export failed"

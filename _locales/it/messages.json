@@ -431,18 +431,6 @@
     "message": "La modifica della lingua avrà effetto dopo il ricaricamento dell'estensione.",
     "description": "Message shown when language is changed"
   },
-  "captureMethod": {
-    "message": "Metodo di registrazione",
-    "description": "Capture method label"
-  },
-  "captureMethodContentScript": {
-    "message": "Script di contenuto",
-    "description": "Content script capture method option"
-  },
-  "captureMethodTabCapture": {
-    "message": "chrome.tabCapture",
-    "description": "Tab capture method option"
-  },
   "settingsExportFailed": {
     "message": "Esportazione non riuscita: ",
     "description": "Message shown when settings export failed"

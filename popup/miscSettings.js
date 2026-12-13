@@ -91,15 +91,3 @@ uiStyleSelect.addEventListener("change", async () => {
     await setStorage("uiStyle", style)
 })
 
-// Background theme
-let currBgImage = await getStorage("bgImage")
-document.querySelectorAll('.bg-opt').forEach(opt => {
-    opt.style.backgroundImage == currBgImage && opt.classList.add("bg-selected")
-    opt.addEventListener('click', () => {
-        const bgImage = opt.style.backgroundImage;
-        document.body.style.backgroundImage = bgImage;
-        setStorage("bgImage", bgImage)
-        document.querySelector(".bg-selected").classList.remove("bg-selected")
-        opt.classList.add("bg-selected")
-    });
-});

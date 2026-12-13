@@ -508,9 +508,5 @@
   "uiStyleClassic": {
     "message": "クラシック（デフォルト）",
     "description": "UI style option: the original v6 look"
-  },
-  "background": {
-    "message": "背景",
-    "description": "Background image section title"
   }
 }

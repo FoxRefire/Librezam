@@ -52,22 +52,8 @@ body {
     font-size: 14px;
     color: var(--text);
     background-color: var(--bg);
-    /* background-image is set from the user's setting by syncBackground.js */
-    background-size: cover;
-    background-position: center;
-    background-attachment: fixed;
     scrollbar-width: thin;
     scrollbar-color: var(--surface-hover) transparent;
-}
-
-/* Keep the chosen background image, but subdued */
-body::before {
-    content: "";
-    position: fixed;
-    inset: 0;
-    background: var(--overlay);
-    backdrop-filter: blur(14px);
-    z-index: -1;
 }
 
 button {

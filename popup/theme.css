@@ -64,17 +64,6 @@ body.themed {
     scrollbar-color: var(--surface-hover) transparent;
 }
 
-/* Keep the chosen background image, but subdued (same as the popup) */
-body.themed::before {
-    content: "";
-    position: fixed;
-    inset: 0;
-    background: var(--overlay);
-    backdrop-filter: blur(14px);
-    z-index: -1;
-    pointer-events: none;
-}
-
 body.themed a { color: var(--brand-light); }
 
 /* ---------- Top bar ---------- */

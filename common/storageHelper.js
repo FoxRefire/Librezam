@@ -1,6 +1,6 @@
 export const Defaults = {
     isRecordAnotherTab: true,
-    bgImage: 'url("/images/background-2.jpg")',
+    bgImage: 'url("/images/background-2.webp")',
     fallbackRules: {"3500":["shazam"],"7200":["shazam"],"12000":["shazam"]},
     histories: [],
     auddToken: "test",
@@ -22,10 +22,17 @@ export const Defaults = {
     uiStyle: "classic"
 }
 
+function migrateStoredValue(key, value) {
+    if (key === "bgImage" && typeof value === "string") {
+        return value.replace(/\/images\/background-(\d+)\.jpe?g/g, "/images/background-$1.webp")
+    }
+    return value
+}
+
 export async function getStorage(key) {
-    return await chrome.storage.local.get(key).then(o => o[key])
-        ?? Defaults[key] 
-        ?? undefined
+    const stored = await chrome.storage.local.get(key).then(o => o[key])
+    const value = stored ?? Defaults[key] ?? undefined
+    return migrateStoredValue(key, value)
 }
 
 export async function setStorage(key, value) {

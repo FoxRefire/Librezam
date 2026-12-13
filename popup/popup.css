@@ -48,7 +48,7 @@ body {
     box-sizing: border-box;
     width: 350px;
     height: 500px;
-    background-image: url("/images/background-2.jpg"); /*default*/
+    background-image: url("/images/background-2.webp"); /*default*/
     background-size: cover;
     background-position: center;
     background-repeat: no-repeat;

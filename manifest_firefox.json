@@ -5,8 +5,7 @@
     "manifest_version": 3,
     "default_locale": "en",
     "icons": {
-        "128": "images/icon-128.png",
-        "512": "images/icon.png"
+        "128": "images/icon.png"
     },
     "action": {
         "default_title": "__MSG_extensionName__",

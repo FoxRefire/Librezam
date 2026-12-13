@@ -55,12 +55,12 @@ export const STREAMING_PROVIDERS = {
         url: 'https://music.163.com/#/search/m/?s=$s'
     },
     'google_search': {
-        name: 'Google Search',
+        name: 'Google',
         icon: '/images/google.png',
         url: 'https://www.google.com/search?q=$s'
     },
     'duckduckgo_search': {
-        name: 'DuckDuckGo Search',
+        name: 'DuckDuckGo',
         icon: '/images/duckduckgo.png',
         url: 'https://duckduckgo.com/?q=$s'
     },
@@ -68,5 +68,10 @@ export const STREAMING_PROVIDERS = {
         name: 'MusicBrainz',
         icon: '/images/musicbrainz.png',
         url: 'https://musicbrainz.org/search?query=$s&type=recording'
+    },
+    'lrclib': {
+        name: 'LRCLIB',
+        icon: '/images/lrclib.png',
+        url: 'https://lrclib.net/search?q=$s'
     }
 }

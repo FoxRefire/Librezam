@@ -27,7 +27,7 @@ This is unofficial project and is not affiliated or supported by *Shazam ltd.*
 * [Song-identifier](https://gitlab.com/losnappas/Song-identifier/-/blob/master/songid-react/src/record.js?ref_type=heads)([Unlicense](https://gitlab.com/losnappas/Song-identifier/-/blob/master/LICENSE?ref_type=heads)) //Algorithm of record audio from DOM Element
 * [lx-music-desktop-enhanced](https://github.com/xinzhihong-ship-it/lx-music-desktop-enhanced/)([Apache-2.0](https://github.com/xinzhihong-ship-it/lx-music-desktop-enhanced/blob/master/LICENSE)) //Kugou recognition algorithm, based on this project
 * [Librezam Remastered](https://github.com/P0wders/Librezam-Remastered)([AGPL-3.0](https://github.com/P0wders/Librezam-Remastered/blob/main/LICENSE)) //Merged redesigned popup and settings, equalizer, cover lookup, and Spotify app links
-* [Materialize](https://github.com/materializecss/materialize)([MIT](https://github.com/materializecss/materialize/blob/main/LICENSE)) //App interface
+* [Materialize](https://github.com/materializecss/materialize)([MIT](https://github.com/materializecss/materialize/blob/main/LICENSE)) //Settings UI (CSS only)
 * [Material Symbols & Icons](https://fonts.google.com/icons)([SIL Open Font License](https://openfontlicense.org/)) // App interface
 * [Inter](https://github.com/rsms/inter)([SIL Open Font License](libs/inter/LICENSE)) // Typeface of the Midnight style
 * Apple Music icon source: [Apple Music Identity Guidelines](https://marketing.services.apple/apple-music-identity-guidelines)

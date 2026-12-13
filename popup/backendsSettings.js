@@ -1,5 +1,6 @@
 import { getStorage, setStorage, Defaults } from "../common/storageHelper.js"
 import { t } from "./i18n.js"
+import { uiToast } from "./ui.js"
 (function initFallbackRulesUI() {
     const BACKENDS = [
         { key: 'shazam', label: 'Shazam' },
@@ -99,9 +100,7 @@ import { t } from "./i18n.js"
             // prevent deleting the last rule
             const allRuleCards = container.querySelectorAll('.fallback-rule-card');
             if (allRuleCards.length <= 1) {
-                if (window.M && M.toast) {
-                    M.toast({ html: t('atLeastOneFallbackRuleMustExist') });
-                }
+                uiToast(t('atLeastOneFallbackRuleMustExist'))
                 return;
             }
             card.remove();
@@ -272,9 +271,7 @@ import { t } from "./i18n.js"
             chip.classList.add('reordering');
             
             // Show reorder instructions
-            if (window.M && M.toast) {
-                M.toast({ html: t('tapOtherChipsToReorder') });
-            }
+            uiToast(t('tapOtherChipsToReorder'))
         }
 
         function handleTouchReorder(targetChip) {
@@ -337,9 +334,7 @@ import { t } from "./i18n.js"
                     // prevent disabling the last enabled backend
                     const enabledChipsNow = Array.from(list.querySelectorAll('.chip[data-included="true"]'));
                     if (enabledChipsNow.length <= 1) {
-                        if (window.M && M.toast) {
-                            M.toast({ html: t('atLeastOneBackendMustBeEnabled') });
-                        }
+                        uiToast(t('atLeastOneBackendMustBeEnabled'))
                         return;
                     }
                     chip.setAttribute('data-included', 'false');
@@ -484,9 +479,7 @@ import { t } from "./i18n.js"
             let unique = ensureUniqueDuration(durationInput.value, otherValues);
             if (unique !== Number(durationInput.value)) {
                 updateDuration(unique);
-                if (window.M && M.toast) {
-                    M.toast({ html: t('adjustedToUniqueDuration', [formatDuration(unique)]) });
-                }
+                uiToast(t('adjustedToUniqueDuration', [formatDuration(unique)]))
             }
             saveRulesFromDom();
         }
@@ -563,9 +556,7 @@ import { t } from "./i18n.js"
             if (isNaN(newValue) || newValue < 1500 || newValue > 13000) {
                 // Reset to original value if input is invalid
                 valueDisplay.textContent = originalValue;
-                if (window.M && M.toast) {
-                    M.toast({ html: t('durationMustBeBetween') });
-                }
+                uiToast(t('durationMustBeBetween'))
             } else {
                 // Round to nearest 100ms step
                 newValue = Math.round(newValue / 100) * 100;
@@ -622,9 +613,7 @@ import { t } from "./i18n.js"
         const rules = JSON.parse(JSON.stringify(preset));
         await setStorage("fallbackRules", rules);
         renderRules(rules);
-        if (window.M && M.toast) {
-            M.toast({ html: t('recommendedSettingsApplied', [t(presetLabelKeys[presetKey])]) });
-        }
+        uiToast(t('recommendedSettingsApplied', [t(presetLabelKeys[presetKey])]))
     });
 
     init();

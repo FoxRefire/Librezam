@@ -288,3 +288,38 @@ input[type="range"].ui-range:active::-webkit-slider-thumb { transform: scale(1.1
 .ui-dialog-btn.primary:hover { background: var(--brand-hover, #2a7fe6); }
 .ui-dialog-btn.danger { background: rgba(255, 122, 122, 0.16); color: var(--ui-danger); }
 .ui-dialog-btn.danger:hover { background: rgba(255, 122, 122, 0.24); }
+
+/* ---------- Toasts ---------- */
+
+.ui-toast-container {
+    position: fixed;
+    left: 50%;
+    bottom: 24px;
+    z-index: 10000;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 8px;
+    transform: translateX(-50%);
+    max-width: calc(100% - 24px);
+    pointer-events: none;
+}
+.ui-toast {
+    padding: 10px 14px;
+    border: 1px solid var(--ui-line);
+    border-radius: 10px;
+    background: var(--ui-surface-2);
+    color: var(--ui-text);
+    font-family: var(--ui-font);
+    font-size: 13px;
+    line-height: 1.35;
+    text-align: center;
+    box-shadow: 0 10px 28px rgba(0, 0, 0, 0.5);
+    opacity: 0;
+    transform: translateY(8px);
+    transition: opacity 0.2s ease, transform 0.2s ease;
+}
+.ui-toast.show {
+    opacity: 1;
+    transform: translateY(0);
+}

@@ -1,5 +1,6 @@
 import { getStorage, setStorage } from "../common/storageHelper.js"
 import { t, reloadTranslations, translatePage } from "./i18n.js"
+import { uiToast } from "./ui.js"
 
 isRecordAnotherTab.checked = await getStorage("isRecordAnotherTab")
 isRecordAnotherTab.addEventListener("change", () => {
@@ -77,13 +78,7 @@ languageSelect.addEventListener("change", async (e) => {
         }
     })
     
-    // Show success notification
-    if (window.M && M.toast) {
-        M.toast({ 
-            html: t("languageChangeRequiresReload"),
-            displayLength: 2000
-        })
-    }
+    uiToast(t("languageChangeRequiresReload"), { displayLength: 2000 })
 })
 
 // UI style (applied on every page by styleInit.js)

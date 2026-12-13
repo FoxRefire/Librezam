@@ -362,3 +362,33 @@ export function uiConfirm(message, { title = label("confirm", "Confirm"), danger
         ],
     })
 }
+
+// ---------- Toasts ----------
+
+let toastContainer = null
+
+function getToastContainer() {
+    if (!toastContainer?.isConnected) {
+        toastContainer = document.createElement("div")
+        toastContainer.className = "ui-toast-container"
+        toastContainer.setAttribute("aria-live", "polite")
+        toastContainer.setAttribute("aria-relevant", "additions")
+        document.body.appendChild(toastContainer)
+    }
+    return toastContainer
+}
+
+export function uiToast(message, { displayLength = 4000 } = {}) {
+    const toast = document.createElement("div")
+    toast.className = "ui-toast"
+    toast.textContent = message
+    getToastContainer().appendChild(toast)
+    requestAnimationFrame(() => toast.classList.add("show"))
+    const hide = () => {
+        toast.classList.remove("show")
+        const remove = () => toast.remove()
+        toast.addEventListener("transitionend", remove, { once: true })
+        setTimeout(remove, 250)
+    }
+    setTimeout(hide, displayLength)
+}

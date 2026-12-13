@@ -475,18 +475,6 @@ body.themed .modal .modal-footer {
 }
 body.themed #clearConfirmed { color: var(--danger) !important; }
 
-#toast-container .toast,
-.toast {
-    border-radius: 10px !important;
-    background: var(--surface-2) !important;
-    color: var(--text) !important;
-    border: 1px solid var(--line-strong);
-    font-family: var(--font) !important;
-    font-size: 13px !important;
-    min-height: 40px !important;
-    box-shadow: 0 10px 28px rgba(0, 0, 0, 0.5) !important;
-}
-
 /* ---------- Microphone permission page ---------- */
 
 body.themed.grant-mic {

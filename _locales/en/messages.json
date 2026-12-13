@@ -494,7 +494,7 @@
     "description": "UI style setting title"
   },
   "uiStyleMidnight": {
-    "message": "Midnight (default)",
+    "message": "Midnight",
     "description": "UI style option: near-black with a lavender accent"
   },
   "uiStyleStage": {
@@ -506,7 +506,7 @@
     "description": "UI style option: light"
   },
   "uiStyleClassic": {
-    "message": "Classic",
+    "message": "Classic (default)",
     "description": "UI style option: the original v6 look"
   },
   "background": {

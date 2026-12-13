@@ -4,10 +4,10 @@
  * <html data-style="...">; each block below overrides the colour variables
  * from guess.css / theme.css / ui.css and restyles a few components.
  *
- *   midnight  (default) precise near-black, lavender accent
+ *   midnight  precise near-black, lavender accent
  *   stage     dark, album art drives the colour, green for actions
  *   daylight  light parchment, one blue for every action
- *   classic   the v6 look (no overrides: the base stylesheets)
+ *   classic   (default) the v6 look (no overrides: the base stylesheets)
  */
 
 @font-face {
@@ -26,7 +26,7 @@
 #attempts { display: none; }
 
 /* =====================================================================
-   MIDNIGHT (default)
+   MIDNIGHT
    ===================================================================== */
 
 html[data-style="midnight"] {

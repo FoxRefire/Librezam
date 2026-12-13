@@ -494,7 +494,7 @@
     "description": "UI style setting title"
   },
   "uiStyleMidnight": {
-    "message": "午夜（默认）",
+    "message": "午夜",
     "description": "UI style option: near-black with a lavender accent"
   },
   "uiStyleStage": {
@@ -506,7 +506,7 @@
     "description": "UI style option: light"
   },
   "uiStyleClassic": {
-    "message": "经典",
+    "message": "经典（默认）",
     "description": "UI style option: the original v6 look"
   },
   "background": {

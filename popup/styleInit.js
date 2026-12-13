@@ -3,7 +3,7 @@
 // localStorage because only that can be read synchronously, avoiding a flash.
 (() => {
     const STYLES = ["midnight", "stage", "daylight", "classic"]
-    const DEFAULT_STYLE = "midnight"
+    const DEFAULT_STYLE = "classic"
     const root = document.documentElement
 
     const apply = style => {

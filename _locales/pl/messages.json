@@ -494,7 +494,7 @@
     "description": "UI style setting title"
   },
   "uiStyleMidnight": {
-    "message": "Północ (domyślny)",
+    "message": "Północ",
     "description": "UI style option: near-black with a lavender accent"
   },
   "uiStyleStage": {
@@ -506,7 +506,7 @@
     "description": "UI style option: light"
   },
   "uiStyleClassic": {
-    "message": "Klasyczny",
+    "message": "Klasyczny (domyślny)",
     "description": "UI style option: the original v6 look"
   },
   "background": {

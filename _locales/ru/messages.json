@@ -97,6 +97,26 @@
     "message": "Не удалось получить доступ к микрофону или записать аудио",
     "description": "Error message when microphone access fails"
   },
+  "recognizeFromFile": {
+    "message": "Распознать из файла",
+    "description": "Recognize from audio file menu item and button"
+  },
+  "chooseAudioFile": {
+    "message": "Выберите аудиофайл",
+    "description": "Prompt in the window that recognizes a local file"
+  },
+  "chooseAudioFileHint": {
+    "message": "Нажмите на логотип или перетащите файл сюда",
+    "description": "Hint under the prompt in the window that recognizes a local file"
+  },
+  "readingAudioFile": {
+    "message": "Чтение аудиофайла...",
+    "description": "Status message while a chosen audio file is decoded"
+  },
+  "couldNotReadAudioFile": {
+    "message": "Не удалось прочитать этот аудиофайл...",
+    "description": "Error message when a chosen file cannot be decoded as audio"
+  },
   "recognitionRules": {
     "message": "Правила распознавания",
     "description": "Recognition rules section title"

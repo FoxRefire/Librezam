@@ -24,6 +24,7 @@
                     <ul id="dropdownMenu" role="menu">
                         <li><a href="/popup/settingsMenu.html" role="menuitem"><i class="material-icons">settings</i><span data-i18n="settings">Settings</span></a></li>
                         <li><a href="#" id="micRecognition" role="menuitem"><i class="material-icons">mic</i><span data-i18n="recognizeFromMicrophone">Recognize from Microphone</span></a></li>
+                        <li><a href="#" id="fileRecognition" role="menuitem"><i class="material-icons">audio_file</i><span data-i18n="recognizeFromFile">Recognize from File</span></a></li>
                         <li class="divider"></li>
                         <li>
                             <label class="switchRow">
@@ -50,6 +51,10 @@
                 <button id="micButton" class="pill">
                     <i class="material-icons">mic</i><span data-i18n="recognizeFromMicrophone">Recognize from Microphone</span>
                 </button>
+                <button id="fileButton" class="pill">
+                    <i class="material-icons">audio_file</i><span data-i18n="recognizeFromFile">Recognize from File</span>
+                </button>
+                <input id="fileInput" type="file" accept="audio/*,video/*" hidden>
             </div>
 
             <!-- Result view -->

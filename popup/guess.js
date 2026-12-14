@@ -2,14 +2,20 @@ import { Recognize } from "/backendModules/Recognize.js"
 import { getStorage, setStorage } from "../common/storageHelper.js"
 import { t } from "./i18n.js"
 import { STREAMING_PROVIDERS } from "../common/streamingProviders.js"
+import { cutAudioFile } from "./audioFile.js"
 
 let isBusy = false
+// A window of its own for picking a local file (see chooseAudioFile)
+const isFileWindow = window.location.search.includes("file=true")
 
 init()
 
 function init() {
     if(window.location.search.includes("mic=true")) {
         startMicRecognition()
+    } else if(isFileWindow) {
+        showFilePrompt()
+        fitWindowToLayout()
     } else {
         startTabRecognition()
     }
@@ -19,6 +25,7 @@ function init() {
     writeHistory()
     autoModeController()
     micRecognitionController()
+    fileRecognitionController()
 }
 
 // UI state: "idle" | "listening" | "result" | "error"
@@ -47,11 +54,13 @@ function menuController() {
 }
 
 function listenController() {
+    // The file window has no tab to listen to: there the logo picks another file
+    const listen = () => isFileWindow ? chooseAudioFile() : startTabRecognition()
     document.getElementById("listenButton").addEventListener("click", () => {
-        if (!isBusy) startTabRecognition()
+        if (!isBusy) listen()
     })
     document.getElementById("listenAgain").addEventListener("click", () => {
-        if (!isBusy) startTabRecognition()
+        if (!isBusy) listen()
     })
     document.getElementById("micButton").addEventListener("click", () => {
         if (!isBusy) startMicRecognition()
@@ -643,6 +652,123 @@ async function recordFromMicrophone(times) {
     } catch(error) {
         throw new Error(`Microphone access failed: ${error.message}`)
     }
+}
+
+// ---------- Recognize from a local file ----------
+
+function fileRecognitionController() {
+    const input = document.getElementById("fileInput")
+    input.addEventListener("change", () => {
+        const file = input.files[0]
+        input.value = "" // so that choosing the same file again fires "change" again
+        if (file) startFileRecognition(file)
+    })
+    document.getElementById("fileButton").addEventListener("click", chooseAudioFile)
+    document.getElementById("fileRecognition").addEventListener("click", e => {
+        e.preventDefault()
+        chooseAudioFile()
+    })
+
+    // A file dropped on the page is recognized instead of being opened by the browser
+    document.addEventListener("dragover", e => {
+        if (e.dataTransfer?.types.includes("Files")) e.preventDefault()
+    })
+    document.addEventListener("drop", e => {
+        const file = e.dataTransfer?.files[0]
+        if (!file) return
+        e.preventDefault()
+        startFileRecognition(file)
+    })
+}
+
+// Firefox closes the toolbar popup as soon as the file chooser takes focus (Chrome does
+// too on some platforms), and the chosen file would be lost with it. So the popup opens
+// a window of its own for picking the file.
+let isFileWindowRequested = false
+function chooseAudioFile() {
+    if (isToolbarPopup()) {
+        if (isFileWindowRequested) return // one window, even if the button is double-clicked
+        isFileWindowRequested = true
+        chrome.windows.create({ url: "/popup/guess.html?file=true", type: "popup", width: 360, height: 540 })
+            .then(() => window.close())
+    } else if (!isBusy) {
+        document.getElementById("fileInput").click()
+    }
+}
+
+function isToolbarPopup() {
+    return Boolean(chrome.windows && chrome.extension?.getViews?.({ type: "popup" }).includes(window))
+}
+
+// windows.create() sizes the whole window, title bar and address bar included,
+// so grow the file window until the popup layout fits inside it
+async function fitWindowToLayout() {
+    const layout = document.documentElement
+    const missingWidth = Math.max(layout.offsetWidth - window.innerWidth, 0)
+    const missingHeight = Math.max(layout.offsetHeight - window.innerHeight, 0)
+    if (!missingWidth && !missingHeight) return
+    try {
+        const { id } = await chrome.windows.getCurrent()
+        await chrome.windows.update(id, {
+            width: window.outerWidth + missingWidth,
+            height: window.outerHeight + missingHeight
+        })
+    } catch(e) {
+        console.log("Could not resize the window:", e)
+    }
+}
+
+// Browsers open the file chooser only on a click, so the file window starts by asking.
+// data-i18n lets translatePage() switch the prompt to the chosen language once it is loaded.
+function showFilePrompt() {
+    const prompt = document.createElement("span")
+    prompt.dataset.i18n = "chooseAudioFile"
+    prompt.textContent = t("chooseAudioFile")
+    const hint = document.createElement("span")
+    hint.className = "hint"
+    hint.dataset.i18n = "chooseAudioFileHint"
+    hint.textContent = t("chooseAudioFileHint")
+    notification.replaceChildren(prompt, hint)
+    setState("idle")
+}
+
+async function startFileRecognition(file) {
+    if (isBusy) return
+    isBusy = true
+    try {
+        await runFileRecognition(file)
+    } finally {
+        isBusy = false
+    }
+}
+
+async function runFileRecognition(file) {
+    showStatus(t("readingAudioFile"))
+    document.getElementById("attempts").innerHTML = "" // nothing is being recorded
+
+    let fallbackRules = await getStorage("fallbackRules")
+    let times = Object.keys(fallbackRules).map(t => Number(t))
+    let backendsMap = Object.values(fallbackRules)
+
+    let clips
+    try {
+        clips = await cutAudioFile(file, times)
+    } catch(e) {
+        console.error("Could not decode the audio file:", e)
+        showError(t("couldNotReadAudioFile"))
+        return
+    }
+
+    // Same fallback as a recording: a longer clip and the next backends after each miss
+    for(let [i, backends] of backendsMap.entries()) {
+        for(let backend of backends) {
+            let isFound = await getResult([clips[i].audio], backend, clips[i].ms)
+            if(isFound) {
+                return
+            }
+        }
+    }
+    showError(t("songNotRecognized"))
 }
 
 // ---------- Cover art: placeholder + repair ----------

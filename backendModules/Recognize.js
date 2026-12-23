@@ -33,7 +33,7 @@ export async function Recognize(audio, backend) {
     return await backendCall(audio).then(result => addStreamLinks(result))
 }
 
-function addStreamLinks(result) {
+export function addStreamLinks(result) {
     const query = encodeURIComponent(`${result.title} ${result.artist}`)
 
     // Generate all possible streaming links

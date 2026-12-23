@@ -14,32 +14,62 @@ chrome.runtime.onMessage.addListener((request, sender, sendResponse) => {
     if(request.action == "GetNextRecorded") {
         getNextRecorded().then(r => sendResponse(r))
     }
+    if(request.action == "ReadMediaSession") {
+        sendResponse(readMediaSessionMetadata())
+    }
     return true
 })
+
+function readMediaSessionMetadata() {
+    const data = navigator.mediaSession?.metadata
+    if (!data?.title || !data.artist) return null
+    const size = image => parseInt(image.sizes, 10) || 0
+    const art = [...data.artwork].sort((a, b) => size(b) - size(a))[0]
+    return {
+        title: data.title,
+        artist: data.artist,
+        album: data.album || "",
+        art: art?.src || "",
+        state: navigator.mediaSession.playbackState,
+    }
+}
 
 let audioPromisesMap = []
 
 function mainRecorder(times) {
-    let elements = findMediaElements()
+    const elements = findMediaElements()
     audioPromisesMap = times.map(time =>
-        elements.map(elem =>
-            recordElem(elem, time)
-        )
+        elements.map(elem => {
+            const recording = Promise.resolve().then(() => recordElem(elem, time))
+            recording.catch(() => {})
+            return recording
+        })
     )
 }
 
 function getNextRecorded() {
     if (audioPromisesMap.length === 0) {
-        return Promise.resolve([])
+        return Promise.resolve({ audios: [], errors: [] })
     }
     const promises = audioPromisesMap.shift()
-    return Promise.allSettled(promises).then(results =>
-        results.flatMap(result =>
-            result.status === "fulfilled" && result.value != null
-                ? [Array.from(result.value)]
-                : []
-        )
-    )
+    return Promise.allSettled(promises).then(results => {
+        const audios = [], errors = []
+        for (const result of results) {
+            if (result.status === "rejected") {
+                const reason = result.reason
+                errors.push(reason?.message === "DRM" ? "DRM" : `${reason?.name || "Error"}: ${reason?.message || ""}`)
+            } else if (result.value != null) {
+                audios.push(Array.from(result.value))
+            } else {
+                errors.push("EmptyRecording")
+            }
+        }
+        return { audios, errors }
+    })
+}
+
+function rejectIfDrmProtected(elem) {
+    if (elem.mediaKeys) throw new Error("DRM")
 }
 
 function checkIfCORS(elem) {

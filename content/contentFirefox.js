@@ -32,6 +32,7 @@ function createStream(elem){
 }
 
 function recordElem(elem, ms){
+    rejectIfDrmProtected(elem)
     if(checkIfCORS(elem)) {
         return recordElemCORS(elem.currentSrc, elem.currentTime, ms)
     }

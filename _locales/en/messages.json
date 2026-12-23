@@ -469,6 +469,28 @@
     "message": "Listen again",
     "description": "Main popup"
   },
+  "cantRecord": {
+    "message": "Couldn't record this tab",
+    "description": "Error when tab audio could not be recorded"
+  },
+  "drmHint": {
+    "message": "This site copy-protects its audio, so extensions cannot record it.",
+    "description": "Hint when DRM blocks recording"
+  },
+  "recordErrorHint": {
+    "message": "Recording failed: $1",
+    "description": "Hint for other recording errors",
+    "placeholders": {
+      "error": {
+        "content": "$1",
+        "example": "EmptyRecording"
+      }
+    }
+  },
+  "mediaSession": {
+    "message": "Now playing",
+    "description": "Match source when metadata came from Media Session API"
+  },
   "tapToRetry": {
     "message": "Click the logo to try again",
     "description": "Main popup"

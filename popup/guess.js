@@ -1,9 +1,44 @@
-import { Recognize } from "/backendModules/Recognize.js"
+import { Recognize, addStreamLinks } from "/backendModules/Recognize.js"
 import { getStorage, setStorage } from "../common/storageHelper.js"
 import { t } from "./i18n.js"
 import { STREAMING_PROVIDERS } from "../common/streamingProviders.js"
 
+// Trust Media Session metadata only on major music services (not arbitrary video titles).
+const MUSIC_SERVICES = /^(open\.spotify\.com|music\.apple\.com|music\.amazon\.[a-z.]+|(listen\.)?tidal\.com|www\.deezer\.com)$/
+
 let isBusy = false
+
+function tabHostname(tab) {
+    try {
+        return new URL(tab?.url || "").hostname
+    } catch {
+        return ""
+    }
+}
+
+async function readMediaSessionFromTab() {
+    const responses = await sendMessagePromises({ action: "ReadMediaSession" })
+    return responses.find(Boolean)
+}
+
+async function finishFromMediaSession(tab) {
+    if (!tab?.id || !MUSIC_SERVICES.test(tabHostname(tab))) return false
+    let found
+    try {
+        found = await readMediaSessionFromTab()
+    } catch (e) {
+        console.log(e)
+        return false
+    }
+    if (!found || !(tab.audible || found.state === "playing")) return false
+    const { state, ...song } = found
+    addStreamLinks(song)
+    await writeResult(song)
+    showMatchInfo("mediaSession")
+    await saveHistory(song)
+    await writeHistory()
+    return true
+}
 
 init()
 
@@ -80,8 +115,11 @@ async function runTabRecognition() {
     // in content/autoGuess.js also stays on the content script.
     const activeTab = await chrome.tabs.query({ active: true, currentWindow: true }).then(tabs => tabs[0])
     const targetTabId = await getTabId()
+    const targetTab = await chrome.tabs.get(targetTabId).catch(() => activeTab)
     const recordingAnotherTab = Boolean(activeTab) && targetTabId !== activeTab.id
     const useTabCapture = !recordingAnotherTab && typeof chrome !== "undefined" && Boolean(chrome.tabCapture)
+
+    if (!useTabCapture && await finishFromMediaSession(targetTab)) return
 
     let tabCaptureAudios = null
     showAttempts(times)
@@ -115,7 +153,18 @@ async function runTabRecognition() {
                     audios = []
                 }
             } else {
-                audios = await getNextRecorded().then(r => r.filter(a=> a.length))
+                const batch = await getNextRecorded()
+                audios = batch.audios.filter(a => a.length)
+                if (!audios.length) {
+                    if (batch.errors.includes("DRM")) {
+                        showError(t("cantRecord"), t("drmHint"))
+                    } else if (batch.errors.length) {
+                        showError(t("cantRecord"), t("recordErrorHint", [batch.errors[0]]))
+                    } else {
+                        showError(t("noAudioElementsDetected"))
+                    }
+                    return
+                }
             }
             
             if(!audios.length) {
@@ -130,6 +179,7 @@ async function runTabRecognition() {
                 }
             }
         }
+        if (await finishFromMediaSession(targetTab)) return
         showError(t("songNotRecognized"))
 }
 
@@ -376,16 +426,23 @@ async function recordAudiosInTab(times){
 }
 
 async function getNextRecorded() {
-    const responses = await sendMessagePromises({action: "GetNextRecorded"})
+    const responses = await sendMessagePromises({ action: "GetNextRecorded" })
     const audios = []
+    const errors = []
     for (const response of responses) {
-        // Frames without a recording queue, or without the content script, do not return byte arrays.
-        if (!Array.isArray(response)) continue
-        for (const bytes of response) {
-            if (Array.isArray(bytes)) audios.push(new Uint8Array(bytes))
+        if (!response) continue
+        if (Array.isArray(response)) {
+            for (const bytes of response) {
+                if (Array.isArray(bytes)) audios.push(new Uint8Array(bytes))
+            }
+            continue
         }
+        for (const bytes of response.audios || []) {
+            audios.push(new Uint8Array(bytes))
+        }
+        errors.push(...(response.errors || []))
     }
-    return audios
+    return { audios, errors }
 }
 
 async function getTabId() {
@@ -511,7 +568,7 @@ function showMatchInfo(backend, clipMs) {
         el.textContent = ""
         return
     }
-    const name = BACKEND_NAMES[backend] ?? backend
+    const name = backend === "mediaSession" ? t("mediaSession") : (BACKEND_NAMES[backend] ?? backend)
     el.textContent = clipMs ? `${name} · ${+(clipMs / 1000).toFixed(1)}s` : name
 }
 
@@ -536,11 +593,11 @@ function showAttempts(times) {
     }
 }
 
-function showError(msg) {
+function showError(msg, hintText) {
     notification.textContent = msg
     const hint = document.createElement("span")
     hint.className = "hint"
-    hint.textContent = t("tapToRetry")
+    hint.textContent = hintText ?? t("tapToRetry")
     notification.appendChild(hint)
     setState("error")
 }

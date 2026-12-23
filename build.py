@@ -87,9 +87,17 @@ class BuildHandler(FileSystemEventHandler):
             create_unpacked_directory(self.base_dir, browser, self.exclude_list)
         print("Build completed.")
 
+BROWSER_EXCLUDES = {
+    'chrome': ['content/contentFirefox.js'],
+    'firefox': ['content/contentChrome.js'],
+}
+
+def browser_exclude_list(base_exclude_list, browser):
+    return set(base_exclude_list) | set(BROWSER_EXCLUDES.get(browser, []))
+
 def zip_directory(base_dir, browser, exclude_list):
     os.makedirs('dist', exist_ok=True)
-    exclude_list = set(exclude_list)
+    exclude_list = browser_exclude_list(exclude_list, browser)
 
     def should_include(path):
         rel_path = os.path.relpath(path, base_dir)
@@ -114,7 +122,7 @@ def create_unpacked_directory(base_dir, browser, exclude_list):
         shutil.rmtree(unpacked_dir)
     os.makedirs(unpacked_dir, exist_ok=True)
     
-    exclude_list = set(exclude_list)
+    exclude_list = browser_exclude_list(exclude_list, browser)
     
     def should_include(path):
         rel_path = os.path.relpath(path, base_dir)

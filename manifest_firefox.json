@@ -13,7 +13,7 @@
     },
     "content_scripts": [
         {
-          "js": ["content/appendWorkaround.js", "content/content.js", "content/autoGuess.js"],
+          "js": ["content/appendWorkaround.js", "content/contentShared.js", "content/contentFirefox.js", "content/autoGuess.js"],
           "matches": ["<all_urls>"],
           "all_frames": true
         }

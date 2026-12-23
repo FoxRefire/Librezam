@@ -335,14 +335,6 @@
     "message": "主机",
     "description": "Hosts section title"
   },
-  "hostsToPreventAudioDuplication": {
-    "message": "防止音频重复的主机",
-    "description": "Hosts to prevent audio duplication label"
-  },
-  "hostsToPreventAudioDuplicationDescription": {
-    "message": "如果在 Librezam 上尝试识别歌曲时音量加倍，请添加该网站的主机名。如果问题是由实验性修复引起的，在此处添加主机将无效。",
-    "description": "Hosts to prevent audio duplication description"
-  },
   "hostsToPreventAppendHeadlessAudio": {
     "message": "防止附加无头音频的主机",
     "description": "Hosts to prevent append headless audio label"
@@ -532,4 +524,3 @@
     "description": "UI style option: the original v6 look"
   }
 }
-

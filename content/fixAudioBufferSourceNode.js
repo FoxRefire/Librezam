@@ -13,7 +13,7 @@ function getCaptureAudio(ctx) {
   let audio = captureAudios.get(ctx);
   if (!audio) {
     audio = document.createElement("audio");
-    audio.classList.add("librezamAudioBufferFix", "librezamFlag");
+    audio.classList.add("librezamAudioBufferFix");
     audio.autoplay = true;
     audio.muted = true;
     captureAudios.set(ctx, audio);

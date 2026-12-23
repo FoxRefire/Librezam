@@ -106,12 +106,6 @@ function setupWebAudioStream(elem){
     elem.librezamWebAudioPromise = Promise.resolve().then(() => {
         let audioCtx = elem.librezamAudioContext || new AudioContext()
         elem.librezamAudioContext = audioCtx
-        if(!elem.librezamMediaSource) {
-            let source = audioCtx.createMediaElementSource(elem)
-            elem.librezamMediaSource = source
-            source.connect(audioCtx.destination)
-            elem.classList.add("librezamFlag")
-        }
         if(!elem.librezamWebAudioStream) {
             let dest = audioCtx.createMediaStreamDestination()
             elem.librezamMediaSource.connect(dest)

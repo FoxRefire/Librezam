@@ -335,14 +335,6 @@
     "message": "主機",
     "description": "Hosts section title"
   },
-  "hostsToPreventAudioDuplication": {
-    "message": "防止音訊重複的主機",
-    "description": "Hosts to prevent audio duplication label"
-  },
-  "hostsToPreventAudioDuplicationDescription": {
-    "message": "如果在 Librezam 上嘗試識別歌曲時音量加倍，請新增該網站的主機名稱。如果問題是由實驗性修復引起的，在此處新增主機將無效。",
-    "description": "Hosts to prevent audio duplication description"
-  },
   "hostsToPreventAppendHeadlessAudio": {
     "message": "防止附加無頭音訊的主機",
     "description": "Hosts to prevent append headless audio label"
@@ -532,4 +524,3 @@
     "description": "UI style option: the original v6 look"
   }
 }
-

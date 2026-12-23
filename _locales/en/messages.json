@@ -335,14 +335,6 @@
     "message": "Hosts",
     "description": "Hosts section title"
   },
-  "hostsToPreventAudioDuplication": {
-    "message": "Hosts to prevent audio duplication",
-    "description": "Hosts to prevent audio duplication label"
-  },
-  "hostsToPreventAudioDuplicationDescription": {
-    "message": "If the volume doubles when attempting to recognise a song on Librezam, please add that site's hostname. Adding host here will have no effect when the issue is caused by the experimental fix.",
-    "description": "Hosts to prevent audio duplication description"
-  },
   "hostsToPreventAppendHeadlessAudio": {
     "message": "Hosts to prevent append headless audio",
     "description": "Hosts to prevent append headless audio label"

@@ -73,7 +73,7 @@ async function offscreenRun(request) {
 }
 
 function createStream(elem){
-    let stream = elem.captureStream ? elem.captureStream() : elem.mozCaptureStream()
+    let stream = elem.captureStream()
 
     let audioCtx = new AudioContext()
     let source = audioCtx.createMediaElementSource(elem)

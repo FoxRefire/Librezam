@@ -335,14 +335,6 @@
     "message": "ホスト",
     "description": "Hosts section title"
   },
-  "hostsToPreventAudioDuplication": {
-    "message": "音声の重複を防ぐホスト",
-    "description": "Hosts to prevent audio duplication label"
-  },
-  "hostsToPreventAudioDuplicationDescription": {
-    "message": "Librezamで楽曲を認識しようとしたときに音量が2倍になる場合は、そのサイトのホスト名を追加してください。実験的な修正によって問題が発生している場合、ここにホストを追加しても効果はありません。",
-    "description": "Hosts to prevent audio duplication description"
-  },
   "hostsToPreventAppendHeadlessAudio": {
     "message": "ヘッドレス音声の追加を防ぐホスト",
     "description": "Hosts to prevent append headless audio label"

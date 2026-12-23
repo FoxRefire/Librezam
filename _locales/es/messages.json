@@ -335,14 +335,6 @@
     "message": "Hosts",
     "description": "Hosts section title"
   },
-  "hostsToPreventAudioDuplication": {
-    "message": "Hosts para prevenir duplicación de audio",
-    "description": "Hosts to prevent audio duplication label"
-  },
-  "hostsToPreventAudioDuplicationDescription": {
-    "message": "Si el volumen se duplica al intentar reconocer una canción en Librezam, agregue el nombre de host de ese sitio. Agregar un host aquí no tendrá efecto cuando el problema sea causado por la corrección experimental.",
-    "description": "Hosts to prevent audio duplication description"
-  },
   "hostsToPreventAppendHeadlessAudio": {
     "message": "Hosts para prevenir agregar audio sin interfaz",
     "description": "Hosts to prevent append headless audio label"
@@ -532,4 +524,3 @@
     "description": "UI style option: the original v6 look"
   }
 }
-

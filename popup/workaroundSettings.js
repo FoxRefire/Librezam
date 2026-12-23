@@ -22,7 +22,6 @@ const setupTextareaStorage = async (element, storageKey) => {
 // Initialize all form elements
 await Promise.all([
     setupCheckboxStorage(enableExperimentalFix, "enableExperimentalFix"),
-    setupTextareaStorage(noDoubleHosts, "noDoubleHosts"),
     setupTextareaStorage(noAppendHosts, "noAppendHosts"),
     setupTextareaStorage(corsHosts, "corsHosts")
 ])

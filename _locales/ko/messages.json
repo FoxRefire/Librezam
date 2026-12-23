@@ -335,14 +335,6 @@
     "message": "호스트",
     "description": "Hosts section title"
   },
-  "hostsToPreventAudioDuplication": {
-    "message": "오디오 중복 방지 호스트",
-    "description": "Hosts to prevent audio duplication label"
-  },
-  "hostsToPreventAudioDuplicationDescription": {
-    "message": "Librezam에서 노래를 인식하려고 할 때 볼륨이 두 배가 되는 경우 해당 사이트의 호스트 이름을 추가하세요. 실험적 수정으로 인해 문제가 발생한 경우 여기에 호스트를 추가해도 효과가 없습니다.",
-    "description": "Hosts to prevent audio duplication description"
-  },
   "hostsToPreventAppendHeadlessAudio": {
     "message": "헤드리스 오디오 추가 방지 호스트",
     "description": "Hosts to prevent append headless audio label"
@@ -532,4 +524,3 @@
     "description": "UI style option: the original v6 look"
   }
 }
-

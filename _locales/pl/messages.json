@@ -335,14 +335,6 @@
     "message": "Hosty",
     "description": "Hosts section title"
   },
-  "hostsToPreventAudioDuplication": {
-    "message": "Hosty, dla których należy zapobiegać powielaniu dźwięku",
-    "description": "Hosts to prevent audio duplication label"
-  },
-  "hostsToPreventAudioDuplicationDescription": {
-    "message": "Jeśli podczas próby rozpoznania utworu w Librezam głośność się podwaja, dodaj nazwę hosta tej witryny. Dodanie hosta tutaj nie zadziała, jeśli problem jest powodowany przez eksperymentalną poprawkę.",
-    "description": "Hosts to prevent audio duplication description"
-  },
   "hostsToPreventAppendHeadlessAudio": {
     "message": "Hosty, dla których należy zapobiegać dodawaniu bezgłowego dźwięku",
     "description": "Hosts to prevent append headless audio label"

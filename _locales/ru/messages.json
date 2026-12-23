@@ -335,14 +335,6 @@
     "message": "Хосты",
     "description": "Hosts section title"
   },
-  "hostsToPreventAudioDuplication": {
-    "message": "Хосты для предотвращения дублирования аудио",
-    "description": "Hosts to prevent audio duplication label"
-  },
-  "hostsToPreventAudioDuplicationDescription": {
-    "message": "Если громкость удваивается при попытке распознать песню в Librezam, добавьте имя хоста этого сайта. Добавление хоста здесь не будет иметь эффекта, если проблема вызвана экспериментальным исправлением.",
-    "description": "Hosts to prevent audio duplication description"
-  },
   "hostsToPreventAppendHeadlessAudio": {
     "message": "Хосты для предотвращения добавления headless-аудио",
     "description": "Hosts to prevent append headless audio label"
@@ -532,4 +524,3 @@
     "description": "UI style option: the original v6 look"
   }
 }
-

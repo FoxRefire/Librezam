@@ -3,9 +3,6 @@ async function mainInjector() {
     if(await getStorage("enableExperimentalFix") && !await testHostByKey("noAppendHosts")) {
         injectScript("fixAudioBufferSourceNode.js")
     }
-    if(await testHostByKey("noDoubleHosts")) {
-        injectScript("fixAudioDuplication.js")
-    }
     if(!await testHostByKey("noAppendHosts")) {
         injectScript("fixHeadlessAudio.js")
     }

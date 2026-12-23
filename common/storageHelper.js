@@ -10,7 +10,7 @@ export const Defaults = {
     acrMode: "both",
     tencentMode: "both",
     selectedStreamingProviders: ["apple", "deezer", "spotify", "youtube"],
-    enableExperimentalFix: false,
+    enableExperimentalFix: true,
     noDoubleHosts: ["soundcloud.com"],
     noAppendHosts: ["osu.ppy.sh"],
     corsHosts: ["radio.garden"],

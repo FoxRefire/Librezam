@@ -328,7 +328,7 @@
     "description": "Enable experimental fix checkbox"
   },
   "enableExperimentalFixDescription": {
-    "message": "En ciertos sitios web, como algunos sitios de juegos, AudioBufferSourceNode se usa para la reproducción de audio. Para permitir que Librezam funcione en estos sitios, esta opción debe estar habilitada. Sin embargo, esta función es experimental y muy inestable, y puede causar errores críticos como retraso de audio o duplicación.",
+    "message": "En ciertos sitios web, como algunos sitios de juegos, AudioBufferSourceNode se usa para la reproducción de audio. Para permitir que Librezam funcione en estos sitios, esta opción debe estar habilitada. Esta función sigue siendo experimental; si encuentra algún problema, infórmenos.",
     "description": "Enable experimental fix description"
   },
   "hosts": {

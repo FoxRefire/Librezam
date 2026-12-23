@@ -328,7 +328,7 @@
     "description": "Enable experimental fix checkbox"
   },
   "enableExperimentalFixDescription": {
-    "message": "在某些网站上，例如一些游戏网站，AudioBufferSourceNode 用于音频播放。要使 Librezam 在这些网站上工作，必须启用此选项。但是，此功能是实验性的且非常不稳定，可能会导致严重的错误，例如音频延迟或重复。",
+    "message": "在某些网站上，例如一些游戏网站，AudioBufferSourceNode 用于音频播放。要使 Librezam 在这些网站上工作，必须启用此选项。此功能仍处于实验阶段；如遇问题，请向我们反馈。",
     "description": "Enable experimental fix description"
   },
   "hosts": {

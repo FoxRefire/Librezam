@@ -328,7 +328,7 @@
     "description": "Enable experimental fix checkbox"
   },
   "enableExperimentalFixDescription": {
-    "message": "일부 게임 사이트와 같은 특정 웹사이트에서는 AudioBufferSourceNode가 오디오 재생에 사용됩니다. Librezam이 이러한 사이트에서 작동하도록 하려면 이 옵션을 활성화해야 합니다. 그러나 이 기능은 실험적이며 매우 불안정하며 오디오 지연이나 중복과 같은 심각한 버그를 일으킬 수 있습니다.",
+    "message": "일부 게임 사이트와 같은 특정 웹사이트에서는 AudioBufferSourceNode가 오디오 재생에 사용됩니다. Librezam이 이러한 사이트에서 작동하도록 하려면 이 옵션을 활성화해야 합니다. 이 기능은 아직 실험적입니다. 문제가 발생하면 알려 주세요.",
     "description": "Enable experimental fix description"
   },
   "hosts": {

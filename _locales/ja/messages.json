@@ -97,6 +97,26 @@
     "message": "マイクへのアクセスまたは音声の録音に失敗しました",
     "description": "Error message when microphone access fails"
   },
+  "recognizeFromFile": {
+    "message": "ファイルから認識",
+    "description": "Recognize from audio file menu item and button"
+  },
+  "chooseAudioFile": {
+    "message": "音声ファイルを選択",
+    "description": "Prompt in the window that recognizes a local file"
+  },
+  "chooseAudioFileHint": {
+    "message": "ロゴをクリックするか、ファイルをここにドロップ",
+    "description": "Hint under the prompt in the window that recognizes a local file"
+  },
+  "readingAudioFile": {
+    "message": "音声ファイルを読み込んでいます...",
+    "description": "Status message while a chosen audio file is decoded"
+  },
+  "couldNotReadAudioFile": {
+    "message": "この音声ファイルを読み込めませんでした...",
+    "description": "Error message when a chosen file cannot be decoded as audio"
+  },
   "recognitionRules": {
     "message": "認識ルール",
     "description": "Recognition rules section title"

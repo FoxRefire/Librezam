@@ -97,6 +97,26 @@
     "message": "無法存取麥克風或錄製音訊",
     "description": "Error message when microphone access fails"
   },
+  "recognizeFromFile": {
+    "message": "從檔案識別",
+    "description": "Recognize from audio file menu item and button"
+  },
+  "chooseAudioFile": {
+    "message": "選擇音訊檔案",
+    "description": "Prompt in the window that recognizes a local file"
+  },
+  "chooseAudioFileHint": {
+    "message": "點擊標誌，或將檔案拖放到此處",
+    "description": "Hint under the prompt in the window that recognizes a local file"
+  },
+  "readingAudioFile": {
+    "message": "正在讀取音訊檔案...",
+    "description": "Status message while a chosen audio file is decoded"
+  },
+  "couldNotReadAudioFile": {
+    "message": "無法讀取此音訊檔案...",
+    "description": "Error message when a chosen file cannot be decoded as audio"
+  },
   "recognitionRules": {
     "message": "識別規則",
     "description": "Recognition rules section title"

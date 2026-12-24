@@ -74,11 +74,6 @@ async function offscreenRun(request) {
 
 function createStream(elem){
     let stream = elem.captureStream()
-
-    let audioCtx = new AudioContext()
-    let source = audioCtx.createMediaElementSource(elem)
-    source.connect(audioCtx.createMediaStreamDestination())
-
     return new MediaStream(stream.getAudioTracks())
 }
 

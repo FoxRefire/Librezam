@@ -97,6 +97,26 @@
     "message": "Error al acceder al micrófono o grabar audio",
     "description": "Error message when microphone access fails"
   },
+  "recognizeFromFile": {
+    "message": "Reconocer desde un archivo",
+    "description": "Recognize from audio file menu item and button"
+  },
+  "chooseAudioFile": {
+    "message": "Elige un archivo de audio",
+    "description": "Prompt in the window that recognizes a local file"
+  },
+  "chooseAudioFileHint": {
+    "message": "Haz clic en el logo o suelta un archivo aquí",
+    "description": "Hint under the prompt in the window that recognizes a local file"
+  },
+  "readingAudioFile": {
+    "message": "Leyendo el archivo de audio...",
+    "description": "Status message while a chosen audio file is decoded"
+  },
+  "couldNotReadAudioFile": {
+    "message": "No se pudo leer este archivo de audio...",
+    "description": "Error message when a chosen file cannot be decoded as audio"
+  },
   "recognitionRules": {
     "message": "Reglas de reconocimiento",
     "description": "Recognition rules section title"

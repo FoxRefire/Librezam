@@ -97,6 +97,26 @@
     "message": "마이크에 액세스하거나 오디오를 녹음하는 데 실패했습니다",
     "description": "Error message when microphone access fails"
   },
+  "recognizeFromFile": {
+    "message": "파일에서 인식",
+    "description": "Recognize from audio file menu item and button"
+  },
+  "chooseAudioFile": {
+    "message": "오디오 파일 선택",
+    "description": "Prompt in the window that recognizes a local file"
+  },
+  "chooseAudioFileHint": {
+    "message": "로고를 클릭하거나 파일을 여기에 놓으세요",
+    "description": "Hint under the prompt in the window that recognizes a local file"
+  },
+  "readingAudioFile": {
+    "message": "오디오 파일을 읽는 중...",
+    "description": "Status message while a chosen audio file is decoded"
+  },
+  "couldNotReadAudioFile": {
+    "message": "이 오디오 파일을 읽을 수 없습니다...",
+    "description": "Error message when a chosen file cannot be decoded as audio"
+  },
   "recognitionRules": {
     "message": "인식 규칙",
     "description": "Recognition rules section title"

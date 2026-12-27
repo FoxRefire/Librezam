@@ -97,6 +97,26 @@
     "message": "Nie udało się uzyskać dostępu do mikrofonu ani nagrać dźwięku",
     "description": "Error message when microphone access fails"
   },
+  "recognizeFromFile": {
+    "message": "Rozpoznaj z pliku",
+    "description": "Recognize from audio file menu item and button"
+  },
+  "chooseAudioFile": {
+    "message": "Wybierz plik audio",
+    "description": "Prompt in the window that recognizes a local file"
+  },
+  "chooseAudioFileHint": {
+    "message": "Kliknij logo lub upuść tutaj plik",
+    "description": "Hint under the prompt in the window that recognizes a local file"
+  },
+  "readingAudioFile": {
+    "message": "Wczytuję plik audio…",
+    "description": "Status message while a chosen audio file is decoded"
+  },
+  "couldNotReadAudioFile": {
+    "message": "Nie można odczytać tego pliku audio…",
+    "description": "Error message when a chosen file cannot be decoded as audio"
+  },
   "recognitionRules": {
     "message": "Reguły rozpoznawania",
     "description": "Recognition rules section title"

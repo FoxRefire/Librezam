@@ -78,45 +78,35 @@ function checkIfCORS(elem) {
     if(new URL(elem.currentSrc).origin != document.location.origin) return true
 }
 
+function isCORSError(error) {
+    if (error?.name !== "SecurityError") return false
+    return /isolation properties disallow access from MediaRecorder/i.test(error?.message || "")
+}
+
+function withCORSFallback(promise, elem, ms) {
+    return promise.catch(err => {
+        if (!isCORSError(err)) throw err
+        return recordElemCORS(elem.currentSrc, elem.currentTime, ms)
+    })
+}
+
 function recordStream(stream, ms){
-    if(!stream || !stream.getAudioTracks().length) return Promise.resolve(null)
-    return new Promise(resolve => {
+    return new Promise((resolve, reject) => {
         let data = []
-        let recorder
-        let settled = false
-        let finish = audio => {
-            if(settled) return
-            settled = true
-            resolve(audio)
-        }
-        try {
-            recorder = new MediaRecorder(stream)
-        } catch(e) {
-            finish(null)
-            return
-        }
+        let recorder = new MediaRecorder(stream)
+
         recorder.ondataavailable = e => data.push(e.data)
         recorder.onerror = () => {
-            try {
-                if(recorder.state === "recording") recorder.stop()
-                else finish(null)
-            } catch(e) {
-                finish(null)
-            }
+            reject(e.error || new Error("RecorderError"))
         }
         recorder.onstop = () => {
             if(!data[0] || !data[0].size) {
-                finish(null)
+                resolve(null)
                 return
             }
-            data[0].arrayBuffer().then(ab => finish(new Uint8Array(ab)), () => finish(null))
+            data[0].arrayBuffer().then(ab => resolve(new Uint8Array(ab)))
         }
-        try {
-            recorder.start()
-        } catch(e) {
-            finish(null)
-            return
-        }
+        recorder.start()
         setTimeout(() => {
             if(recorder.state === "recording") recorder.stop()
         }, ms)

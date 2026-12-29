@@ -29,5 +29,6 @@ function recordElem(elem, ms){
     if(checkIfCORS(elem)) {
         return recordElemCORS(elem.currentSrc, elem.currentTime, ms)
     }
-    return createStream(elem).then(stream => recordStream(stream, ms))
+    const attempt = createStream(elem).then(stream => recordStream(stream, ms))
+    return withCORSFallback(attempt, elem, ms)
 }

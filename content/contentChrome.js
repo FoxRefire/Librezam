@@ -130,7 +130,7 @@ function recordElem(elem, ms){
     if(checkIfCORS(elem)) {
         return recordElemCORS(elem.currentSrc, elem.currentTime, ms)
     }
-    return createStream(elem).then(stream => {
+    const attempt = createStream(elem).then(stream => {
         return recordStream(stream, ms).then(audio => {
             if(audio) return audio
             if(stream && stream === elem.librezamWebAudioStream) return audio
@@ -140,4 +140,5 @@ function recordElem(elem, ms){
             })
         })
     })
+    return withCORSFallback(attempt, elem, ms)
 }

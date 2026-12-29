@@ -343,14 +343,6 @@
     "message": "Jeśli przy zainstalowanym tylko Librezam występują problemy z niektórymi stronami, dodaj tutaj ich hosta.",
     "description": "Hosts to prevent append headless audio description"
   },
-  "hostsToBeTreatedAsCORSSource": {
-    "message": "Hosty traktowane jako źródło CORS",
-    "description": "Hosts to be treated as CORS source label"
-  },
-  "hostsToBeTreatedAsCORSSourceDescription": {
-    "message": "Jeśli podczas próby rozpoznania utworów na niektórych stronach dźwięk jest wyciszony, a elementy nie są wykrywane, dodaj tutaj ich hosta.",
-    "description": "Hosts to be treated as CORS source description"
-  },
   "pleaseAllowMicrophoneAccess": {
     "message": "Zezwól na dostęp do mikrofonu w oknie dialogowym",
     "description": "Microphone access request message"

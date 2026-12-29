@@ -6,9 +6,6 @@ async function mainInjector() {
     if(!await testHostByKey("noAppendHosts")) {
         injectScript("fixHeadlessAudio.js")
     }
-    if(await testHostByKey("corsHosts")) {
-        injectScript("fixCORSFalseNegative.js")
-    }
 
 }
 function injectScript(src) {

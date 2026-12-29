@@ -343,14 +343,6 @@
     "message": "如果仅在安装 Librezam 时遇到某些网站的问题，请在此处添加主机。",
     "description": "Hosts to prevent append headless audio description"
   },
-  "hostsToBeTreatedAsCORSSource": {
-    "message": "要视为 CORS 源的主机",
-    "description": "Hosts to be treated as CORS source label"
-  },
-  "hostsToBeTreatedAsCORSSourceDescription": {
-    "message": "如果遇到在尝试识别歌曲时音频被静音且未检测到元素的网站，请在此处添加主机。",
-    "description": "Hosts to be treated as CORS source description"
-  },
   "pleaseAllowMicrophoneAccess": {
     "message": "请从对话框允许麦克风访问",
     "description": "Microphone access request message"

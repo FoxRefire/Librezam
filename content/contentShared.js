@@ -74,8 +74,7 @@ function rejectIfDrmProtected(elem) {
 
 function checkIfCORS(elem) {
     if(!elem.currentSrc) return false
-    if(elem.classList.contains("librezamCORS")) return true
-    if(new URL(elem.currentSrc).origin != document.location.origin) return true
+    return new URL(elem.currentSrc).origin != document.location.origin
 }
 
 function isCORSError(error) {

@@ -343,14 +343,6 @@
     "message": "如果僅在安裝 Librezam 時遇到某些網站的問題，請在此處新增主機。",
     "description": "Hosts to prevent append headless audio description"
   },
-  "hostsToBeTreatedAsCORSSource": {
-    "message": "要視為 CORS 來源的主機",
-    "description": "Hosts to be treated as CORS source label"
-  },
-  "hostsToBeTreatedAsCORSSourceDescription": {
-    "message": "如果遇到在嘗試識別歌曲時音訊被靜音且未偵測到元素的網站，請在此處新增主機。",
-    "description": "Hosts to be treated as CORS source description"
-  },
   "pleaseAllowMicrophoneAccess": {
     "message": "請從對話方塊允許麥克風存取",
     "description": "Microphone access request message"

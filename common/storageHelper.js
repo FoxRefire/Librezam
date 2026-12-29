@@ -12,7 +12,6 @@ export const Defaults = {
     selectedStreamingProviders: ["apple", "deezer", "spotify", "youtube"],
     enableExperimentalFix: true,
     noAppendHosts: ["osu.ppy.sh"],
-    corsHosts: ["radio.garden"],
     sk: "da36b574-e869-41f5-8512-bc261615b84e",
     language: "auto",
     showAutomaticRecognitionNotifications: true,

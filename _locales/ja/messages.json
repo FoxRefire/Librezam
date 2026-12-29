@@ -343,14 +343,6 @@
     "message": "Librezamのみがインストールされている状態で特定のウェブサイトに問題が発生する場合は、ここにホストを追加してください。",
     "description": "Hosts to prevent append headless audio description"
   },
-  "hostsToBeTreatedAsCORSSource": {
-    "message": "CORSソースとして扱うホスト",
-    "description": "Hosts to be treated as CORS source label"
-  },
-  "hostsToBeTreatedAsCORSSourceDescription": {
-    "message": "楽曲を認識しようとしたときに音声がミュートされ、要素が検出されないサイトが発生する場合は、ここにホストを追加してください。",
-    "description": "Hosts to be treated as CORS source description"
-  },
   "pleaseAllowMicrophoneAccess": {
     "message": "ダイアログボックスからマイクへのアクセスを許可してください",
     "description": "Microphone access request message"

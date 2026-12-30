@@ -16,7 +16,8 @@ export const Defaults = {
     language: "auto",
     showAutomaticRecognitionNotifications: true,
     spotifyOpenMode: "app",
-    uiStyle: "classic"
+    uiStyle: "classic",
+    fileGuessBackend: "shazam"
 }
 
 export async function getStorage(key) {

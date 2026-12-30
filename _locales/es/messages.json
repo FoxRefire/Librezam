@@ -514,5 +514,109 @@
   "uiStyleClassic": {
     "message": "Clásico (predeterminado)",
     "description": "UI style option: the original v6 look"
+  },
+  "recognizeFromFiles": {
+    "message": "Reconocer desde archivos",
+    "description": "File recognition: recognizeFromFiles"
+  },
+  "selectMultipleAudioFiles": {
+    "message": "Puedes seleccionar varios archivos de audio a la vez",
+    "description": "File recognition: selectMultipleAudioFiles"
+  },
+  "dropAudioFiles": {
+    "message": "Suelta archivos de audio aquí o haz clic para seleccionar",
+    "description": "File recognition: dropAudioFiles"
+  },
+  "backend": {
+    "message": "Backend",
+    "description": "File recognition: backend"
+  },
+  "recognizeAll": {
+    "message": "Reconocer todo",
+    "description": "File recognition: recognizeAll"
+  },
+  "recognizeFile": {
+    "message": "Reconocer",
+    "description": "File recognition: recognizeFile"
+  },
+  "writeTags": {
+    "message": "Escribir etiquetas",
+    "description": "File recognition: writeTags"
+  },
+  "writeAllTags": {
+    "message": "Escribir etiquetas de los archivos reconocidos",
+    "description": "File recognition: writeAllTags"
+  },
+  "recognitionRange": {
+    "message": "Rango de reconocimiento",
+    "description": "File recognition: recognitionRange"
+  },
+  "rangeStart": {
+    "message": "Inicio (s)",
+    "description": "File recognition: rangeStart"
+  },
+  "rangeEnd": {
+    "message": "Fin (s)",
+    "description": "File recognition: rangeEnd"
+  },
+  "existingTags": {
+    "message": "Etiquetas actuales",
+    "description": "File recognition: existingTags"
+  },
+  "noExistingTags": {
+    "message": "Ninguna",
+    "description": "File recognition: noExistingTags"
+  },
+  "noAudioFilesSelected": {
+    "message": "No se seleccionaron archivos de audio",
+    "description": "File recognition: noAudioFilesSelected"
+  },
+  "fileNotRecognized": {
+    "message": "Este archivo no se reconoció",
+    "description": "File recognition: fileNotRecognized"
+  },
+  "tagsWritten": {
+    "message": "Etiquetas escritas",
+    "description": "File recognition: tagsWritten"
+  },
+  "tagsWriteFailed": {
+    "message": "No se pudieron escribir las etiquetas en este archivo",
+    "description": "File recognition: tagsWriteFailed"
+  },
+  "decodeFailed": {
+    "message": "No se pudo decodificar este archivo de audio",
+    "description": "File recognition: decodeFailed"
+  },
+  "clearFiles": {
+    "message": "Borrar archivos",
+    "description": "File recognition: clearFiles"
+  },
+  "previewRange": {
+    "message": "Escuchar rango",
+    "description": "File recognition: previewRange"
+  },
+  "defaultRangeHint": {
+    "message": "El rango predeterminado es de 12 segundos en el centro de cada tema. Puedes cambiar el rango en cada archivo, hasta 20 segundos.",
+    "description": "File recognition: defaultRangeHint"
+  },
+  "removeFile": {
+    "message": "Quitar archivo",
+    "description": "File recognition: removeFile"
+  },
+  "readingFile": {
+    "message": "Leyendo archivo...",
+    "description": "File recognition: readingFile"
+  },
+  "readyToRecognize": {
+    "message": "Listo para reconocer",
+    "description": "File recognition: readyToRecognize"
+  },
+  "recognized": {
+    "message": "Reconocido",
+    "description": "File recognition: recognized"
+  },
+  "writingTags": {
+    "message": "Escribiendo etiquetas...",
+    "description": "File recognition: writingTags"
   }
 }

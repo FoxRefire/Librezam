@@ -1,0 +1,68 @@
+<!DOCTYPE html>
+<html>
+    <head>
+        <script src="/popup/styleInit.js"></script>
+        <meta charset="utf-8">
+        <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+        <title>Librezam</title>
+        <link href="/libs/material-icons/material-icons.css" rel="stylesheet">
+        <link rel="stylesheet" href="/libs/materialize/materialize.min.css"/>
+        <link href="popup.css" rel="stylesheet">
+        <link href="theme.css" rel="stylesheet">
+        <link href="ui.css" rel="stylesheet">
+        <link href="/popup/styles.css" rel="stylesheet">
+        <link href="fileGuess.css" rel="stylesheet">
+    </head>
+    <body class="themed file-guess">
+        <header class="file-guess-header">
+            <div class="brand">
+                <img src="/images/icon.png" alt="">
+                <span>Librezam</span>
+            </div>
+            <h1 data-i18n="recognizeFromFiles">Recognize from files</h1>
+        </header>
+
+        <main class="file-guess-main">
+            <section class="toolbar card-panel">
+                <label class="backend-field">
+                    <span data-i18n="backend">Backend</span>
+                    <select id="backendSelect" class="browser-default">
+                        <option value="shazam">Shazam</option>
+                        <option value="audd">AudD</option>
+                        <option value="acr">ACRCloud</option>
+                        <option value="tencent">QQ Music</option>
+                        <option value="netease">NetEase</option>
+                        <option value="kugou">Kugou</option>
+                    </select>
+                </label>
+                <p class="hint" data-i18n="defaultRangeHint">The default range is 12 seconds centred on the middle of each track. You can change the range per file, up to 18 seconds.</p>
+                <div class="toolbar-actions">
+                    <button type="button" id="recognizeAll" class="btn filled icon-left" disabled>
+                        <i class="material-icons">graphic_eq</i>
+                        <span data-i18n="recognizeAll">Recognize all</span>
+                    </button>
+                    <button type="button" id="writeAllTags" class="btn filled icon-left" disabled>
+                        <i class="material-icons">sell</i>
+                        <span data-i18n="writeAllTags">Write tags for recognized files</span>
+                    </button>
+                    <button type="button" id="clearFiles" class="btn-flat" disabled>
+                        <span data-i18n="clearFiles">Clear files</span>
+                    </button>
+                </div>
+            </section>
+
+            <section id="dropZone" class="drop-zone" tabindex="0">
+                <i class="material-icons">audio_file</i>
+                <strong data-i18n="dropAudioFiles">Drop audio files here, or click to select</strong>
+                <span data-i18n="selectMultipleAudioFiles">You can select multiple audio files at once</span>
+                <input id="fileInput" type="file" accept="audio/*,.mp3,.flac,.ogg,.opus,.wav,.m4a,.aac,.wma,.webm,.aiff,.ape,.wv,.mp4" multiple hidden>
+            </section>
+
+            <section id="fileList" class="file-list" aria-live="polite"></section>
+        </main>
+
+        <script src="./i18n.js" type="module"></script>
+        <script src="./ui.js" type="module"></script>
+        <script src="./fileGuess.js" type="module"></script>
+    </body>
+</html>

@@ -514,5 +514,109 @@
   "uiStyleClassic": {
     "message": "Классический (по умолчанию)",
     "description": "UI style option: the original v6 look"
+  },
+  "recognizeFromFiles": {
+    "message": "Распознать из файлов",
+    "description": "File recognition: recognizeFromFiles"
+  },
+  "selectMultipleAudioFiles": {
+    "message": "Можно выбрать несколько аудиофайлов сразу",
+    "description": "File recognition: selectMultipleAudioFiles"
+  },
+  "dropAudioFiles": {
+    "message": "Перетащите аудиофайлы сюда или нажмите, чтобы выбрать",
+    "description": "File recognition: dropAudioFiles"
+  },
+  "backend": {
+    "message": "Бэкенд",
+    "description": "File recognition: backend"
+  },
+  "recognizeAll": {
+    "message": "Распознать все",
+    "description": "File recognition: recognizeAll"
+  },
+  "recognizeFile": {
+    "message": "Распознать",
+    "description": "File recognition: recognizeFile"
+  },
+  "writeTags": {
+    "message": "Записать теги",
+    "description": "File recognition: writeTags"
+  },
+  "writeAllTags": {
+    "message": "Записать теги для распознанных файлов",
+    "description": "File recognition: writeAllTags"
+  },
+  "recognitionRange": {
+    "message": "Диапазон распознавания",
+    "description": "File recognition: recognitionRange"
+  },
+  "rangeStart": {
+    "message": "Начало (с)",
+    "description": "File recognition: rangeStart"
+  },
+  "rangeEnd": {
+    "message": "Конец (с)",
+    "description": "File recognition: rangeEnd"
+  },
+  "existingTags": {
+    "message": "Текущие теги",
+    "description": "File recognition: existingTags"
+  },
+  "noExistingTags": {
+    "message": "Нет",
+    "description": "File recognition: noExistingTags"
+  },
+  "noAudioFilesSelected": {
+    "message": "Аудиофайлы не выбраны",
+    "description": "File recognition: noAudioFilesSelected"
+  },
+  "fileNotRecognized": {
+    "message": "Этот файл не распознан",
+    "description": "File recognition: fileNotRecognized"
+  },
+  "tagsWritten": {
+    "message": "Теги записаны",
+    "description": "File recognition: tagsWritten"
+  },
+  "tagsWriteFailed": {
+    "message": "Не удалось записать теги в этот файл",
+    "description": "File recognition: tagsWriteFailed"
+  },
+  "decodeFailed": {
+    "message": "Не удалось декодировать этот аудиофайл",
+    "description": "File recognition: decodeFailed"
+  },
+  "clearFiles": {
+    "message": "Очистить файлы",
+    "description": "File recognition: clearFiles"
+  },
+  "previewRange": {
+    "message": "Прослушать диапазон",
+    "description": "File recognition: previewRange"
+  },
+  "defaultRangeHint": {
+    "message": "По умолчанию распознаются 12 секунд из середины каждого трека. Диапазон можно изменить для каждого файла, максимум 20 секунд.",
+    "description": "File recognition: defaultRangeHint"
+  },
+  "removeFile": {
+    "message": "Удалить файл",
+    "description": "File recognition: removeFile"
+  },
+  "readingFile": {
+    "message": "Чтение файла...",
+    "description": "File recognition: readingFile"
+  },
+  "readyToRecognize": {
+    "message": "Готово к распознаванию",
+    "description": "File recognition: readyToRecognize"
+  },
+  "recognized": {
+    "message": "Распознано",
+    "description": "File recognition: recognized"
+  },
+  "writingTags": {
+    "message": "Запись тегов...",
+    "description": "File recognition: writingTags"
   }
 }

@@ -514,5 +514,109 @@
   "uiStyleClassic": {
     "message": "经典（默认）",
     "description": "UI style option: the original v6 look"
+  },
+  "recognizeFromFiles": {
+    "message": "从文件识别",
+    "description": "File recognition: recognizeFromFiles"
+  },
+  "selectMultipleAudioFiles": {
+    "message": "可以同时选择多个音频文件",
+    "description": "File recognition: selectMultipleAudioFiles"
+  },
+  "dropAudioFiles": {
+    "message": "将音频文件拖到此处，或点击选择",
+    "description": "File recognition: dropAudioFiles"
+  },
+  "backend": {
+    "message": "后端",
+    "description": "File recognition: backend"
+  },
+  "recognizeAll": {
+    "message": "全部识别",
+    "description": "File recognition: recognizeAll"
+  },
+  "recognizeFile": {
+    "message": "识别",
+    "description": "File recognition: recognizeFile"
+  },
+  "writeTags": {
+    "message": "写入标签",
+    "description": "File recognition: writeTags"
+  },
+  "writeAllTags": {
+    "message": "为已识别文件写入标签",
+    "description": "File recognition: writeAllTags"
+  },
+  "recognitionRange": {
+    "message": "识别范围",
+    "description": "File recognition: recognitionRange"
+  },
+  "rangeStart": {
+    "message": "开始（秒）",
+    "description": "File recognition: rangeStart"
+  },
+  "rangeEnd": {
+    "message": "结束（秒）",
+    "description": "File recognition: rangeEnd"
+  },
+  "existingTags": {
+    "message": "当前标签",
+    "description": "File recognition: existingTags"
+  },
+  "noExistingTags": {
+    "message": "无",
+    "description": "File recognition: noExistingTags"
+  },
+  "noAudioFilesSelected": {
+    "message": "未选择音频文件",
+    "description": "File recognition: noAudioFilesSelected"
+  },
+  "fileNotRecognized": {
+    "message": "未能识别此文件",
+    "description": "File recognition: fileNotRecognized"
+  },
+  "tagsWritten": {
+    "message": "已写入标签",
+    "description": "File recognition: tagsWritten"
+  },
+  "tagsWriteFailed": {
+    "message": "无法向此文件写入标签",
+    "description": "File recognition: tagsWriteFailed"
+  },
+  "decodeFailed": {
+    "message": "无法解码此音频文件",
+    "description": "File recognition: decodeFailed"
+  },
+  "clearFiles": {
+    "message": "清除文件",
+    "description": "File recognition: clearFiles"
+  },
+  "previewRange": {
+    "message": "试听范围",
+    "description": "File recognition: previewRange"
+  },
+  "defaultRangeHint": {
+    "message": "默认识别范围是每首曲目中央的 12 秒。你可以单独更改每个文件的范围，最长 20 秒。",
+    "description": "File recognition: defaultRangeHint"
+  },
+  "removeFile": {
+    "message": "移除文件",
+    "description": "File recognition: removeFile"
+  },
+  "readingFile": {
+    "message": "正在读取文件...",
+    "description": "File recognition: readingFile"
+  },
+  "readyToRecognize": {
+    "message": "可以识别",
+    "description": "File recognition: readyToRecognize"
+  },
+  "recognized": {
+    "message": "已识别",
+    "description": "File recognition: recognized"
+  },
+  "writingTags": {
+    "message": "正在写入标签...",
+    "description": "File recognition: writingTags"
   }
 }

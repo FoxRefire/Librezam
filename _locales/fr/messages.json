@@ -514,5 +514,109 @@
   "uiStyleClassic": {
     "message": "Classique (par défaut)",
     "description": "UI style option: the original v6 look"
+  },
+  "recognizeFromFiles": {
+    "message": "Reconnaître à partir de fichiers",
+    "description": "File recognition: recognizeFromFiles"
+  },
+  "selectMultipleAudioFiles": {
+    "message": "Vous pouvez sélectionner plusieurs fichiers audio à la fois",
+    "description": "File recognition: selectMultipleAudioFiles"
+  },
+  "dropAudioFiles": {
+    "message": "Déposez des fichiers audio ici, ou cliquez pour sélectionner",
+    "description": "File recognition: dropAudioFiles"
+  },
+  "backend": {
+    "message": "Backend",
+    "description": "File recognition: backend"
+  },
+  "recognizeAll": {
+    "message": "Tout reconnaître",
+    "description": "File recognition: recognizeAll"
+  },
+  "recognizeFile": {
+    "message": "Reconnaître",
+    "description": "File recognition: recognizeFile"
+  },
+  "writeTags": {
+    "message": "Écrire les tags",
+    "description": "File recognition: writeTags"
+  },
+  "writeAllTags": {
+    "message": "Écrire les tags des fichiers reconnus",
+    "description": "File recognition: writeAllTags"
+  },
+  "recognitionRange": {
+    "message": "Plage de reconnaissance",
+    "description": "File recognition: recognitionRange"
+  },
+  "rangeStart": {
+    "message": "Début (s)",
+    "description": "File recognition: rangeStart"
+  },
+  "rangeEnd": {
+    "message": "Fin (s)",
+    "description": "File recognition: rangeEnd"
+  },
+  "existingTags": {
+    "message": "Tags actuels",
+    "description": "File recognition: existingTags"
+  },
+  "noExistingTags": {
+    "message": "Aucun",
+    "description": "File recognition: noExistingTags"
+  },
+  "noAudioFilesSelected": {
+    "message": "Aucun fichier audio sélectionné",
+    "description": "File recognition: noAudioFilesSelected"
+  },
+  "fileNotRecognized": {
+    "message": "Ce fichier n'a pas été reconnu",
+    "description": "File recognition: fileNotRecognized"
+  },
+  "tagsWritten": {
+    "message": "Tags écrits",
+    "description": "File recognition: tagsWritten"
+  },
+  "tagsWriteFailed": {
+    "message": "Impossible d'écrire les tags dans ce fichier",
+    "description": "File recognition: tagsWriteFailed"
+  },
+  "decodeFailed": {
+    "message": "Impossible de décoder ce fichier audio",
+    "description": "File recognition: decodeFailed"
+  },
+  "clearFiles": {
+    "message": "Effacer les fichiers",
+    "description": "File recognition: clearFiles"
+  },
+  "previewRange": {
+    "message": "Écouter la plage",
+    "description": "File recognition: previewRange"
+  },
+  "defaultRangeHint": {
+    "message": "La plage par défaut est de 12 secondes au centre de chaque morceau. Vous pouvez modifier la plage fichier par fichier, jusqu'à 20 secondes.",
+    "description": "File recognition: defaultRangeHint"
+  },
+  "removeFile": {
+    "message": "Retirer le fichier",
+    "description": "File recognition: removeFile"
+  },
+  "readingFile": {
+    "message": "Lecture du fichier...",
+    "description": "File recognition: readingFile"
+  },
+  "readyToRecognize": {
+    "message": "Prêt à reconnaître",
+    "description": "File recognition: readyToRecognize"
+  },
+  "recognized": {
+    "message": "Reconnu",
+    "description": "File recognition: recognized"
+  },
+  "writingTags": {
+    "message": "Écriture des tags...",
+    "description": "File recognition: writingTags"
   }
 }

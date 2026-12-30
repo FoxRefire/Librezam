@@ -514,5 +514,109 @@
   "uiStyleClassic": {
     "message": "클래식 (기본값)",
     "description": "UI style option: the original v6 look"
+  },
+  "recognizeFromFiles": {
+    "message": "파일에서 인식",
+    "description": "File recognition: recognizeFromFiles"
+  },
+  "selectMultipleAudioFiles": {
+    "message": "여러 오디오 파일을 동시에 선택할 수 있습니다",
+    "description": "File recognition: selectMultipleAudioFiles"
+  },
+  "dropAudioFiles": {
+    "message": "오디오 파일을 놓거나 클릭하여 선택하세요",
+    "description": "File recognition: dropAudioFiles"
+  },
+  "backend": {
+    "message": "백엔드",
+    "description": "File recognition: backend"
+  },
+  "recognizeAll": {
+    "message": "모두 인식",
+    "description": "File recognition: recognizeAll"
+  },
+  "recognizeFile": {
+    "message": "인식",
+    "description": "File recognition: recognizeFile"
+  },
+  "writeTags": {
+    "message": "태그 쓰기",
+    "description": "File recognition: writeTags"
+  },
+  "writeAllTags": {
+    "message": "인식된 파일에 태그 쓰기",
+    "description": "File recognition: writeAllTags"
+  },
+  "recognitionRange": {
+    "message": "인식 범위",
+    "description": "File recognition: recognitionRange"
+  },
+  "rangeStart": {
+    "message": "시작(초)",
+    "description": "File recognition: rangeStart"
+  },
+  "rangeEnd": {
+    "message": "종료(초)",
+    "description": "File recognition: rangeEnd"
+  },
+  "existingTags": {
+    "message": "현재 태그",
+    "description": "File recognition: existingTags"
+  },
+  "noExistingTags": {
+    "message": "없음",
+    "description": "File recognition: noExistingTags"
+  },
+  "noAudioFilesSelected": {
+    "message": "오디오 파일이 선택되지 않았습니다",
+    "description": "File recognition: noAudioFilesSelected"
+  },
+  "fileNotRecognized": {
+    "message": "이 파일은 인식되지 않았습니다",
+    "description": "File recognition: fileNotRecognized"
+  },
+  "tagsWritten": {
+    "message": "태그를 썼습니다",
+    "description": "File recognition: tagsWritten"
+  },
+  "tagsWriteFailed": {
+    "message": "이 파일에 태그를 쓸 수 없습니다",
+    "description": "File recognition: tagsWriteFailed"
+  },
+  "decodeFailed": {
+    "message": "이 오디오 파일을 디코딩할 수 없습니다",
+    "description": "File recognition: decodeFailed"
+  },
+  "clearFiles": {
+    "message": "파일 지우기",
+    "description": "File recognition: clearFiles"
+  },
+  "previewRange": {
+    "message": "범위 미리 듣기",
+    "description": "File recognition: previewRange"
+  },
+  "defaultRangeHint": {
+    "message": "기본 인식 범위는 각 곡 중앙의 12초입니다. 파일마다 범위를 바꿀 수 있으며 최대 20초입니다.",
+    "description": "File recognition: defaultRangeHint"
+  },
+  "removeFile": {
+    "message": "파일 제거",
+    "description": "File recognition: removeFile"
+  },
+  "readingFile": {
+    "message": "파일을 읽는 중...",
+    "description": "File recognition: readingFile"
+  },
+  "readyToRecognize": {
+    "message": "인식할 수 있습니다",
+    "description": "File recognition: readyToRecognize"
+  },
+  "recognized": {
+    "message": "인식됨",
+    "description": "File recognition: recognized"
+  },
+  "writingTags": {
+    "message": "태그를 쓰는 중...",
+    "description": "File recognition: writingTags"
   }
 }

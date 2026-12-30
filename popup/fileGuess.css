@@ -1,0 +1,327 @@
+/* Full-tab page for recognising local audio files */
+
+html, body.file-guess {
+    width: auto !important;
+    height: auto !important;
+    max-width: none !important;
+    max-height: none !important;
+    min-height: 100vh;
+    overflow: auto !important;
+}
+
+body.themed.file-guess {
+    width: auto !important;
+    height: auto !important;
+    padding: 0 !important;
+    background: var(--bg);
+    color: var(--text);
+    font-family: var(--font);
+}
+
+.file-guess-header {
+    display: flex;
+    align-items: center;
+    gap: 16px;
+    padding: 16px 22px;
+    border-bottom: 1px solid var(--line);
+    background: var(--nav-bg, var(--surface));
+    position: sticky;
+    top: 0;
+    z-index: 5;
+}
+
+.file-guess-header .brand {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    font-weight: 650;
+}
+
+.file-guess-header .brand img {
+    width: 22px;
+    height: 22px;
+}
+
+.file-guess-header h1 {
+    margin: 0;
+    font-size: 16px;
+    font-weight: 650;
+}
+
+.file-guess-main {
+    max-width: 980px;
+    margin: 0 auto;
+    padding: 20px 18px 40px;
+}
+
+.card-panel,
+.drop-zone,
+.file-card {
+    background: var(--surface);
+    border: 1px solid var(--line);
+    border-radius: 14px;
+}
+
+.toolbar {
+    padding: 16px;
+    margin-bottom: 16px;
+}
+
+.backend-field {
+    display: grid;
+    gap: 6px;
+    max-width: 280px;
+    font-size: 12px;
+    color: var(--muted);
+}
+
+.toolbar .hint {
+    margin: 12px 0 0;
+    color: var(--muted);
+    font-size: 12.5px;
+    line-height: 1.45;
+}
+
+.toolbar-actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+    margin-top: 14px;
+}
+
+.drop-zone {
+    display: grid;
+    justify-items: center;
+    gap: 6px;
+    padding: 28px 16px;
+    text-align: center;
+    cursor: pointer;
+    color: var(--muted);
+    border-style: dashed;
+}
+
+.drop-zone:hover,
+.drop-zone.dragover,
+.drop-zone:focus-visible {
+    border-color: var(--brand-light);
+    background: var(--brand-soft, rgba(79, 149, 236, 0.12));
+}
+
+.drop-zone .material-icons {
+    font-size: 32px;
+    color: var(--brand-light);
+}
+
+.drop-zone strong {
+    color: var(--text);
+    font-size: 14px;
+}
+
+.file-list {
+    display: grid;
+    gap: 12px;
+    margin-top: 16px;
+}
+
+.file-card {
+    padding: 14px;
+}
+
+.file-card-head {
+    display: flex;
+    align-items: flex-start;
+    gap: 10px;
+}
+
+.file-card-head .grow {
+    flex: 1;
+    min-width: 0;
+}
+
+.file-name {
+    font-weight: 650;
+    overflow-wrap: anywhere;
+}
+
+.file-meta,
+.existing-tags,
+.status-line {
+    margin-top: 4px;
+    color: var(--muted);
+    font-size: 12.5px;
+}
+
+.status-line.is-error { color: var(--error, #ffb15c); }
+.status-line.ok { color: var(--success, #7dcea0); }
+
+.range-block {
+    margin-top: 12px;
+}
+
+.range-label {
+    display: flex;
+    justify-content: space-between;
+    gap: 8px;
+    font-size: 12px;
+    color: var(--muted);
+    margin-bottom: 6px;
+}
+
+.range-dual {
+    position: relative;
+    height: 28px;
+}
+
+.range-dual .track {
+    position: absolute;
+    left: 0;
+    right: 0;
+    top: 12px;
+    height: 5px;
+    border-radius: 3px;
+    background: var(--track, rgba(255, 255, 255, 0.12));
+}
+
+.range-dual .fill {
+    position: absolute;
+    top: 12px;
+    height: 5px;
+    border-radius: 3px;
+    background: var(--brand-light);
+    pointer-events: none;
+}
+
+.range-dual .range-move {
+    position: absolute;
+    top: 0;
+    height: 100%;
+    z-index: 1;
+    cursor: grab;
+    touch-action: none;
+}
+
+.range-dual .range-move.dragging { cursor: grabbing; }
+.range-dual.is-busy .range-move { pointer-events: none; cursor: default; }
+
+.range-dual .range-thumb {
+    position: absolute;
+    top: 6px;
+    z-index: 2;
+    box-sizing: border-box;
+    width: 16px;
+    height: 16px;
+    margin: 0;
+    padding: 0;
+    border: 0;
+    border-radius: 50%;
+    background: #fff;
+    outline: 3px solid var(--brand-light);
+    outline-offset: -3px;
+    box-shadow: 0 2px 6px rgba(0, 0, 0, 0.4);
+    cursor: pointer;
+    touch-action: none;
+    appearance: none;
+    -webkit-appearance: none;
+}
+/* Expand the hit target so the circular rim stays draggable */
+.range-dual .range-thumb::before {
+    content: "";
+    position: absolute;
+    inset: -6px;
+}
+.range-dual .range-thumb.dragging { cursor: grabbing; }
+.range-dual .range-thumb:disabled { cursor: default; }
+
+.range-inputs {
+    display: flex;
+    gap: 10px;
+    margin-top: 8px;
+}
+
+.range-inputs label {
+    display: grid;
+    gap: 4px;
+    font-size: 12px;
+    color: var(--muted);
+}
+
+.range-inputs input {
+    width: 110px;
+    height: 32px;
+    padding: 0 8px;
+    border: 1px solid var(--line-strong, var(--line));
+    border-radius: 8px;
+    background: var(--surface-2);
+    color: var(--text);
+}
+
+.file-actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+    margin-top: 12px;
+}
+
+.result-box {
+    display: none;
+    grid-template-columns: 64px 1fr;
+    gap: 12px;
+    margin-top: 12px;
+    padding-top: 12px;
+    border-top: 1px solid var(--line);
+}
+
+.file-card.has-result .result-box { display: grid; }
+
+.result-box img {
+    width: 64px;
+    height: 64px;
+    object-fit: cover;
+    border-radius: 8px;
+    background: var(--surface-2);
+}
+
+.result-fields {
+    display: grid;
+    gap: 6px;
+}
+
+.result-fields input {
+    width: 100%;
+    height: 32px;
+    padding: 0 8px;
+    border: 1px solid var(--line-strong, var(--line));
+    border-radius: 8px;
+    background: var(--surface-2);
+    color: var(--text);
+}
+
+.icon-btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    box-sizing: border-box;
+    width: 34px;
+    height: 34px;
+    margin: 0;
+    padding: 0;
+    border: 0;
+    border-radius: 10px;
+    background: color-mix(in srgb, var(--muted) 32%, var(--surface-2));
+    color: var(--muted);
+    appearance: none;
+    -webkit-appearance: none;
+}
+
+.icon-btn .material-icons {
+    display: block;
+    font-size: 20px;
+    line-height: 1;
+}
+
+.icon-btn:hover { background: var(--hover); color: var(--text); }
+
+@media (max-width: 640px) {
+    .file-guess-header { padding: 12px 14px; }
+    .result-box { grid-template-columns: 52px 1fr; }
+}

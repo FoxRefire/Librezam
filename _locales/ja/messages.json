@@ -514,5 +514,109 @@
   "uiStyleClassic": {
     "message": "クラシック（デフォルト）",
     "description": "UI style option: the original v6 look"
+  },
+  "recognizeFromFiles": {
+    "message": "ファイルから認識",
+    "description": "File recognition: recognizeFromFiles"
+  },
+  "selectMultipleAudioFiles": {
+    "message": "複数の音声ファイルを同時に選択できます",
+    "description": "File recognition: selectMultipleAudioFiles"
+  },
+  "dropAudioFiles": {
+    "message": "音声ファイルをドロップ、またはクリックして選択",
+    "description": "File recognition: dropAudioFiles"
+  },
+  "backend": {
+    "message": "バックエンド",
+    "description": "File recognition: backend"
+  },
+  "recognizeAll": {
+    "message": "すべて認識",
+    "description": "File recognition: recognizeAll"
+  },
+  "recognizeFile": {
+    "message": "認識",
+    "description": "File recognition: recognizeFile"
+  },
+  "writeTags": {
+    "message": "タグを書き込む",
+    "description": "File recognition: writeTags"
+  },
+  "writeAllTags": {
+    "message": "認識済みファイルにタグを書き込む",
+    "description": "File recognition: writeAllTags"
+  },
+  "recognitionRange": {
+    "message": "認識範囲",
+    "description": "File recognition: recognitionRange"
+  },
+  "rangeStart": {
+    "message": "開始（秒）",
+    "description": "File recognition: rangeStart"
+  },
+  "rangeEnd": {
+    "message": "終了（秒）",
+    "description": "File recognition: rangeEnd"
+  },
+  "existingTags": {
+    "message": "現在のタグ",
+    "description": "File recognition: existingTags"
+  },
+  "noExistingTags": {
+    "message": "なし",
+    "description": "File recognition: noExistingTags"
+  },
+  "noAudioFilesSelected": {
+    "message": "音声ファイルが選択されていません",
+    "description": "File recognition: noAudioFilesSelected"
+  },
+  "fileNotRecognized": {
+    "message": "このファイルは認識されませんでした",
+    "description": "File recognition: fileNotRecognized"
+  },
+  "tagsWritten": {
+    "message": "タグを書き込みました",
+    "description": "File recognition: tagsWritten"
+  },
+  "tagsWriteFailed": {
+    "message": "このファイルにタグを書き込めませんでした",
+    "description": "File recognition: tagsWriteFailed"
+  },
+  "decodeFailed": {
+    "message": "この音声ファイルをデコードできませんでした",
+    "description": "File recognition: decodeFailed"
+  },
+  "clearFiles": {
+    "message": "ファイルをクリア",
+    "description": "File recognition: clearFiles"
+  },
+  "previewRange": {
+    "message": "範囲を試聴",
+    "description": "File recognition: previewRange"
+  },
+  "defaultRangeHint": {
+    "message": "初期の認識範囲は各曲の中央の12秒間です。ファイルごとに範囲を変更でき、最大は20秒です。",
+    "description": "File recognition: defaultRangeHint"
+  },
+  "removeFile": {
+    "message": "ファイルを削除",
+    "description": "File recognition: removeFile"
+  },
+  "readingFile": {
+    "message": "ファイルを読み込み中...",
+    "description": "File recognition: readingFile"
+  },
+  "readyToRecognize": {
+    "message": "認識できます",
+    "description": "File recognition: readyToRecognize"
+  },
+  "recognized": {
+    "message": "認識しました",
+    "description": "File recognition: recognized"
+  },
+  "writingTags": {
+    "message": "タグを書き込み中...",
+    "description": "File recognition: writingTags"
   }
 }

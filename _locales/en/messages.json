@@ -514,5 +514,109 @@
   "uiStyleClassic": {
     "message": "Classic (default)",
     "description": "UI style option: the original v6 look"
+  },
+  "recognizeFromFiles": {
+    "message": "Recognize from files",
+    "description": "File recognition: recognizeFromFiles"
+  },
+  "selectMultipleAudioFiles": {
+    "message": "You can select multiple audio files at once",
+    "description": "File recognition: selectMultipleAudioFiles"
+  },
+  "dropAudioFiles": {
+    "message": "Drop audio files here, or click to select",
+    "description": "File recognition: dropAudioFiles"
+  },
+  "backend": {
+    "message": "Backend",
+    "description": "File recognition: backend"
+  },
+  "recognizeAll": {
+    "message": "Recognize all",
+    "description": "File recognition: recognizeAll"
+  },
+  "recognizeFile": {
+    "message": "Recognize",
+    "description": "File recognition: recognizeFile"
+  },
+  "writeTags": {
+    "message": "Write tags",
+    "description": "File recognition: writeTags"
+  },
+  "writeAllTags": {
+    "message": "Write tags for recognized files",
+    "description": "File recognition: writeAllTags"
+  },
+  "recognitionRange": {
+    "message": "Recognition range",
+    "description": "File recognition: recognitionRange"
+  },
+  "rangeStart": {
+    "message": "Start (s)",
+    "description": "File recognition: rangeStart"
+  },
+  "rangeEnd": {
+    "message": "End (s)",
+    "description": "File recognition: rangeEnd"
+  },
+  "existingTags": {
+    "message": "Current tags",
+    "description": "File recognition: existingTags"
+  },
+  "noExistingTags": {
+    "message": "None",
+    "description": "File recognition: noExistingTags"
+  },
+  "noAudioFilesSelected": {
+    "message": "No audio files were selected",
+    "description": "File recognition: noAudioFilesSelected"
+  },
+  "fileNotRecognized": {
+    "message": "This file was not recognized",
+    "description": "File recognition: fileNotRecognized"
+  },
+  "tagsWritten": {
+    "message": "Tags written",
+    "description": "File recognition: tagsWritten"
+  },
+  "tagsWriteFailed": {
+    "message": "Could not write tags to this file",
+    "description": "File recognition: tagsWriteFailed"
+  },
+  "decodeFailed": {
+    "message": "Could not decode this audio file",
+    "description": "File recognition: decodeFailed"
+  },
+  "clearFiles": {
+    "message": "Clear files",
+    "description": "File recognition: clearFiles"
+  },
+  "previewRange": {
+    "message": "Preview range",
+    "description": "File recognition: previewRange"
+  },
+  "defaultRangeHint": {
+    "message": "The default range is 12 seconds centred on the middle of each track. You can change the range per file, up to 20 seconds.",
+    "description": "File recognition: defaultRangeHint"
+  },
+  "removeFile": {
+    "message": "Remove file",
+    "description": "File recognition: removeFile"
+  },
+  "readingFile": {
+    "message": "Reading file...",
+    "description": "File recognition: readingFile"
+  },
+  "readyToRecognize": {
+    "message": "Ready to recognize",
+    "description": "File recognition: readyToRecognize"
+  },
+  "recognized": {
+    "message": "Recognized",
+    "description": "File recognition: recognized"
+  },
+  "writingTags": {
+    "message": "Writing tags...",
+    "description": "File recognition: writingTags"
   }
 }

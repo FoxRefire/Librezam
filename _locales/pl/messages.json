@@ -205,18 +205,6 @@
     "message": "ACRCloud",
     "description": "ACRCloud section title"
   },
-  "both": {
-    "message": "Oba",
-    "description": "Both mode option"
-  },
-  "original": {
-    "message": "Oryginalny",
-    "description": "Original mode option"
-  },
-  "humming": {
-    "message": "Nucenie",
-    "description": "Humming mode option"
-  },
   "useDefaultCredentials": {
     "message": "Używaj domyślnych danych uwierzytelniających",
     "description": "Use default credentials checkbox"
@@ -236,18 +224,6 @@
   "tencent": {
     "message": "Tencent",
     "description": "Tencent section title"
-  },
-  "kugou": {
-    "message": "Kugou",
-    "description": "Kugou section title"
-  },
-  "recognizeCoverSongs": {
-    "message": "Rozpoznawaj covery",
-    "description": "Kugou setting to accept cover or humming matches"
-  },
-  "recognizeCoverSongsDescription": {
-    "message": "Gdy ta opcja jest wyłączona, wyniki Kugou oznaczone jako cover lub nucenie są pomijane.",
-    "description": "Explanation of the Kugou cover recognition setting"
   },
   "history": {
     "message": "Historia",
@@ -640,5 +616,13 @@
         "example": "1:08"
       }
     }
+  },
+  "coverRecognitionDescription": {
+    "message": "Dotyczy ACRCloud, Tencent i Kugou.",
+    "description": "Shared cover recognition setting description"
+  },
+  "recognizeCoverSongs": {
+    "message": "Rozpoznawaj covery",
+    "description": "Shared setting to accept cover or humming matches"
   }
 }

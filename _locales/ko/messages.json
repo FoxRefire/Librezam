@@ -205,18 +205,6 @@
     "message": "ACRCloud",
     "description": "ACRCloud section title"
   },
-  "both": {
-    "message": "둘 다",
-    "description": "Both mode option"
-  },
-  "original": {
-    "message": "원본",
-    "description": "Original mode option"
-  },
-  "humming": {
-    "message": "허밍",
-    "description": "Humming mode option"
-  },
   "useDefaultCredentials": {
     "message": "기본 자격 증명 사용",
     "description": "Use default credentials checkbox"
@@ -236,18 +224,6 @@
   "tencent": {
     "message": "Tencent",
     "description": "Tencent section title"
-  },
-  "kugou": {
-    "message": "Kugou",
-    "description": "Kugou section title"
-  },
-  "recognizeCoverSongs": {
-    "message": "커버곡 인식",
-    "description": "Kugou setting to accept cover or humming matches"
-  },
-  "recognizeCoverSongsDescription": {
-    "message": "끄면 Kugou가 커버 또는 허밍으로 표시한 결과는 사용하지 않습니다.",
-    "description": "Explanation of the Kugou cover recognition setting"
   },
   "history": {
     "message": "기록",
@@ -640,5 +616,13 @@
         "example": "1:08"
       }
     }
+  },
+  "coverRecognitionDescription": {
+    "message": "ACRCloud, Tencent, Kugou에 적용됩니다.",
+    "description": "Shared cover recognition setting description"
+  },
+  "recognizeCoverSongs": {
+    "message": "커버곡 인식",
+    "description": "Shared setting to accept cover or humming matches"
   }
 }

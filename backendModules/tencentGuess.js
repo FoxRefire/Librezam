@@ -59,24 +59,13 @@ let b64 = {
 async function getResponse(pcm) {
     let sessionId = Date.now()
     
-    // Get the current mode setting
-    let tencentMode = await getStorage("tencentMode")
-    let response
-    
-    if (tencentMode === "humming") {
-        // Humming mode only (fpType=4)
+    let recognizeCovers = await getStorage("recognizeCoverSongs")
+    // Try original mode first (fpType=5)
+    let response = await makeRequest(pcm, sessionId, 5)
+
+    // If covers are enabled and original didn't match, try humming mode (fpType=4)
+    if (recognizeCovers && response.message === "not_match") {
         response = await makeRequest(pcm, sessionId, 4)
-    } else if (tencentMode === "original") {
-        // Original mode only (fpType=5)
-        response = await makeRequest(pcm, sessionId, 5)
-    } else { // "both" mode
-        // Try original mode first (fpType=5)
-        response = await makeRequest(pcm, sessionId, 5)
-        
-        // If original didn't match, try humming mode (fpType=4)
-        if (response.message === "not_match") {
-            response = await makeRequest(pcm, sessionId, 4)
-        }
     }
     
     response.songlist?.forEach(song => {

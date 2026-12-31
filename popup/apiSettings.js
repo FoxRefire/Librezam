@@ -35,31 +35,3 @@ acrSecret.addEventListener("change", async () => {
 
 // Initialize textbox states
 updateAcrTextboxStates()
-let currentAcrMode = await getStorage("acrMode")
-document.querySelectorAll("#acrMode input").forEach(radio => {
-    if (radio.value === currentAcrMode) {
-        radio.checked = true
-    }
-});
-document.getElementById("acrMode").addEventListener("change", async (event) => {
-    if (event.target.type === "radio") {
-        await setStorage("acrMode", event.target.value)
-    }
-});
-
-let currentTencentMode = await getStorage("tencentMode")
-document.querySelectorAll("#tencentMode input").forEach(radio => {
-    if (radio.value === currentTencentMode) {
-        radio.checked = true
-    }
-});
-document.getElementById("tencentMode").addEventListener("change", async (event) => {
-    if (event.target.type === "radio") {
-        await setStorage("tencentMode", event.target.value)
-    }
-});
-
-kugouRecognizeCovers.checked = await getStorage("kugouRecognizeCovers")
-kugouRecognizeCovers.addEventListener("change", async () => {
-    await setStorage("kugouRecognizeCovers", kugouRecognizeCovers.checked)
-})

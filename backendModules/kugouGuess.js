@@ -17,7 +17,7 @@ export async function kugouGuess(audio) {
     const items = Array.isArray(response?.data)
         ? response.data
         : (response?.data?.list ?? response?.data?.songs ?? [])
-    const recognizeCovers = await getStorage("kugouRecognizeCovers")
+    const recognizeCovers = await getStorage("recognizeCoverSongs")
     // db_from "cover" means the input matched through Kugou's cover index.
     // Related suggestions omit db_from, so they must not count as original matches.
     const candidates = recognizeCovers

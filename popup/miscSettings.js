@@ -12,6 +12,11 @@ showAutomaticRecognitionNotifications.addEventListener("change", () => {
     setStorage("showAutomaticRecognitionNotifications", showAutomaticRecognitionNotifications.checked)
 })
 
+recognizeCoverSongs.checked = await getStorage("recognizeCoverSongs")
+recognizeCoverSongs.addEventListener("change", () => {
+    setStorage("recognizeCoverSongs", recognizeCoverSongs.checked)
+})
+
 // Language setting
 const languageSelect = document.getElementById("languageSelect")
 const savedLanguage = await getStorage("language") || "auto"

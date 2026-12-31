@@ -205,18 +205,6 @@
     "message": "ACRCloud",
     "description": "ACRCloud section title"
   },
-  "both": {
-    "message": "Both",
-    "description": "Both mode option"
-  },
-  "original": {
-    "message": "Original",
-    "description": "Original mode option"
-  },
-  "humming": {
-    "message": "Humming",
-    "description": "Humming mode option"
-  },
   "useDefaultCredentials": {
     "message": "Use default credentials",
     "description": "Use default credentials checkbox"
@@ -236,18 +224,6 @@
   "tencent": {
     "message": "Tencent",
     "description": "Tencent section title"
-  },
-  "kugou": {
-    "message": "Kugou",
-    "description": "Kugou section title"
-  },
-  "recognizeCoverSongs": {
-    "message": "Recognize cover songs",
-    "description": "Kugou setting to accept cover or humming matches"
-  },
-  "recognizeCoverSongsDescription": {
-    "message": "When this is off, Kugou matches marked as covers or humming are ignored.",
-    "description": "Explanation of the Kugou cover recognition setting"
   },
   "history": {
     "message": "History",
@@ -640,5 +616,13 @@
         "example": "1:08"
       }
     }
+  },
+  "coverRecognitionDescription": {
+    "message": "Applies to ACRCloud, Tencent, and Kugou.",
+    "description": "Shared cover recognition setting description"
+  },
+  "recognizeCoverSongs": {
+    "message": "Recognize cover songs",
+    "description": "Shared setting to accept cover or humming matches"
   }
 }

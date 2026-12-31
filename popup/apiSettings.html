@@ -22,20 +22,6 @@
         <input id=auddToken type="text"/>
 
         <h5 data-i18n="acrCloud">ACRCloud</h5>
-        <form id="acrMode">
-            <label>
-                <input class="with-gap" name="acrMode" value="both" type="radio" />
-                <span data-i18n="both">Both</span>
-            </label>
-            <label>
-                <input class="with-gap" name="acrMode" value="original" type="radio" />
-                <span data-i18n="original">Original</span>
-            </label>
-            <label>
-                <input class="with-gap" name="acrMode" value="humming" type="radio"  />
-                <span data-i18n="humming">Humming</span>
-            </label>
-        </form>
         <label>
             <input id="acrIsUseDefaultCredential" type="checkbox" class="filled-in" />
             <span data-i18n="useDefaultCredentials">Use default credentials</span>
@@ -46,31 +32,6 @@
         <input id=acrKey type="text"/>
         <h6 data-i18n="accessSecret">Access Secret</h6>
         <input id=acrSecret type="text"/>
-
-        <h5 data-i18n="tencent">Tencent</h5>
-        <form id="tencentMode">
-            <label>
-                <input class="with-gap" name="tencentMode" value="both" type="radio" />
-                <span data-i18n="both">Both</span>
-            </label>
-            <label>
-                <input class="with-gap" name="tencentMode" value="original" type="radio" />
-                <span data-i18n="original">Original</span>
-            </label>
-            <label>
-                <input class="with-gap" name="tencentMode" value="humming" type="radio"  />
-                <span data-i18n="humming">Humming</span>
-            </label>
-        </form>
-
-        <h5 data-i18n="kugou">Kugou</h5>
-        <label>
-            <input id="kugouRecognizeCovers" type="checkbox" class="filled-in" />
-            <span data-i18n="recognizeCoverSongs">Recognize cover songs</span>
-        </label>
-        <p class="grey-text text-darken-1 caption-muted" data-i18n="recognizeCoverSongsDescription">
-            When this is off, Kugou matches marked as covers or humming are ignored.
-        </p>
 
         <script src="./i18n.js" type="module"></script>
         <script src="./ui.js" type="module"></script>

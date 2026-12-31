@@ -205,18 +205,6 @@
     "message": "ACRCloud",
     "description": "ACRCloud section title"
   },
-  "both": {
-    "message": "两者",
-    "description": "Both mode option"
-  },
-  "original": {
-    "message": "原始",
-    "description": "Original mode option"
-  },
-  "humming": {
-    "message": "哼唱",
-    "description": "Humming mode option"
-  },
   "useDefaultCredentials": {
     "message": "使用默认凭据",
     "description": "Use default credentials checkbox"
@@ -236,18 +224,6 @@
   "tencent": {
     "message": "腾讯",
     "description": "Tencent section title"
-  },
-  "kugou": {
-    "message": "酷狗",
-    "description": "Kugou section title"
-  },
-  "recognizeCoverSongs": {
-    "message": "识别翻唱歌曲",
-    "description": "Kugou setting to accept cover or humming matches"
-  },
-  "recognizeCoverSongsDescription": {
-    "message": "关闭后，将忽略酷狗判定为翻唱或哼唱的结果。",
-    "description": "Explanation of the Kugou cover recognition setting"
   },
   "history": {
     "message": "历史记录",
@@ -640,5 +616,13 @@
         "example": "1:08"
       }
     }
+  },
+  "coverRecognitionDescription": {
+    "message": "适用于 ACRCloud、腾讯和酷狗。",
+    "description": "Shared cover recognition setting description"
+  },
+  "recognizeCoverSongs": {
+    "message": "识别翻唱歌曲",
+    "description": "Shared setting to accept cover or humming matches"
   }
 }

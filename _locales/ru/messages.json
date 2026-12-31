@@ -205,18 +205,6 @@
     "message": "ACRCloud",
     "description": "ACRCloud section title"
   },
-  "both": {
-    "message": "Оба",
-    "description": "Both mode option"
-  },
-  "original": {
-    "message": "Оригинал",
-    "description": "Original mode option"
-  },
-  "humming": {
-    "message": "Напевание",
-    "description": "Humming mode option"
-  },
   "useDefaultCredentials": {
     "message": "Использовать учетные данные по умолчанию",
     "description": "Use default credentials checkbox"
@@ -236,18 +224,6 @@
   "tencent": {
     "message": "Tencent",
     "description": "Tencent section title"
-  },
-  "kugou": {
-    "message": "Kugou",
-    "description": "Kugou section title"
-  },
-  "recognizeCoverSongs": {
-    "message": "Распознавать каверы",
-    "description": "Kugou setting to accept cover or humming matches"
-  },
-  "recognizeCoverSongsDescription": {
-    "message": "Если выключено, совпадения Kugou, помеченные как кавер или напев, игнорируются.",
-    "description": "Explanation of the Kugou cover recognition setting"
   },
   "history": {
     "message": "История",
@@ -640,5 +616,13 @@
         "example": "1:08"
       }
     }
+  },
+  "coverRecognitionDescription": {
+    "message": "Применяется к ACRCloud, Tencent и Kugou.",
+    "description": "Shared cover recognition setting description"
+  },
+  "recognizeCoverSongs": {
+    "message": "Распознавать каверы",
+    "description": "Shared setting to accept cover or humming matches"
   }
 }

@@ -205,18 +205,6 @@
     "message": "ACRCloud",
     "description": "ACRCloud section title"
   },
-  "both": {
-    "message": "Les deux",
-    "description": "Both mode option"
-  },
-  "original": {
-    "message": "Original",
-    "description": "Original mode option"
-  },
-  "humming": {
-    "message": "Fredonnement",
-    "description": "Humming mode option"
-  },
   "useDefaultCredentials": {
     "message": "Utiliser les identifiants par défaut",
     "description": "Use default credentials checkbox"
@@ -236,18 +224,6 @@
   "tencent": {
     "message": "Tencent",
     "description": "Tencent section title"
-  },
-  "kugou": {
-    "message": "Kugou",
-    "description": "Kugou section title"
-  },
-  "recognizeCoverSongs": {
-    "message": "Reconnaître les reprises",
-    "description": "Kugou setting to accept cover or humming matches"
-  },
-  "recognizeCoverSongsDescription": {
-    "message": "Lorsque cette option est désactivée, les correspondances Kugou marquées comme reprise ou fredonnement sont ignorées.",
-    "description": "Explanation of the Kugou cover recognition setting"
   },
   "history": {
     "message": "Historique",
@@ -640,5 +616,13 @@
         "example": "1:08"
       }
     }
+  },
+  "coverRecognitionDescription": {
+    "message": "S’applique à ACRCloud, Tencent et Kugou.",
+    "description": "Shared cover recognition setting description"
+  },
+  "recognizeCoverSongs": {
+    "message": "Reconnaître les reprises",
+    "description": "Shared setting to accept cover or humming matches"
   }
 }

@@ -49,17 +49,17 @@ async function finishFromMediaSession(tab) {
 init()
 
 function init() {
-    if(window.location.search.includes("mic=true")) {
+    menuController()
+    listenController()
+    autoModeController()
+    micRecognitionController()
+    scheduleHistoryRender()
+
+    if (window.location.search.includes("mic=true")) {
         startMicRecognition()
     } else {
         startTabRecognition()
     }
-
-    menuController()
-    listenController()
-    writeHistory()
-    autoModeController()
-    micRecognitionController()
 }
 
 // UI state: "idle" | "listening" | "result" | "error"
@@ -279,16 +279,77 @@ async function getResult(audios, backend, clipMs, triedBackends, source) {
 
 let currentHistories = []
 let currentSort = { field: 'date', ascending: false } // Default: date descending
+let historyControlsReady = false
+let historyRenderGen = 0
+const HISTORY_RENDER_CHUNK = 16
+
+function scheduleHistoryRender() {
+    const run = () => { writeHistory() }
+    if (typeof requestIdleCallback === "function") {
+        requestIdleCallback(run, { timeout: 1200 })
+    } else {
+        setTimeout(run, 0)
+    }
+}
 
 async function writeHistory(){
     currentHistories = await getStorage("histories") || []
     // Sort by date descending by default
     currentHistories.sort((a, b) => (b.timestamp || 0) - (a.timestamp || 0))
     renderHistoryTable()
-    setupHistoryControls()
+    if (!historyControlsReady) {
+        setupHistoryControls()
+        historyControlsReady = true
+    }
+}
+
+function createHistoryCard(history, index) {
+    const card = document.createElement("div")
+    card.className = "history-card detail-btn"
+    card.dataset.index = index
+    card.title = [history.title, history.artist, history.album].filter(Boolean).join(" · ")
+
+    const dateStr = history.timestamp ? new Date(history.timestamp).toLocaleDateString(undefined, { day: "numeric", month: "short" }) : ""
+
+    const info = document.createElement("div")
+    info.className = "history-card-main-info"
+    const titleEl = document.createElement("div")
+    titleEl.className = "history-card-title"
+    titleEl.textContent = history.title
+    const artistEl = document.createElement("div")
+    artistEl.className = "history-card-artist"
+    artistEl.textContent = history.artist
+    info.append(titleEl, artistEl)
+    card.appendChild(info)
+
+    if (dateStr) {
+        const dateEl = document.createElement("div")
+        dateEl.className = "history-card-date"
+        dateEl.textContent = dateStr
+        card.appendChild(dateEl)
+    }
+
+    const del = document.createElement("button")
+    del.className = "iconButton delete-btn"
+    del.dataset.index = index
+    const delIcon = document.createElement("i")
+    delIcon.className = "material-icons"
+    delIcon.textContent = "delete_outline"
+    del.appendChild(delIcon)
+    card.appendChild(del)
+
+    const cover = document.createElement("img")
+    cover.className = "history-card-cover"
+    cover.alt = ""
+    cover.loading = "lazy"
+    bindHistoryCover(cover, history)
+    card.prepend(cover)
+
+    return card
 }
 
 function renderHistoryTable(histories = currentHistories) {
+    const gen = ++historyRenderGen
     const container = document.getElementById("historyCards")
     container.innerHTML = ""
     if (!histories.length) {
@@ -296,53 +357,23 @@ function renderHistoryTable(histories = currentHistories) {
         return
     }
 
-    histories.forEach((history, index) => {
-        const card = document.createElement("div")
-        card.className = "history-card detail-btn"
-        card.dataset.index = index
-        card.title = [history.title, history.artist, history.album].filter(Boolean).join(" · ")
-
-        const dateStr = history.timestamp ? new Date(history.timestamp).toLocaleDateString(undefined, { day: "numeric", month: "short" }) : ""
-
-        const info = document.createElement("div")
-        info.className = "history-card-main-info"
-        const titleEl = document.createElement("div")
-        titleEl.className = "history-card-title"
-        titleEl.textContent = history.title
-        const artistEl = document.createElement("div")
-        artistEl.className = "history-card-artist"
-        artistEl.textContent = history.artist
-        info.append(titleEl, artistEl)
-        card.appendChild(info)
-
-        if (dateStr) {
-            const dateEl = document.createElement("div")
-            dateEl.className = "history-card-date"
-            dateEl.textContent = dateStr
-            card.appendChild(dateEl)
+    let index = 0
+    const renderChunk = () => {
+        if (gen !== historyRenderGen) return
+        const fragment = document.createDocumentFragment()
+        const end = Math.min(index + HISTORY_RENDER_CHUNK, histories.length)
+        for (; index < end; index++) {
+            fragment.appendChild(createHistoryCard(histories[index], index))
         }
-
-        const del = document.createElement("button")
-        del.className = "iconButton delete-btn"
-        del.dataset.index = index
-        const delIcon = document.createElement("i")
-        delIcon.className = "material-icons"
-        delIcon.textContent = "delete_outline"
-        del.appendChild(delIcon)
-        card.appendChild(del)
-
-        const cover = document.createElement("img")
-        cover.className = "history-card-cover"
-        cover.alt = ""
-        setCover(cover, history)
-        card.prepend(cover)
-
-        container.appendChild(card)
-    })
+        container.appendChild(fragment)
+        if (index < histories.length) {
+            requestAnimationFrame(renderChunk)
+        }
+    }
+    requestAnimationFrame(renderChunk)
 }
 
 function setupHistoryControls() {
-    // Remove existing event listeners to prevent duplicates
     const sortButtons = ['sortByTitle', 'sortByArtist', 'sortByDate']
     sortButtons.forEach(id => {
         const button = document.getElementById(id)
@@ -769,7 +800,7 @@ const artLookups = new Map() // "title|artist" -> Promise<string|null>
 
 // Show a song's cover in <img>, falling back to a dimmed Librezam logo.
 // If the cover is missing or broken, look it up once and save it to history.
-function setCover(img, song, onArt = () => {}) {
+function setCover(img, song, onArt = () => {}, { repair = true } = {}) {
     img.dataset.song = songKey(song)
     const showPlaceholder = () => {
         img.onerror = null
@@ -781,7 +812,7 @@ function setCover(img, song, onArt = () => {}) {
         img.classList.remove("placeholder")
         img.onerror = () => {
             showPlaceholder()
-            repairCover(song, url)
+            if (repair) repairCover(song, url)
         }
         img.src = url
         onArt(url)
@@ -791,7 +822,7 @@ function setCover(img, song, onArt = () => {}) {
         showArt(song.art)
     } else {
         showPlaceholder()
-        repairCover(song, null)
+        if (repair) repairCover(song, null)
     }
 
     // When a repaired cover arrives, swap it in (if this <img> still shows that song)
@@ -800,6 +831,29 @@ function setCover(img, song, onArt = () => {}) {
             if (url && url !== brokenUrl && img.isConnected && img.dataset.song === songKey(song)) showArt(url)
         })
     }
+}
+
+let historyCoverObserver
+function bindHistoryCover(img, history) {
+    const needsLookup = !history.art && !history.artLookupFailed
+    if (!needsLookup || !("IntersectionObserver" in window)) {
+        setCover(img, history, () => {}, { repair: needsLookup })
+        return
+    }
+    setCover(img, history, () => {}, { repair: false })
+    if (!historyCoverObserver) {
+        historyCoverObserver = new IntersectionObserver(entries => {
+            for (const entry of entries) {
+                if (!entry.isIntersecting) continue
+                const target = entry.target
+                historyCoverObserver.unobserve(target)
+                const song = target._historySong
+                if (song) setCover(target, song)
+            }
+        }, { rootMargin: "120px" })
+    }
+    img._historySong = history
+    historyCoverObserver.observe(img)
 }
 
 function songKey(song) {

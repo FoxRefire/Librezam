@@ -10,6 +10,7 @@ import {
     formatTime,
 } from "../common/fileAudio.js"
 import { readFileMetadata, taggedFileName, writeRecognitionTags } from "../common/fileTags.js"
+import { extraMetaLine, formatClock } from "../common/songResult.js"
 
 const BACKEND_NAMES = {
     shazam: "Shazam",
@@ -212,6 +213,7 @@ function renderItem(item) {
                 <input class="result-title" type="text" placeholder="${escapeAttr(t("title"))}">
                 <input class="result-artist" type="text" placeholder="${escapeAttr(t("artist"))}">
                 <input class="result-album" type="text" placeholder="${escapeAttr(t("album"))}">
+                <div class="result-meta"></div>
             </div>
         </div>
     `
@@ -248,6 +250,9 @@ function renderItem(item) {
         card.querySelector(".result-title").value = item.result.title || ""
         card.querySelector(".result-artist").value = item.result.artist || ""
         card.querySelector(".result-album").value = item.result.album || ""
+        const meta = [extraMetaLine(item.result)]
+        if (item.result.matchOffsetMs != null) meta.push(t("matchedAt", [formatClock(item.result.matchOffsetMs)]))
+        card.querySelector(".result-meta").textContent = meta.filter(Boolean).join(" · ")
     }
 
     bindCard(card, item)

@@ -42,6 +42,11 @@ export function addStreamLinks(result) {
         streamingLinks[providerKey] = provider.url.replace('$s', query)
     }
 
+    // Prefer an ISRC lookup over a title search when MusicBrainz is shown
+    if (result.isrc) {
+        streamingLinks.musicbrainz = `https://musicbrainz.org/isrc/${encodeURIComponent(result.isrc)}`
+    }
+
     // Add streaming links to result
     for (const provider of Object.keys(streamingLinks)) {
         if (!result[provider]) {

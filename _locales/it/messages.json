@@ -618,5 +618,15 @@
   "writingTags": {
     "message": "Scrittura dei tag...",
     "description": "File recognition: writingTags"
+  },
+  "matchedAt": {
+    "message": "corrispondenza a $1",
+    "description": "Match offset in the recognized song",
+    "placeholders": {
+      "time": {
+        "content": "$1",
+        "example": "1:08"
+      }
+    }
   }
 }

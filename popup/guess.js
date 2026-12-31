@@ -2,6 +2,7 @@ import { Recognize, addStreamLinks } from "/backendModules/Recognize.js"
 import { getStorage, setStorage } from "../common/storageHelper.js"
 import { t } from "./i18n.js"
 import { STREAMING_PROVIDERS } from "../common/streamingProviders.js"
+import { extraMetaLine, formatClock } from "../common/songResult.js"
 
 // Trust Media Session metadata only on major music services (not arbitrary video titles).
 const MUSIC_SERVICES = /^(open\.spotify\.com|music\.apple\.com|music\.amazon\.[a-z.]+|(listen\.)?tidal\.com|www\.deezer\.com)$/
@@ -245,7 +246,7 @@ async function getResult(audios, backend, clipMs) {
             showStatus(t("queryingWith", [backend]))
             let result = await Recognize(audio, backend)
             await writeResult(result)
-            showMatchInfo(backend, clipMs)
+            showMatchInfo(backend, clipMs, result)
             await saveHistory(result)
             await writeHistory() // Update history display immediately
             return true
@@ -492,6 +493,7 @@ async function writeResult(result){
         let outElm = document.querySelector(`.result.${out}`)
         outElm.innerText = result[out] || ""
     })
+    document.getElementById("resultMeta").textContent = extraMetaLine(result)
 
     // Update streaming providers
     await updateStreamingProviders(result)
@@ -559,17 +561,21 @@ const BACKEND_NAMES = {
     acr: "ACRCloud",
     tencent: "QQ Music",
     netease: "NetEase",
+    kugou: "Kugou",
 }
 
 // "Shazam · 3.5s" under a fresh result (hidden for songs opened from history)
-function showMatchInfo(backend, clipMs) {
+function showMatchInfo(backend, clipMs, result) {
     const el = document.getElementById("matchInfo")
     if (!backend) {
         el.textContent = ""
         return
     }
     const name = backend === "mediaSession" ? t("mediaSession") : (BACKEND_NAMES[backend] ?? backend)
-    el.textContent = clipMs ? `${name} · ${+(clipMs / 1000).toFixed(1)}s` : name
+    const parts = [name]
+    if (clipMs) parts.push(`${+(clipMs / 1000).toFixed(1)}s`)
+    if (result?.matchOffsetMs != null) parts.push(t("matchedAt", [formatClock(result.matchOffsetMs)]))
+    el.textContent = parts.join(" · ")
 }
 
 // One bar segment per clip length; each fills while that clip is being recorded

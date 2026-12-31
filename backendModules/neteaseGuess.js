@@ -1,14 +1,36 @@
+import { artistFields, compactResult, dateFromTimestamp, yearFromDate } from "../common/songResult.js"
+
 export async function neteaseGuess(audio) {
     let pcm = await convertToPCM(audio)
     let response = await getResponse(pcm)
     console.log(JSON.stringify(response))
 
-    return {
-        title: response[0].song.name,
-        artist: response[0].song?.artists?.[0]?.name,
-        album: response[0].song.album?.name,
-        art: response[0].song.album?.picUrl
-    }
+    const match = response?.[0]
+    const song = match?.song
+    if (!song) throw new Error("NetEase recognition found no match")
+
+    // NetEase publishTime is China Standard Time midnight.
+    const releaseDate = dateFromTimestamp(song.album?.publishTime, 8 * 60 * 60 * 1000) || ""
+    const artistNames = song.artists?.map(artist => artist.name) || []
+
+    return compactResult({
+        title: song.name,
+        ...artistFields(artistNames, artistNames[0]),
+        album: song.album?.name,
+        art: song.album?.picUrl,
+        netease_music: song.id ? `https://music.163.com/#/song?id=${song.id}` : "",
+        releaseDate,
+        year: yearFromDate(releaseDate),
+        label: song.album?.company,
+        durationMs: song.duration,
+        trackNumber: Number(song.no) || undefined,
+        discNumber: Number(song.disc) || undefined,
+        matchOffsetMs: match.startTime,
+        score: song.score,
+        translatedTitle: song.transName,
+        songId: song.id,
+        albumId: song.album?.id,
+    })
 }
 
 async function convertToPCM(audio) {

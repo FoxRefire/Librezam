@@ -1,4 +1,6 @@
 import { getStorage, Defaults } from "../common/storageHelper.js"
+import { artistFields, compactResult, yearFromDate } from "../common/songResult.js"
+
 export async function acrGuess(audio) {
     let response = await getResponse(audio)
     console.log(JSON.stringify(response))
@@ -15,20 +17,41 @@ export async function acrGuess(audio) {
     } else { // "both" mode - try original first, then humming
         metadata = response.metadata?.music?.[0] || response.metadata?.humming?.[0]
     }
-    
-    let result = {
+    if (!metadata) throw new Error("ACRCloud recognition found no match")
+
+    const spotifyArtists = metadata.external_metadata?.spotify?.artists?.map(artist => artist.name)
+    const deezerArtists = metadata.external_metadata?.deezer?.artists?.map(artist => artist.name)
+    const listedArtists = metadata.artists?.map(artist => artist.name)
+    const artistNames = (spotifyArtists?.length > 1 ? spotifyArtists : null)
+        || (deezerArtists?.length > 1 ? deezerArtists : null)
+        || listedArtists
+        || spotifyArtists
+        || deezerArtists
+        || []
+    const releaseDate = metadata.release_date || ""
+
+    const result = compactResult({
         title: metadata.title,
-        artist: metadata.artists?.[0].name,
-        album: metadata.album?.name
-    }
+        ...artistFields(artistNames, listedArtists?.[0]),
+        album: metadata.album?.name,
+        isrc: metadata.external_ids?.isrc,
+        upc: metadata.external_ids?.upc,
+        label: metadata.label,
+        releaseDate,
+        year: yearFromDate(releaseDate),
+        durationMs: metadata.duration_ms,
+        matchOffsetMs: metadata.play_offset_ms,
+        score: metadata.score,
+        acrId: metadata.acrid,
+    })
     if(metadata.external_metadata?.deezer?.track?.id){
-        result.deezer = `https://www.deezer.com/track/${metadata.external_metadata?.deezer?.track?.id}`
+        result.deezer = `https://www.deezer.com/track/${metadata.external_metadata.deezer.track.id}`
     }
     if(metadata.external_metadata?.spotify?.track?.id){
-        result.spotify = `https://open.spotify.com/track/${metadata.external_metadata?.spotify?.track?.id}`
+        result.spotify = `https://open.spotify.com/track/${metadata.external_metadata.spotify.track.id}`
     }
     if(metadata.external_metadata?.youtube?.vid){
-        result.youtube = `https://www.youtube.com/watch?v=${metadata.external_metadata?.youtube?.vid}`
+        result.youtube = `https://www.youtube.com/watch?v=${metadata.external_metadata.youtube.vid}`
     }
 
     return result

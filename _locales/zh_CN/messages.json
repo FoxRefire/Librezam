@@ -618,5 +618,15 @@
   "writingTags": {
     "message": "正在写入标签...",
     "description": "File recognition: writingTags"
+  },
+  "matchedAt": {
+    "message": "匹配位置 $1",
+    "description": "Match offset in the recognized song",
+    "placeholders": {
+      "time": {
+        "content": "$1",
+        "example": "1:08"
+      }
+    }
   }
 }

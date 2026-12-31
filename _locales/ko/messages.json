@@ -618,5 +618,15 @@
   "writingTags": {
     "message": "태그를 쓰는 중...",
     "description": "File recognition: writingTags"
+  },
+  "matchedAt": {
+    "message": "일치 위치 $1",
+    "description": "Match offset in the recognized song",
+    "placeholders": {
+      "time": {
+        "content": "$1",
+        "example": "1:08"
+      }
+    }
   }
 }

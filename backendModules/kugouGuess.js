@@ -2,6 +2,8 @@
 // Request shape follows lx-music-desktop-enhanced's kgRecognizer:
 // s16le mono 8 kHz PCM, Android signature MD5(key + sorted params + raw body + key).
 
+import { artistFields, compactResult, yearFromDate } from "../common/songResult.js"
+
 const ANDROID_KEY = "OIlwieks28dk2k092lksi2UIkp"
 const APP_ID = 1005
 const CLIENT_VERSION = 20489
@@ -31,12 +33,32 @@ function mapItem(item) {
         ? album
         : (album?.albumname ?? album?.album_name ?? album?.name ?? item.album_name ?? "")
     const cover = item.union_cover ? item.union_cover.replace("{size}", "400") : ""
-    return {
+    const artistNames = authors.map(author => author.name ?? author.author_name)
+    const fallbackArtist = item.singername ?? item.singer_name ?? ""
+    const albumId = album?.albumid ?? album?.album_id ?? item.album_id ?? ""
+    const hash = item.hash_128 || item.hash_hit || item.hash_320 || item.hash_flac || ""
+    const releaseDate = album?.publish_date || item.publish_date || ""
+    const durationMs = item.timelength_128 || item.timelength_320 || item.timelength_flac
+    const kugouUrl = item.mixsongid
+        ? `https://www.kugou.com/mixsong/${item.mixsongid}.html`
+        : (hash && albumId ? `https://www.kugou.com/song/#hash=${hash}&album_id=${albumId}` : "")
+
+    return compactResult({
         title: nameSuffix ? `${baseName} (${nameSuffix})` : baseName,
-        artist: item.singername ?? item.singer_name ?? authors.map(author => author.name ?? author.author_name).filter(Boolean).join("、"),
+        ...artistFields(artistNames.length ? artistNames : String(fallbackArtist).split(/[,、]/), fallbackArtist),
         album: albumName || "",
-        art: cover
-    }
+        art: cover,
+        kugou: kugouUrl,
+        releaseDate,
+        year: yearFromDate(releaseDate),
+        durationMs,
+        matchOffsetMs: Number.isFinite(Number(item.timeoffset)) ? Number(item.timeoffset) : undefined,
+        lyricsId: item.lyric_id,
+        language: item.res_privilege?.[0]?.trans_param?.language,
+        songId: item.mixsongid || item.songid,
+        albumId,
+        hash,
+    })
 }
 
 async function convertToPCM(audio) {

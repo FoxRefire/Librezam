@@ -1,16 +1,30 @@
 import { getStorage } from "../common/storageHelper.js"
+import { artistFields, compactResult, secondsToMs } from "../common/songResult.js"
 
 export async function tencentGuess(audio) {
     let pcm = await convertToPCM(audio)
     let response = await getResponse(pcm)
     console.log(JSON.stringify(response))
 
-    return {
-        title: response.songlist[0].songname,
-        artist: response.songlist[0]?.singername,
-        album: response.songlist[0]?.albumname,
-        art: `https://y.gtimg.cn/music/photo_new/T002R300x300M000${response.songlist[0]?.albummid}.jpg`
-    }
+    const song = response.songlist?.[0]
+    if (!song) throw new Error("QQ Music recognition found no match")
+    const match = response.results?.[0] || {}
+
+    return compactResult({
+        title: song.songname,
+        ...artistFields(String(song.singername || "").split(/[,、/&]/), song.singername),
+        album: song.albumname,
+        art: song.albummid ? `https://y.gtimg.cn/music/photo_new/T002R300x300M000${song.albummid}.jpg` : "",
+        qq_music: song.songmid ? `https://y.qq.com/n/ryqq/songDetail/${song.songmid}` : "",
+        durationMs: song.playtime ? song.playtime * 1000 : undefined,
+        matchOffsetMs: secondsToMs(song.offset || match.offset),
+        score: match.lcs,
+        songId: song.songid,
+        songMid: song.songmid,
+        albumMid: song.albummid,
+        singerMid: song.singermid,
+        karaokeId: song.kmid,
+    })
 }
 
 async function convertToPCM(audio) {

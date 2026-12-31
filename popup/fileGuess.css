@@ -296,6 +296,14 @@ body.themed.file-guess {
     color: var(--text);
 }
 
+.result-meta {
+    font-size: 12px;
+    color: var(--muted);
+    overflow-wrap: anywhere;
+}
+
+.result-meta:empty { display: none; }
+
 .icon-btn {
     display: inline-flex;
     align-items: center;

@@ -347,6 +347,13 @@ body[data-state="result"] #result { display: block; animation: rise 0.35s ease; 
     color: var(--muted);
 }
 .result.album:empty { display: none; }
+.result.meta {
+    margin-top: 4px;
+    font-size: 11.5px;
+    color: var(--faint);
+    overflow-wrap: anywhere;
+}
+.result.meta:empty { display: none; }
 
 #streamProvidersContainer {
     display: flex;

@@ -44,9 +44,17 @@ async function buildPatch(tags) {
     if (tags.title) patch.title = tags.title
     if (tags.artist) {
         patch.artist = tags.artist
-        patch.artists = [tags.artist]
+        patch.artists = tags.artists?.length ? tags.artists : [tags.artist]
     }
     if (tags.album) patch.album = tags.album
+    if (tags.releaseDate) patch.date = tags.releaseDate
+    if (tags.year) patch.year = tags.year
+    if (tags.genre) patch.genre = tags.genre
+    if (tags.genres?.length) patch.genres = tags.genres
+    if (tags.isrc) patch.isrc = tags.isrc
+    if (tags.composer) patch.composer = tags.composer
+    if (tags.trackNumber) patch.track = { no: Number(tags.trackNumber) }
+    if (tags.discNumber) patch.disk = { no: Number(tags.discNumber) }
 
     const picture = tags.picture || await fetchCoverPicture(tags.art)
     if (picture) patch.picture = [picture]

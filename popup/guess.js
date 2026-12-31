@@ -6,13 +6,18 @@ import { STREAMING_PROVIDERS } from "../common/streamingProviders.js"
 import { extraMetaLine, formatClock } from "../common/songResult.js"
 import { fetchLyrics, isLyricsEnabled } from "../common/lyrics.js"
 import { region } from "../common/region.js"
-import { hideLyrics, renderLyrics } from "./lyricsView.js"
+import { hideLyrics, renderLyrics, startLyricsFollow } from "./lyricsView.js"
 
 // Trust Media Session metadata only on major music services (not arbitrary video titles).
 const MUSIC_SERVICES = /^(open\.spotify\.com|music\.apple\.com|music\.amazon\.[a-z.]+|(listen\.)?tidal\.com|www\.deezer\.com)$/
 
 let isBusy = false
 let lyricsRequest = 0
+let recognitionClipStartedAt = 0
+let lyricsClock = { mode: "static" }
+let lastLyricsOffsetMs = null
+let cachedTabPlayback = null
+let cachedTabPlaybackAt = 0
 
 function tabHostname(tab) {
     try {
@@ -39,6 +44,7 @@ async function finishFromMediaSession(tab) {
     if (!found || !(tab.audible || found.state === "playing")) return false
     const { state, ...song } = found
     addStreamLinks(song)
+    setLiveLyricsClock(song, { mode: "tab" })
     await writeResult(song)
     showMatchInfo("mediaSession")
     await saveHistory(song)
@@ -115,6 +121,7 @@ async function startTabRecognition() {
 async function runTabRecognition() {
     getTabId.tabId = null
     showStatus(t("listening"))
+    recognitionClipStartedAt = Date.now()
 
     let fallbackRules = await getStorage("fallbackRules")
     let times = Object.keys(fallbackRules).map(t => Number(t)).sort((a, b) => a - b)
@@ -264,6 +271,7 @@ async function getResult(audios, backend, clipMs, triedBackends, source) {
             showStatus(t("queryingWith", [backend]))
             let result = await Recognize(audio, backend, { clipMs, triedBackends, source })
             if (backend !== "acr") triedBackends.add(backend)
+            setLiveLyricsClock(result, { mode: source === "mic" ? "mic" : "tab", backend, clipMs })
             await writeResult(result)
             showMatchInfo(backend, clipMs, result)
             await saveHistory(result)
@@ -404,6 +412,10 @@ function setupHistoryControls() {
             } else if (e.target.closest(".detail-btn")) {
                 if (isBusy) return
                 const index = parseInt(e.target.closest(".detail-btn").dataset.index)
+                lyricsClock = { mode: "static", matchOffsetMs: currentHistories[index]?.matchOffsetMs }
+                lastLyricsOffsetMs = null
+                cachedTabPlayback = null
+                cachedTabPlaybackAt = 0
                 await writeResult(currentHistories[index])
                 document.getElementById("surfaceContainer").scrollIntoView({ behavior: "smooth" })
             }
@@ -560,21 +572,109 @@ async function loadLyrics(result) {
         hideLyrics(panel)
         return
     }
-    const lyricsOptions = () => ({
-        offsetMs: result.matchOffsetMs,
+    const lyricsOptions = offsetMs => ({
+        offsetMs,
         expanded: panel.classList.contains("is-expanded"),
     })
+    const showLyrics = async lyrics => {
+        const offsetMs = await currentLyricsOffsetMs(result)
+        if (request !== lyricsRequest) return
+        renderLyrics(panel, lyrics, lyricsOptions(offsetMs))
+        if (lyrics?.synced) startLyricsFollow(panel, lyrics, () => currentLyricsOffsetMs(result))
+    }
     if (result.lyrics?.lines) {
-        renderLyrics(panel, result.lyrics, lyricsOptions())
+        await showLyrics(result.lyrics)
         return
     }
 
-    renderLyrics(panel, null, { ...lyricsOptions(), status: "loading" })
+    renderLyrics(panel, null, { ...lyricsOptions(result.matchOffsetMs), status: "loading" })
     const lyrics = await fetchLyrics(result)
     if (request !== lyricsRequest) return
     if (lyrics) result.lyrics = lyrics
-    renderLyrics(panel, lyrics, lyricsOptions())
+    await showLyrics(lyrics)
     if (lyrics) await updateStoredSong(result, { lyrics })
+}
+
+function setLiveLyricsClock(result, { mode, backend, clipMs } = {}) {
+    lyricsClock = {
+        mode,
+        backend,
+        clipMs,
+        matchOffsetMs: result?.matchOffsetMs,
+        durationMs: result?.durationMs,
+        clipStartedAt: recognitionClipStartedAt || Date.now(),
+        matchedAt: Date.now(),
+    }
+    lastLyricsOffsetMs = null
+    cachedTabPlayback = null
+    cachedTabPlaybackAt = 0
+}
+
+async function currentLyricsOffsetMs(result) {
+    const matchOffsetMs = result?.matchOffsetMs ?? lyricsClock.matchOffsetMs
+    if (lyricsClock.mode === "static") return matchOffsetMs ?? null
+
+    if (lyricsClock.mode === "tab") {
+        const playback = await readTabPlaybackCached()
+        if (playback && timelinesAlign(result, playback, matchOffsetMs)) {
+            lastLyricsOffsetMs = Math.max(0, playback.currentTime * 1000)
+            return lastLyricsOffsetMs
+        }
+        if (playback?.paused && lastLyricsOffsetMs != null) return lastLyricsOffsetMs
+    }
+
+    const estimated = estimateWallClockOffset(matchOffsetMs)
+    lastLyricsOffsetMs = estimated
+    return estimated
+}
+
+function estimateWallClockOffset(matchOffsetMs) {
+    if (matchOffsetMs == null || !Number.isFinite(Number(matchOffsetMs))) return null
+    const now = Date.now()
+    // ACRCloud reports the play position; Shazam-style offsets mark the start of the query.
+    if (lyricsClock.backend === "acr") {
+        return Number(matchOffsetMs) + Math.max(0, now - (lyricsClock.matchedAt || now))
+    }
+    const startedAt = lyricsClock.clipStartedAt || lyricsClock.matchedAt || now
+    return Number(matchOffsetMs) + Math.max(0, now - startedAt)
+}
+
+function timelinesAlign(result, playback, matchOffsetMs) {
+    const playerMs = playback.currentTime * 1000
+    const songDurationMs = result?.durationMs ?? lyricsClock.durationMs
+    const playerDurationMs = Number.isFinite(playback.duration) ? playback.duration * 1000 : null
+    if (songDurationMs && playerDurationMs) {
+        return Math.abs(playerDurationMs - songDurationMs) <= Math.max(15000, songDurationMs * 0.08)
+    }
+    if (matchOffsetMs == null) return true
+    const estimated = estimateWallClockOffset(matchOffsetMs)
+    const windowMs = (lyricsClock.clipMs || 0) + 30000
+    return Math.abs(playerMs - matchOffsetMs) <= windowMs
+        || (estimated != null && Math.abs(playerMs - estimated) <= 20000)
+}
+
+async function readTabPlaybackCached() {
+    const now = Date.now()
+    if (cachedTabPlayback && now - cachedTabPlaybackAt < 400) {
+        if (cachedTabPlayback.paused) return cachedTabPlayback
+        const elapsedSec = (now - cachedTabPlaybackAt) / 1000 * (cachedTabPlayback.playbackRate || 1)
+        return { ...cachedTabPlayback, currentTime: cachedTabPlayback.currentTime + elapsedSec }
+    }
+    const playback = await readTabPlayback()
+    cachedTabPlayback = playback
+    cachedTabPlaybackAt = now
+    return playback
+}
+
+async function readTabPlayback() {
+    try {
+        const responses = await sendMessagePromises({ action: "ReadPlayback" })
+        const hits = responses.filter(item => item && Number.isFinite(item.currentTime))
+        return hits.find(item => !item.paused) || hits[0] || null
+    } catch (error) {
+        console.log(error)
+        return null
+    }
 }
 
 async function updateStreamingProviders(result) {
@@ -722,6 +822,7 @@ async function startMicRecognition() {
     isBusy = true
     try {
         showStatus(t("listening"))
+        recognitionClipStartedAt = Date.now()
 
         // Get fallback rules
         let fallbackRules = await getStorage("fallbackRules")

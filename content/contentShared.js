@@ -17,6 +17,9 @@ chrome.runtime.onMessage.addListener((request, sender, sendResponse) => {
     if(request.action == "ReadMediaSession") {
         sendResponse(readMediaSessionMetadata())
     }
+    if(request.action == "ReadPlayback") {
+        sendResponse(readPlaybackState())
+    }
     return true
 })
 
@@ -31,6 +34,35 @@ function readMediaSessionMetadata() {
         album: data.album || "",
         art: art?.src || "",
         state: navigator.mediaSession.playbackState,
+    }
+}
+
+function collectShadowMediaElements(root, out) {
+    for (const node of root.querySelectorAll("*")) {
+        if (!node.shadowRoot) continue
+        out.push(...node.shadowRoot.querySelectorAll("audio, video"))
+        collectShadowMediaElements(node.shadowRoot, out)
+    }
+}
+
+function readPlaybackState() {
+    const elements = [...document.querySelectorAll("audio, video")]
+    if (!elements.some(elem => elem instanceof HTMLMediaElement && !elem.paused && !elem.ended)) {
+        collectShadowMediaElements(document, elements)
+    }
+    const media = elements.filter(elem => elem instanceof HTMLMediaElement && elem.isConnected)
+    if (!media.length) return null
+
+    const playing = media.filter(elem => !elem.paused && !elem.ended)
+    const candidates = playing.length ? playing : media.filter(elem => elem.currentSrc || elem.src)
+    candidates.sort((a, b) => (Number(b.duration) || 0) - (Number(a.duration) || 0))
+    const current = candidates[0]
+    if (!current || !Number.isFinite(current.currentTime)) return null
+    return {
+        currentTime: current.currentTime,
+        duration: Number.isFinite(current.duration) ? current.duration : null,
+        paused: Boolean(current.paused || current.ended),
+        playbackRate: current.playbackRate || 1,
     }
 }
 

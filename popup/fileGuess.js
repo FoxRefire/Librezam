@@ -13,7 +13,7 @@ import {
 import { readFileMetadata, taggedFileName, writeRecognitionTags } from "../common/fileTags.js"
 import { extraMetaLine, formatClock } from "../common/songResult.js"
 import { fetchLyrics, isLyricsEnabled } from "../common/lyrics.js"
-import { hideLyrics, renderLyrics } from "./lyricsView.js"
+import { hideLyrics, renderLyrics, startLyricsFollow, stopLyricsFollow } from "./lyricsView.js"
 
 const BACKEND_NAMES = {
     shazam: "Shazam",
@@ -28,6 +28,7 @@ const items = []
 let nextId = 1
 let previewAudio = null
 let previewTimer = null
+let previewItemId = null
 
 const backendSelect = document.getElementById("backendSelect")
 const fileInput = document.getElementById("fileInput")
@@ -277,12 +278,18 @@ function renderItem(item) {
         card.querySelector(".result-meta").textContent = meta.filter(Boolean).join(" · ")
         const lyricsPanel = card.querySelector(".lyrics-panel")
         if (item.showLyrics !== false) {
+            const previewing = previewItemId === item.id && previewAudio
             renderLyrics(lyricsPanel, item.result.lyrics, {
-                offsetMs: item.result.matchOffsetMs,
+                offsetMs: previewing ? previewAudio.currentTime * 1000 : item.result.matchOffsetMs,
                 status: item.lyricsStatus,
                 expanded: Boolean(item.lyricsExpanded),
                 onToggle: expanded => { item.lyricsExpanded = expanded },
             })
+            if (previewing && item.result.lyrics?.synced) {
+                startLyricsFollow(lyricsPanel, item.result.lyrics, () => (
+                    previewAudio ? previewAudio.currentTime * 1000 : item.result.matchOffsetMs
+                ))
+            }
         } else {
             hideLyrics(lyricsPanel)
         }
@@ -543,9 +550,11 @@ async function previewItem(item) {
     const url = URL.createObjectURL(item.file)
     previewAudio = new Audio(url)
     previewAudio.currentTime = item.start
+    previewItemId = item.id
     try {
         await previewAudio.play()
         previewTimer = setTimeout(stopPreview, Math.max(0, (item.end - item.start) * 1000))
+        renderItem(item)
     } catch (e) {
         console.log(e)
         stopPreview()
@@ -553,12 +562,22 @@ async function previewItem(item) {
 }
 
 function stopPreview() {
+    const stoppedId = previewItemId
     clearTimeout(previewTimer)
     previewTimer = null
+    previewItemId = null
+    if (stoppedId != null) {
+        const panel = fileList.querySelector(`[data-id="${stoppedId}"] .lyrics-panel`)
+        stopLyricsFollow(panel)
+    }
     if (previewAudio) {
         previewAudio.pause()
         URL.revokeObjectURL(previewAudio.src)
         previewAudio = null
+    }
+    if (stoppedId != null) {
+        const item = items.find(entry => entry.id === stoppedId)
+        if (item) renderItem(item)
     }
 }
 

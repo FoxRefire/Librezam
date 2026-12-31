@@ -242,8 +242,8 @@
     "description": "Export all data button"
   },
   "importAllSettingsHistories": {
-    "message": "Importa tutte le impostazioni e la cronologia (JSON)",
-    "description": "Import all data button"
+    "message": "Importa backup (JSON)",
+    "description": "Import backup button"
   },
   "clearHistories": {
     "message": "Cancella cronologia",
@@ -340,8 +340,8 @@
     "description": "Microphone access request message"
   },
   "pleaseSelectBackupFile": {
-    "message": "Seleziona un file di backup dalla finestra di dialogo",
-    "description": "Prompt on the import tab asking the user to choose a backup file"
+    "message": "Scegli cosa importare, poi seleziona un file di backup",
+    "description": "Prompt on the import tab asking the user to choose an import mode and backup file"
   },
   "selectBackupFile": {
     "message": "Seleziona file di backup",
@@ -700,5 +700,63 @@
   "atLeastOneLyricsProviderMustBeEnabled": {
     "message": "Almeno un provider dei testi deve essere attivo",
     "description": "Error when trying to disable the last lyrics provider"
+  },
+  "importBackup": {
+    "message": "Importa backup (JSON)",
+    "description": "Import backup button"
+  },
+  "importSettingsOnly": {
+    "message": "Importa solo le impostazioni",
+    "description": "Button that imports settings without changing history"
+  },
+  "importHistoriesOnly": {
+    "message": "Importa solo la cronologia",
+    "description": "Button that appends imported history"
+  },
+  "importSettingsAndHistories": {
+    "message": "Importa impostazioni e cronologia",
+    "description": "Button that imports settings and appends history"
+  },
+  "importedBackupHasNoHistories": {
+    "message": "Questo file di backup non contiene la cronologia.",
+    "description": "Error when a history import is requested from a backup without histories"
+  },
+  "confirmImportSettings": {
+    "message": "Le impostazioni attuali verranno sovrascritte. La cronologia resterà invariata.\nContinuare?\n\nData del backup: $1",
+    "description": "Confirm importing settings only",
+    "placeholders": {
+      "date": {
+        "content": "$1",
+        "example": "2026-03-28T16:23:29.976Z"
+      }
+    }
+  },
+  "confirmImportHistories": {
+    "message": "La cronologia importata verrà aggiunta a quella attuale. Le voci esistenti resteranno.\nContinuare?\n\nData del backup: $1\nNumero di voci: $2",
+    "description": "Confirm appending imported history",
+    "placeholders": {
+      "date": {
+        "content": "$1",
+        "example": "2026-03-28T16:23:29.976Z"
+      },
+      "histories": {
+        "content": "$2",
+        "example": "45"
+      }
+    }
+  },
+  "confirmImportSettingsAndHistories": {
+    "message": "Le impostazioni attuali verranno sovrascritte. La cronologia importata verrà aggiunta a quella attuale.\nContinuare?\n\nData del backup: $1\nNumero di voci: $2",
+    "description": "Confirm importing settings and appending history",
+    "placeholders": {
+      "date": {
+        "content": "$1",
+        "example": "2026-03-28T16:23:29.976Z"
+      },
+      "histories": {
+        "content": "$2",
+        "example": "45"
+      }
+    }
   }
 }

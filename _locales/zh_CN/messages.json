@@ -242,8 +242,8 @@
     "description": "Export all data button"
   },
   "importAllSettingsHistories": {
-    "message": "导入所有设置和历史记录（JSON）",
-    "description": "Import all data button"
+    "message": "导入备份（JSON）",
+    "description": "Import backup button"
   },
   "clearHistories": {
     "message": "清除历史记录",
@@ -340,8 +340,8 @@
     "description": "Microphone access request message"
   },
   "pleaseSelectBackupFile": {
-    "message": "请从对话框中选择备份文件",
-    "description": "Prompt on the import tab asking the user to choose a backup file"
+    "message": "请选择要导入的内容，然后选择备份文件",
+    "description": "Prompt on the import tab asking the user to choose an import mode and backup file"
   },
   "selectBackupFile": {
     "message": "选择备份文件",
@@ -700,5 +700,63 @@
   "atLeastOneLyricsProviderMustBeEnabled": {
     "message": "至少需要启用一个歌词来源",
     "description": "Error when trying to disable the last lyrics provider"
+  },
+  "importBackup": {
+    "message": "导入备份（JSON）",
+    "description": "Import backup button"
+  },
+  "importSettingsOnly": {
+    "message": "仅导入设置",
+    "description": "Button that imports settings without changing history"
+  },
+  "importHistoriesOnly": {
+    "message": "仅导入历史记录",
+    "description": "Button that appends imported history"
+  },
+  "importSettingsAndHistories": {
+    "message": "导入设置和历史记录",
+    "description": "Button that imports settings and appends history"
+  },
+  "importedBackupHasNoHistories": {
+    "message": "此备份文件不包含历史记录。",
+    "description": "Error when a history import is requested from a backup without histories"
+  },
+  "confirmImportSettings": {
+    "message": "这将覆盖当前设置。历史记录保持不变。\n继续？\n\n备份创建日期: $1",
+    "description": "Confirm importing settings only",
+    "placeholders": {
+      "date": {
+        "content": "$1",
+        "example": "2026-03-28T16:23:29.976Z"
+      }
+    }
+  },
+  "confirmImportHistories": {
+    "message": "导入的历史记录会追加到当前历史记录中。现有条目会保留。\n继续？\n\n备份创建日期: $1\n历史记录条目数：$2 项",
+    "description": "Confirm appending imported history",
+    "placeholders": {
+      "date": {
+        "content": "$1",
+        "example": "2026-03-28T16:23:29.976Z"
+      },
+      "histories": {
+        "content": "$2",
+        "example": "45"
+      }
+    }
+  },
+  "confirmImportSettingsAndHistories": {
+    "message": "这将覆盖当前设置，并把导入的历史记录追加到当前历史记录中。\n继续？\n\n备份创建日期: $1\n历史记录条目数：$2 项",
+    "description": "Confirm importing settings and appending history",
+    "placeholders": {
+      "date": {
+        "content": "$1",
+        "example": "2026-03-28T16:23:29.976Z"
+      },
+      "histories": {
+        "content": "$2",
+        "example": "45"
+      }
+    }
   }
 }

@@ -242,8 +242,8 @@
     "description": "Export all data button"
   },
   "importAllSettingsHistories": {
-    "message": "모든 설정 및 기록 가져오기 (JSON)",
-    "description": "Import all data button"
+    "message": "백업 가져오기 (JSON)",
+    "description": "Import backup button"
   },
   "clearHistories": {
     "message": "기록 지우기",
@@ -340,8 +340,8 @@
     "description": "Microphone access request message"
   },
   "pleaseSelectBackupFile": {
-    "message": "대화 상자에서 백업 파일을 선택하세요",
-    "description": "Prompt on the import tab asking the user to choose a backup file"
+    "message": "가져올 항목을 선택한 다음 백업 파일을 선택하세요",
+    "description": "Prompt on the import tab asking the user to choose an import mode and backup file"
   },
   "selectBackupFile": {
     "message": "백업 파일 선택",
@@ -700,5 +700,63 @@
   "atLeastOneLyricsProviderMustBeEnabled": {
     "message": "가사 제공자를 하나 이상 사용해야 합니다",
     "description": "Error when trying to disable the last lyrics provider"
+  },
+  "importBackup": {
+    "message": "백업 가져오기 (JSON)",
+    "description": "Import backup button"
+  },
+  "importSettingsOnly": {
+    "message": "설정만 가져오기",
+    "description": "Button that imports settings without changing history"
+  },
+  "importHistoriesOnly": {
+    "message": "기록만 가져오기",
+    "description": "Button that appends imported history"
+  },
+  "importSettingsAndHistories": {
+    "message": "설정과 기록 가져오기",
+    "description": "Button that imports settings and appends history"
+  },
+  "importedBackupHasNoHistories": {
+    "message": "이 백업 파일에 기록이 없습니다.",
+    "description": "Error when a history import is requested from a backup without histories"
+  },
+  "confirmImportSettings": {
+    "message": "현재 설정을 덮어씁니다. 기록은 그대로 유지됩니다.\n계속할까요?\n\n백업 생성 날짜: $1",
+    "description": "Confirm importing settings only",
+    "placeholders": {
+      "date": {
+        "content": "$1",
+        "example": "2026-03-28T16:23:29.976Z"
+      }
+    }
+  },
+  "confirmImportHistories": {
+    "message": "가져온 기록을 현재 기록에 추가합니다. 기존 기록은 유지됩니다.\n계속할까요?\n\n백업 생성 날짜: $1\n기록 수: $2개",
+    "description": "Confirm appending imported history",
+    "placeholders": {
+      "date": {
+        "content": "$1",
+        "example": "2026-03-28T16:23:29.976Z"
+      },
+      "histories": {
+        "content": "$2",
+        "example": "45"
+      }
+    }
+  },
+  "confirmImportSettingsAndHistories": {
+    "message": "현재 설정을 덮어쓰고, 가져온 기록을 현재 기록에 추가합니다.\n계속할까요?\n\n백업 생성 날짜: $1\n기록 수: $2개",
+    "description": "Confirm importing settings and appending history",
+    "placeholders": {
+      "date": {
+        "content": "$1",
+        "example": "2026-03-28T16:23:29.976Z"
+      },
+      "histories": {
+        "content": "$2",
+        "example": "45"
+      }
+    }
   }
 }

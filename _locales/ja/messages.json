@@ -250,8 +250,8 @@
     "description": "Export all data button"
   },
   "importAllSettingsHistories": {
-    "message": "すべての設定と履歴をインポート（JSON）",
-    "description": "Import all data button"
+    "message": "バックアップをインポート（JSON）",
+    "description": "Import backup button"
   },
   "clearHistories": {
     "message": "履歴をクリア",
@@ -348,8 +348,8 @@
     "description": "Microphone access request message"
   },
   "pleaseSelectBackupFile": {
-    "message": "ダイアログからバックアップファイルを選択してください",
-    "description": "Prompt on the import tab asking the user to choose a backup file"
+    "message": "インポートする内容を選んでから、バックアップファイルを選択してください",
+    "description": "Prompt on the import tab asking the user to choose an import mode and backup file"
   },
   "selectBackupFile": {
     "message": "バックアップファイルを選択",
@@ -700,5 +700,63 @@
   "atLeastOneLyricsProviderMustBeEnabled": {
     "message": "少なくとも1つの歌詞プロバイダーを有効にする必要があります",
     "description": "Error when trying to disable the last lyrics provider"
+  },
+  "importBackup": {
+    "message": "バックアップをインポート（JSON）",
+    "description": "Import backup button"
+  },
+  "importSettingsOnly": {
+    "message": "設定だけインポート",
+    "description": "Button that imports settings without changing history"
+  },
+  "importHistoriesOnly": {
+    "message": "履歴だけインポート",
+    "description": "Button that appends imported history"
+  },
+  "importSettingsAndHistories": {
+    "message": "設定と履歴をインポート",
+    "description": "Button that imports settings and appends history"
+  },
+  "importedBackupHasNoHistories": {
+    "message": "このバックアップファイルに履歴が含まれていません。",
+    "description": "Error when a history import is requested from a backup without histories"
+  },
+  "confirmImportSettings": {
+    "message": "現在の設定を上書きします。履歴はそのまま残ります。\n続行しますか？\n\nバックアップ作成日: $1",
+    "description": "Confirm importing settings only",
+    "placeholders": {
+      "date": {
+        "content": "$1",
+        "example": "2026-03-28T16:23:29.976Z"
+      }
+    }
+  },
+  "confirmImportHistories": {
+    "message": "インポートした履歴を、現在の履歴に追記します。既存の履歴は残ります。\n続行しますか？\n\nバックアップ作成日: $1\n履歴数: $2件",
+    "description": "Confirm appending imported history",
+    "placeholders": {
+      "date": {
+        "content": "$1",
+        "example": "2026-03-28T16:23:29.976Z"
+      },
+      "histories": {
+        "content": "$2",
+        "example": "45"
+      }
+    }
+  },
+  "confirmImportSettingsAndHistories": {
+    "message": "現在の設定を上書きし、インポートした履歴を現在の履歴に追記します。\n続行しますか？\n\nバックアップ作成日: $1\n履歴数: $2件",
+    "description": "Confirm importing settings and appending history",
+    "placeholders": {
+      "date": {
+        "content": "$1",
+        "example": "2026-03-28T16:23:29.976Z"
+      },
+      "histories": {
+        "content": "$2",
+        "example": "45"
+      }
+    }
   }
 }

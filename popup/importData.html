@@ -8,17 +8,25 @@
         <link href="ui.css" rel="stylesheet">
         <link href="/popup/styles.css" rel="stylesheet">
         <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
-        <title data-i18n="importAllSettingsHistories">Import All Settings & Histories (JSON)</title>
+        <title data-i18n="importBackup">Import backup (JSON)</title>
     </head>
     <body class="themed grant-mic import-data">
         <div class="text-center-hint">
             <div class="icon-top">
                 <i class="material-icons">folder_open</i>
-                <span data-i18n="pleaseSelectBackupFile">Please select a backup file from the dialogue box</span>
+                <span data-i18n="pleaseSelectBackupFile">Choose what to import, then select a backup file</span>
             </div>
-            <button type="button" id="chooseBackupFile" class="btn icon-left">
+            <button type="button" class="btn icon-left import-mode" data-import-mode="settings">
+                <i class="material-icons">tune</i>
+                <span data-i18n="importSettingsOnly">Import settings only</span>
+            </button>
+            <button type="button" class="btn icon-left import-mode" data-import-mode="histories">
+                <i class="material-icons">history</i>
+                <span data-i18n="importHistoriesOnly">Import history only</span>
+            </button>
+            <button type="button" class="btn icon-left import-mode" data-import-mode="all">
                 <i class="material-icons">restore</i>
-                <span data-i18n="selectBackupFile">Select backup file</span>
+                <span data-i18n="importSettingsAndHistories">Import settings and history</span>
             </button>
         </div>
         <input id="backupFile" class="import-file-input" type="file" accept=".json,application/json" tabindex="-1" aria-hidden="true">

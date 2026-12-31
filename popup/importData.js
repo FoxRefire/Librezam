@@ -1,47 +1,36 @@
-import { setStorage, Defaults } from "../common/storageHelper.js"
+import { getStorage, setStorage, Defaults } from "../common/storageHelper.js"
 import { t, translatePage } from "./i18n.js"
 import { uiAlert, uiConfirm } from "./ui.js"
 
 const input = document.getElementById("backupFile")
-const chooseButton = document.getElementById("chooseBackupFile")
+const modeButtons = [...document.querySelectorAll("[data-import-mode]")]
 let importing = false
+let pendingMode = null
 
-chooseButton.addEventListener("click", () => {
-    // click() stays in this user gesture. showPicker() does not, once the tab has loaded.
-    input.click()
+modeButtons.forEach(button => {
+    button.addEventListener("click", () => {
+        if (importing) return
+        pendingMode = button.dataset.importMode
+        // click() stays in this user gesture. showPicker() does not, once the tab has loaded.
+        input.click()
+    })
 })
 
 input.addEventListener("change", async () => {
     const file = input.files?.[0]
     // Clear the value so choosing the same file again still fires change
     input.value = ""
-    if (!file || importing) return
+    if (!file || importing || !pendingMode) return
     importing = true
     try {
-        await importBackup(file)
+        await importBackup(file, pendingMode)
     } finally {
         importing = false
+        pendingMode = null
     }
 })
 
-// Open the picker as soon as the tab loads, the same way the microphone
-// page requests permission. Browsers may block that without a gesture on
-// this document; the button above opens the dialog in that case.
-openFileDialog()
-
-function openFileDialog() {
-    try {
-        if (typeof input.showPicker === "function") {
-            input.showPicker().catch(() => {})
-        } else {
-            input.click()
-        }
-    } catch {
-        // No user activation yet. The button on this page opens the dialog.
-    }
-}
-
-async function importBackup(file) {
+async function importBackup(file, mode) {
     try {
         await translatePage()
         const text = await file.text()
@@ -51,16 +40,19 @@ async function importBackup(file) {
             throw new Error(t("importedBackupFileFormatIsInvalid"))
         }
 
-        const confirmed = await uiConfirm(t("confirmOverwritingSettings", [
-            data._metadata.exportDate,
-            data.histories ? data.histories.length : 0,
-        ]))
+        const importedHistories = Array.isArray(data.histories) ? data.histories : null
+        if (mode !== "settings" && !importedHistories) {
+            throw new Error(t("importedBackupHasNoHistories"))
+        }
+
+        const confirmed = await uiConfirm(confirmMessage(mode, data, importedHistories))
         if (!confirmed) return
 
-        for (const [key, value] of Object.entries(data)) {
-            if (key !== "_metadata" && Object.prototype.hasOwnProperty.call(Defaults, key)) {
-                await setStorage(key, value)
-            }
+        if (mode !== "histories") {
+            await importSettings(data)
+        }
+        if (mode !== "settings") {
+            await appendHistories(importedHistories)
         }
 
         await uiAlert(t("settingsImportCompleted"))
@@ -69,4 +61,43 @@ async function importBackup(file) {
         console.error("Import failed:", error)
         await uiAlert(t("settingsImportFailed") + error.message)
     }
+}
+
+function confirmMessage(mode, data, importedHistories) {
+    const date = data._metadata.exportDate
+    const count = importedHistories ? importedHistories.length : 0
+    if (mode === "settings") return t("confirmImportSettings", [date])
+    if (mode === "histories") return t("confirmImportHistories", [date, count])
+    return t("confirmImportSettingsAndHistories", [date, count])
+}
+
+async function importSettings(data) {
+    for (const [key, value] of Object.entries(data)) {
+        if (key === "_metadata" || key === "histories") continue
+        if (Object.prototype.hasOwnProperty.call(Defaults, key)) {
+            await setStorage(key, value)
+        }
+    }
+}
+
+async function appendHistories(importedHistories) {
+    const existing = await getStorage("histories") || []
+    await setStorage("histories", mergeHistories(existing, importedHistories))
+}
+
+function mergeHistories(existing, imported) {
+    const seen = new Set(existing.map(historyKey))
+    const merged = [...existing]
+    for (const item of imported) {
+        if (!item || typeof item !== "object") continue
+        const key = historyKey(item)
+        if (seen.has(key)) continue
+        seen.add(key)
+        merged.push(item)
+    }
+    return merged
+}
+
+function historyKey(item) {
+    return `${item.title || ""}\0${item.artist || ""}`
 }

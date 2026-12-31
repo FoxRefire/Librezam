@@ -496,10 +496,13 @@ body.themed.import-data .text-center-hint .btn {
     width: 100%;
     height: auto !important;
     min-height: 36px;
-    margin-top: 16px;
+    margin-top: 12px;
     padding: 8px 14px !important;
     line-height: 1.3 !important;
     white-space: normal;
+}
+body.themed.import-data .text-center-hint .btn:first-of-type {
+    margin-top: 16px;
 }
 body.themed.import-data .import-file-input {
     position: absolute;

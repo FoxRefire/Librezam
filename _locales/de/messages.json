@@ -242,8 +242,8 @@
     "description": "Export all data button"
   },
   "importAllSettingsHistories": {
-    "message": "Alle Einstellungen und Verläufe importieren (JSON)",
-    "description": "Import all data button"
+    "message": "Sicherung importieren (JSON)",
+    "description": "Import backup button"
   },
   "clearHistories": {
     "message": "Verlauf löschen",
@@ -340,8 +340,8 @@
     "description": "Microphone access request message"
   },
   "pleaseSelectBackupFile": {
-    "message": "Bitte wählen Sie im Dialogfeld eine Sicherungsdatei aus",
-    "description": "Prompt on the import tab asking the user to choose a backup file"
+    "message": "Wählen Sie, was importiert werden soll, und dann eine Sicherungsdatei",
+    "description": "Prompt on the import tab asking the user to choose an import mode and backup file"
   },
   "selectBackupFile": {
     "message": "Sicherungsdatei auswählen",
@@ -700,5 +700,63 @@
   "atLeastOneLyricsProviderMustBeEnabled": {
     "message": "Mindestens ein Liedtext-Anbieter muss aktiviert sein",
     "description": "Error when trying to disable the last lyrics provider"
+  },
+  "importBackup": {
+    "message": "Sicherung importieren (JSON)",
+    "description": "Import backup button"
+  },
+  "importSettingsOnly": {
+    "message": "Nur Einstellungen importieren",
+    "description": "Button that imports settings without changing history"
+  },
+  "importHistoriesOnly": {
+    "message": "Nur Verlauf importieren",
+    "description": "Button that appends imported history"
+  },
+  "importSettingsAndHistories": {
+    "message": "Einstellungen und Verlauf importieren",
+    "description": "Button that imports settings and appends history"
+  },
+  "importedBackupHasNoHistories": {
+    "message": "Diese Sicherungsdatei enthält keinen Verlauf.",
+    "description": "Error when a history import is requested from a backup without histories"
+  },
+  "confirmImportSettings": {
+    "message": "Ihre aktuellen Einstellungen werden überschrieben. Der Verlauf bleibt unverändert.\nFortfahren?\n\nDatum der Sicherung: $1",
+    "description": "Confirm importing settings only",
+    "placeholders": {
+      "date": {
+        "content": "$1",
+        "example": "2026-03-28T16:23:29.976Z"
+      }
+    }
+  },
+  "confirmImportHistories": {
+    "message": "Der importierte Verlauf wird an den aktuellen Verlauf angehängt. Vorhandene Einträge bleiben erhalten.\nFortfahren?\n\nDatum der Sicherung: $1\nAnzahl der Verlaufseinträge: $2",
+    "description": "Confirm appending imported history",
+    "placeholders": {
+      "date": {
+        "content": "$1",
+        "example": "2026-03-28T16:23:29.976Z"
+      },
+      "histories": {
+        "content": "$2",
+        "example": "45"
+      }
+    }
+  },
+  "confirmImportSettingsAndHistories": {
+    "message": "Ihre aktuellen Einstellungen werden überschrieben. Der importierte Verlauf wird an den aktuellen Verlauf angehängt.\nFortfahren?\n\nDatum der Sicherung: $1\nAnzahl der Verlaufseinträge: $2",
+    "description": "Confirm importing settings and appending history",
+    "placeholders": {
+      "date": {
+        "content": "$1",
+        "example": "2026-03-28T16:23:29.976Z"
+      },
+      "histories": {
+        "content": "$2",
+        "example": "45"
+      }
+    }
   }
 }

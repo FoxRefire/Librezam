@@ -242,8 +242,8 @@
     "description": "Export all data button"
   },
   "importAllSettingsHistories": {
-    "message": "Importar todas las configuraciones e historial (JSON)",
-    "description": "Import all data button"
+    "message": "Importar copia de seguridad (JSON)",
+    "description": "Import backup button"
   },
   "clearHistories": {
     "message": "Borrar historial",
@@ -340,8 +340,8 @@
     "description": "Microphone access request message"
   },
   "pleaseSelectBackupFile": {
-    "message": "Seleccione un archivo de copia de seguridad en el cuadro de diálogo",
-    "description": "Prompt on the import tab asking the user to choose a backup file"
+    "message": "Elija qué importar y luego seleccione un archivo de copia de seguridad",
+    "description": "Prompt on the import tab asking the user to choose an import mode and backup file"
   },
   "selectBackupFile": {
     "message": "Seleccionar archivo de copia de seguridad",
@@ -700,5 +700,63 @@
   "atLeastOneLyricsProviderMustBeEnabled": {
     "message": "Debe haber al menos un proveedor de letras activado",
     "description": "Error when trying to disable the last lyrics provider"
+  },
+  "importBackup": {
+    "message": "Importar copia de seguridad (JSON)",
+    "description": "Import backup button"
+  },
+  "importSettingsOnly": {
+    "message": "Importar solo la configuración",
+    "description": "Button that imports settings without changing history"
+  },
+  "importHistoriesOnly": {
+    "message": "Importar solo el historial",
+    "description": "Button that appends imported history"
+  },
+  "importSettingsAndHistories": {
+    "message": "Importar configuración e historial",
+    "description": "Button that imports settings and appends history"
+  },
+  "importedBackupHasNoHistories": {
+    "message": "Este archivo de copia de seguridad no contiene historial.",
+    "description": "Error when a history import is requested from a backup without histories"
+  },
+  "confirmImportSettings": {
+    "message": "Se sobrescribirá la configuración actual. El historial no cambiará.\n¿Continuar?\n\nFecha de la copia: $1",
+    "description": "Confirm importing settings only",
+    "placeholders": {
+      "date": {
+        "content": "$1",
+        "example": "2026-03-28T16:23:29.976Z"
+      }
+    }
+  },
+  "confirmImportHistories": {
+    "message": "El historial importado se añadirá al historial actual. Las entradas existentes se conservarán.\n¿Continuar?\n\nFecha de la copia: $1\nEntradas del historial: $2",
+    "description": "Confirm appending imported history",
+    "placeholders": {
+      "date": {
+        "content": "$1",
+        "example": "2026-03-28T16:23:29.976Z"
+      },
+      "histories": {
+        "content": "$2",
+        "example": "45"
+      }
+    }
+  },
+  "confirmImportSettingsAndHistories": {
+    "message": "Se sobrescribirá la configuración actual. El historial importado se añadirá al historial actual.\n¿Continuar?\n\nFecha de la copia: $1\nEntradas del historial: $2",
+    "description": "Confirm importing settings and appending history",
+    "placeholders": {
+      "date": {
+        "content": "$1",
+        "example": "2026-03-28T16:23:29.976Z"
+      },
+      "histories": {
+        "content": "$2",
+        "example": "45"
+      }
+    }
   }
 }

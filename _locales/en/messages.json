@@ -250,8 +250,8 @@
     "description": "Export all data button"
   },
   "importAllSettingsHistories": {
-    "message": "Import All Settings & Histories (JSON)",
-    "description": "Import all data button"
+    "message": "Import backup (JSON)",
+    "description": "Import backup button"
   },
   "clearHistories": {
     "message": "Clear Histories",
@@ -348,8 +348,8 @@
     "description": "Microphone access request message"
   },
   "pleaseSelectBackupFile": {
-    "message": "Please select a backup file from the dialogue box",
-    "description": "Prompt on the import tab asking the user to choose a backup file"
+    "message": "Choose what to import, then select a backup file",
+    "description": "Prompt on the import tab asking the user to choose an import mode and backup file"
   },
   "selectBackupFile": {
     "message": "Select backup file",
@@ -700,5 +700,63 @@
   "atLeastOneLyricsProviderMustBeEnabled": {
     "message": "At least one lyrics provider must be enabled",
     "description": "Error when trying to disable the last lyrics provider"
+  },
+  "importBackup": {
+    "message": "Import backup (JSON)",
+    "description": "Import backup button"
+  },
+  "importSettingsOnly": {
+    "message": "Import settings only",
+    "description": "Button that imports settings without changing history"
+  },
+  "importHistoriesOnly": {
+    "message": "Import history only",
+    "description": "Button that appends imported history"
+  },
+  "importSettingsAndHistories": {
+    "message": "Import settings and history",
+    "description": "Button that imports settings and appends history"
+  },
+  "importedBackupHasNoHistories": {
+    "message": "This backup file does not contain history.",
+    "description": "Error when a history import is requested from a backup without histories"
+  },
+  "confirmImportSettings": {
+    "message": "This will overwrite your current settings. History will stay unchanged.\nContinue?\n\nBackup creation date: $1",
+    "description": "Confirm importing settings only",
+    "placeholders": {
+      "date": {
+        "content": "$1",
+        "example": "2026-03-28T16:23:29.976Z"
+      }
+    }
+  },
+  "confirmImportHistories": {
+    "message": "Imported history will be added to your current history. Existing entries will be kept.\nContinue?\n\nBackup creation date: $1\nNumber of history entries: $2 items",
+    "description": "Confirm appending imported history",
+    "placeholders": {
+      "date": {
+        "content": "$1",
+        "example": "2026-03-28T16:23:29.976Z"
+      },
+      "histories": {
+        "content": "$2",
+        "example": "45"
+      }
+    }
+  },
+  "confirmImportSettingsAndHistories": {
+    "message": "This will overwrite your current settings. Imported history will be added to your current history.\nContinue?\n\nBackup creation date: $1\nNumber of history entries: $2 items",
+    "description": "Confirm importing settings and appending history",
+    "placeholders": {
+      "date": {
+        "content": "$1",
+        "example": "2026-03-28T16:23:29.976Z"
+      },
+      "histories": {
+        "content": "$2",
+        "example": "45"
+      }
+    }
   }
 }

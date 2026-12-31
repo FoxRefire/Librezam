@@ -242,8 +242,8 @@
     "description": "Export all data button"
   },
   "importAllSettingsHistories": {
-    "message": "Импортировать все настройки и историю (JSON)",
-    "description": "Import all data button"
+    "message": "Импортировать резервную копию (JSON)",
+    "description": "Import backup button"
   },
   "clearHistories": {
     "message": "Очистить историю",
@@ -340,8 +340,8 @@
     "description": "Microphone access request message"
   },
   "pleaseSelectBackupFile": {
-    "message": "Выберите файл резервной копии в диалоговом окне",
-    "description": "Prompt on the import tab asking the user to choose a backup file"
+    "message": "Выберите, что импортировать, затем укажите файл резервной копии",
+    "description": "Prompt on the import tab asking the user to choose an import mode and backup file"
   },
   "selectBackupFile": {
     "message": "Выбрать файл резервной копии",
@@ -700,5 +700,63 @@
   "atLeastOneLyricsProviderMustBeEnabled": {
     "message": "Должен быть включён хотя бы один источник текстов",
     "description": "Error when trying to disable the last lyrics provider"
+  },
+  "importBackup": {
+    "message": "Импортировать резервную копию (JSON)",
+    "description": "Import backup button"
+  },
+  "importSettingsOnly": {
+    "message": "Импортировать только настройки",
+    "description": "Button that imports settings without changing history"
+  },
+  "importHistoriesOnly": {
+    "message": "Импортировать только историю",
+    "description": "Button that appends imported history"
+  },
+  "importSettingsAndHistories": {
+    "message": "Импортировать настройки и историю",
+    "description": "Button that imports settings and appends history"
+  },
+  "importedBackupHasNoHistories": {
+    "message": "В этом файле резервной копии нет истории.",
+    "description": "Error when a history import is requested from a backup without histories"
+  },
+  "confirmImportSettings": {
+    "message": "Текущие настройки будут перезаписаны. История останется без изменений.\nПродолжить?\n\nДата резервной копии: $1",
+    "description": "Confirm importing settings only",
+    "placeholders": {
+      "date": {
+        "content": "$1",
+        "example": "2026-03-28T16:23:29.976Z"
+      }
+    }
+  },
+  "confirmImportHistories": {
+    "message": "Импортированная история будет добавлена к текущей. Существующие записи сохранятся.\nПродолжить?\n\nДата резервной копии: $1\nКоличество записей: $2",
+    "description": "Confirm appending imported history",
+    "placeholders": {
+      "date": {
+        "content": "$1",
+        "example": "2026-03-28T16:23:29.976Z"
+      },
+      "histories": {
+        "content": "$2",
+        "example": "45"
+      }
+    }
+  },
+  "confirmImportSettingsAndHistories": {
+    "message": "Текущие настройки будут перезаписаны. Импортированная история будет добавлена к текущей.\nПродолжить?\n\nДата резервной копии: $1\nКоличество записей: $2",
+    "description": "Confirm importing settings and appending history",
+    "placeholders": {
+      "date": {
+        "content": "$1",
+        "example": "2026-03-28T16:23:29.976Z"
+      },
+      "histories": {
+        "content": "$2",
+        "example": "45"
+      }
+    }
   }
 }

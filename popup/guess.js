@@ -5,6 +5,7 @@ import { t } from "./i18n.js"
 import { STREAMING_PROVIDERS } from "../common/streamingProviders.js"
 import { extraMetaLine, formatClock } from "../common/songResult.js"
 import { fetchLyrics, isLyricsEnabled } from "../common/lyrics.js"
+import { region } from "../common/region.js"
 import { hideLyrics, renderLyrics } from "./lyricsView.js"
 
 // Trust Media Session metadata only on major music services (not arbitrary video titles).
@@ -826,7 +827,7 @@ async function lookupCover(song) {
     const clean = str => (str || "").replace(/\s*[\(\[].*?[\)\]]/g, "").trim()
     const queries = [`${song.title} ${song.artist || ""}`, `${clean(song.title)} ${clean(song.artist)}`]
     for (const term of [...new Set(queries.map(q => q.trim()))]) {
-        const url = `https://itunes.apple.com/search?media=music&entity=song&limit=1&term=${encodeURIComponent(term)}`
+        const url = `https://itunes.apple.com/search?media=music&entity=song&limit=1&country=${encodeURIComponent(region())}&term=${encodeURIComponent(term)}`
         const res = await fetch(url)
         if (!res.ok) continue
         const art = (await res.json()).results?.[0]?.artworkUrl100

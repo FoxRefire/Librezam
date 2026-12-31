@@ -470,6 +470,10 @@ async function recognizeItem(item) {
         item.end = range.end
         const wav = encodeWavSlice(buffer, item.start, item.end)
         const result = await Recognize(wav, backendSelect.value, { source: "file" })
+        if (!result.isrc) {
+            const fileIsrc = item.existing?.common?.isrc || item.existing?.common?.isrcs?.[0]
+            if (fileIsrc) result.isrc = String(fileIsrc)
+        }
         item.result = result
         item.taggedBytes = null
         item.status = "recognized"

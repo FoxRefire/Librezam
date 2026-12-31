@@ -1,13 +1,12 @@
 // Lyrics lookup adapted from the provider samples in .tmp/.
 // Providers are tried in the stored fallback order; synced lyrics win over plain text.
 
+import { region } from "./region.js"
+
 const USER_AGENT = "Librezam (https://github.com/FoxRefire/Librezam)"
-const APPLE_SEARCH = "https://amp-api.music.apple.com/v1/catalog/us/search"
-const APPLE_PAGE_URL = "https://beta.music.apple.com"
-const APPLE_SCRIPT_REGEX = /\/assets\/index~[^"' <]+\.js/
-const APPLE_TOKEN_REGEX = /eyJ[A-Za-z0-9_-]{10,}\.[A-Za-z0-9_-]{10,}\.[A-Za-z0-9_-]{10,}/g
-// Fast-path guest token from the Apple Music sample. Refreshed only after HTTP 401.
-const APPLE_FALLBACK_TOKEN = "eyJ0eXAiOiJKV1QiLCJhbGciOiJFUzI1NiIsImtpZCI6IldlYlBsYXlLaWQifQ.eyJpc3MiOiJBTVBXZWJQbGF5IiwiaWF0IjoxNzg2MzYyMTUwLCJleHAiOjE3OTI0MTAxNTAsInJvb3RfaHR0cHNfb3JpZ2luIjpbImFwcGxlLmNvbSJdfQ.wmgvODbrLN8VxNt45wP6fxrI-U2PJhDD1Y1ZokU1ZqAKg_2F8rB30P_MwzPlQ0SyEGPXNg8Pfh7HUsO1cBv3cQ"
+
+const PAXSENIX_APPLE_LYRICS = "https://lyrics.paxsenix.org/apple-music/lyrics"
+const ITUNES_SEARCH = "https://itunes.apple.com/search"
 const LYRICSPLUS_MIRRORS = [
     "https://lyricsplus.binimum.org",
     "https://lyricsplus.prjktla.workers.dev",
@@ -31,7 +30,6 @@ const PROVIDERS = [
     { id: "kugou", name: "KuGou", getLyrics: getKugouLyrics },
 ]
 
-let appleDynamicToken = null
 const lyricsCache = new Map()
 
 export function normalizeLyricsFallback(order) {
@@ -127,6 +125,10 @@ async function lookupLyrics(track, fallback) {
         artist: track.artist || "",
         album: track.album || "",
         durationMs: Number(track.durationMs) || 0,
+        appleTrackId: track.appleTrackId,
+        apple: track.apple,
+        isrc: track.isrc,
+        upc: track.upc,
     }
 
     let plainFallback = null
@@ -249,76 +251,129 @@ async function getLyricsPlusLyrics(track) {
 
 async function getAppleMusicLyrics(track) {
     const title = cleanTitle(track.title)
-    const rawArtist = (track.artist || "").trim()
-    const artist = cleanArtist(rawArtist)
+    const artist = cleanArtist(track.artist || "")
     const durationMs = track.durationMs || 0
 
     try {
-        let token = appleDynamicToken || APPLE_FALLBACK_TOKEN
-        let songs = await searchAppleMusic(token, title, rawArtist)
-        if (songs === null) {
-            token = await refreshAppleToken()
-            if (!token) return null
-            songs = await searchAppleMusic(token, title, rawArtist)
+        const songIds = await resolveAppleTrackIds(track, title, artist, durationMs)
+        for (const songId of songIds) {
+            const lyrics = await fetchAppleLyricsById(songId)
+            if (lyrics?.trim()) return lyrics.trim()
         }
-        if ((!songs || !songs.length) && artist && artist !== rawArtist) {
-            songs = await searchAppleMusic(token, title, artist)
-        }
-        if (!songs?.length) songs = await searchAppleMusic(token, title, "")
-        if (!songs?.length) return null
-
-        const bestSong = selectBestAppleSong(songs, title, artist, durationMs)
-        if (!bestSong?.id) return null
-        return await fetchAppleLyricsById(bestSong.id)
+        return null
     } catch (e) {
         return null
     }
 }
 
-async function searchAppleMusic(token, title, artist) {
-    if (!token) return null
+async function resolveAppleTrackIds(track, title, artist, durationMs) {
+    const knownId = appleTrackIdFromResult(track)
+    if (knownId) return [knownId]
+
+    const isrcIds = await lookupItunesTrackIdsByIsrc(track.isrc)
+    if (isrcIds.length) return isrcIds
+
+    const upcIds = await lookupItunesTrackIdsByUpc(track.upc, title, artist, durationMs)
+    if (upcIds.length) return upcIds
+
+    return searchItunesTrackIds(title, artist, durationMs)
+}
+
+function appleTrackIdFromResult(track) {
+    const direct = String(track.appleTrackId || "").trim()
+    if (/^\d+$/.test(direct)) return direct
+    const url = String(track.apple || "")
+    return url.match(/[?&]i=(\d+)/)?.[1] || url.match(/\/song\/(?:[^/?#]+\/)?(\d+)/)?.[1] || null
+}
+
+async function lookupItunesTrackIdsByIsrc(isrc) {
+    const code = normalizeIsrc(isrc)
+    if (!code) return []
+    const lookupUrl = "https://itunes.apple.com/lookup?isrc=" + encodeURIComponent(code) +
+        "&country=" + encodeURIComponent(region()) + "&entity=song"
+    const lookupRes = await fetch(lookupUrl, { headers: { "User-Agent": USER_AGENT } })
+    if (!lookupRes.ok) return []
+    const songs = ((await lookupRes.json())?.results || []).filter(song => song.wrapperType === "track" && song.trackId)
+    return songs.map(song => song.trackId)
+}
+
+async function lookupItunesTrackIdsByUpc(upc, title, artist, durationMs) {
+    const code = String(upc || "").replace(/\D/g, "")
+    if (!code) return []
+    const lookupUrl = "https://itunes.apple.com/lookup?upc=" + encodeURIComponent(code) +
+        "&country=" + encodeURIComponent(region()) + "&entity=song"
+    const lookupRes = await fetch(lookupUrl, { headers: { "User-Agent": USER_AGENT } })
+    if (!lookupRes.ok) return []
+    const songs = ((await lookupRes.json())?.results || []).filter(song => song.wrapperType === "track" && song.trackId)
+    return matchingItunesTrackIds(songs, title, artist, durationMs)
+}
+
+async function searchItunesTrackIds(title, artist, durationMs) {
     const term = `${title} ${artist}`.trim()
-    const searchUrl = APPLE_SEARCH + "?term=" + encodeURIComponent(term) + "&types=songs&limit=10&l=en-US"
-    const searchRes = await fetch(searchUrl, {
-        headers: {
-            "Authorization": "Bearer " + token,
-            "Origin": "https://music.apple.com",
-            "Referer": "https://music.apple.com/",
-            "User-Agent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36",
-        },
-    })
-    if (searchRes.status === 401) return null
+    if (!term) return []
+    const searchUrl = ITUNES_SEARCH + "?media=music&entity=song&limit=8&country=" + encodeURIComponent(region()) + "&term=" + encodeURIComponent(term)
+    const searchRes = await fetch(searchUrl, { headers: { "User-Agent": USER_AGENT } })
     if (!searchRes.ok) return []
-    const searchData = await searchRes.json()
-    const songs = searchData?.results?.songs?.data
-    return Array.isArray(songs) ? songs : []
+    const songs = (await searchRes.json())?.results
+    if (!Array.isArray(songs) || !songs.length) return []
+    return matchingItunesTrackIds(songs, title, artist, durationMs)
 }
 
-async function refreshAppleToken() {
-    try {
-        const pageRes = await fetch(APPLE_PAGE_URL, {
-            headers: { "User-Agent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36" },
-        })
-        if (!pageRes.ok) return null
-        const pageHtml = await pageRes.text()
-        const scriptMatch = pageHtml.match(APPLE_SCRIPT_REGEX)
-        if (!scriptMatch) return null
+function matchingItunesTrackIds(songs, title, artist, durationMs) {
+    return rankItunesSongs(songs, title, artist, durationMs)
+        .filter(song => isAcceptableItunesSong(song, title, artist, durationMs))
+        .map(song => song.trackId)
+        .filter(Boolean)
+        .slice(0, 2)
+}
 
-        const jsRes = await fetch(APPLE_PAGE_URL + scriptMatch[0], {
-            headers: { "User-Agent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36" },
-        })
-        if (!jsRes.ok) return null
-        const tokens = (await jsRes.text()).match(APPLE_TOKEN_REGEX)
-        if (!tokens?.length) return null
-        appleDynamicToken = tokens[0]
-        return appleDynamicToken
-    } catch (e) {
-        return null
+function isAcceptableItunesSong(song, title, artist, durationMs) {
+    const songName = cleanTitle(song.trackName || "").toLowerCase()
+    const normTitle = cleanTitle(title).toLowerCase()
+    if (!normTitle || !(songName === normTitle || songName.startsWith(normTitle) || songName.includes(normTitle))) {
+        return false
     }
+    const normArtist = cleanArtist(artist).toLowerCase()
+    const songArtist = cleanArtist(song.artistName || "").toLowerCase()
+    if (normArtist && songArtist && songArtist !== normArtist && !songArtist.includes(normArtist) && !normArtist.includes(songArtist)) {
+        return false
+    }
+    const songDur = song.trackTimeMillis || 0
+    if (durationMs > 0 && songDur > 0 && Math.abs(songDur - durationMs) > 15000) return false
+    return true
+}
+
+function normalizeIsrc(isrc) {
+    const code = String(isrc || "").replace(/[^0-9A-Za-z]/g, "").toUpperCase()
+    return /^[A-Z]{2}[A-Z0-9]{3}[0-9]{7}$/.test(code) ? code : ""
+}
+
+function rankItunesSongs(songs, title, artist, durationMs) {
+    const normTitle = cleanTitle(title).toLowerCase()
+    const normArtist = cleanArtist(artist).toLowerCase()
+    return [...songs].sort((a, b) => itunesSongScore(b, normTitle, normArtist, durationMs) - itunesSongScore(a, normTitle, normArtist, durationMs))
+}
+
+function itunesSongScore(song, normTitle, normArtist, durationMs) {
+    const songName = cleanTitle(song.trackName || "").toLowerCase()
+    const songArtist = cleanArtist(song.artistName || "").toLowerCase()
+    let score = 0
+    if (songName === normTitle) score += 100
+    else if (songName.startsWith(normTitle)) score += 50
+    else if (songName.includes(normTitle)) score += 20
+    if (normArtist && songArtist === normArtist) score += 40
+    else if (normArtist && songArtist.includes(normArtist)) score += 15
+    const songDur = song.trackTimeMillis || 0
+    if (durationMs > 0 && songDur > 0) {
+        const diff = Math.abs(songDur - durationMs)
+        if (diff < 10000) score += 30
+        else if (diff < 30000) score += 10
+    }
+    return score
 }
 
 async function fetchAppleLyricsById(songId) {
-    const lyricsRes = await fetch("https://lyrics.paxsenix.org/apple-music/lyrics?id=" + encodeURIComponent(songId), {
+    const lyricsRes = await fetch(PAXSENIX_APPLE_LYRICS + "?id=" + encodeURIComponent(songId), {
         headers: { "User-Agent": USER_AGENT },
     })
     if (!lyricsRes.ok) return null
@@ -331,33 +386,6 @@ async function fetchAppleLyricsById(songId) {
     }
     if (data.plain?.trim()) return data.plain.trim()
     return null
-}
-
-function selectBestAppleSong(songs, title, artist, durationMs) {
-    const normTitle = cleanTitle(title).toLowerCase()
-    let best = null
-    let bestScore = -1
-
-    for (const song of songs) {
-        const songName = cleanTitle(song.attributes?.name || "").toLowerCase()
-        const songDur = song.attributes?.durationInMillis || 0
-        let score = 0
-        if (songName === normTitle) score += 100
-        else if (songName.startsWith(normTitle)) score += 50
-        else if (songName.includes(normTitle)) score += 20
-        else continue
-
-        if (durationMs > 0 && songDur > 0) {
-            const diff = Math.abs(songDur - durationMs)
-            if (diff < 10000) score += 30
-            else if (diff < 30000) score += 10
-        }
-        if (score > bestScore) {
-            bestScore = score
-            best = song
-        }
-    }
-    return best || songs[0] || null
 }
 
 function formatPaxContent(lyricsType, content) {
@@ -412,7 +440,7 @@ function decodeBase64Utf8(base64) {
 }
 
 function lyricsCacheKey(track, fallback) {
-    return [track.title, track.artist, track.album, track.durationMs || 0, ...(fallback || [])]
+    return [track.title, track.artist, track.album, track.durationMs || 0, track.appleTrackId, track.isrc, track.upc, ...(fallback || [])]
         .map(value => String(value || "").toLowerCase())
         .join("|")
 }

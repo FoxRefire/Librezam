@@ -25,6 +25,7 @@ export async function auddGuess(audio) {
         album: song.album || apple.albumName || deezer.album?.title || spotify.album?.name,
         art: song.song_link ? `${song.song_link}?thumb` : "",
         apple: apple.url,
+        appleTrackId: apple.playParams?.id || apple.id,
         deezer: deezer.link,
         spotify: spotify.external_urls?.spotify,
         isrc: song.isrc || apple.isrc || deezer.isrc || spotify.external_ids?.isrc,

@@ -185,6 +185,14 @@
     "message": "時間は1500msから13000msの間である必要があります",
     "description": "Error message for invalid duration"
   },
+  "acrDefaultFallbackRulesInvalid": {
+    "message": "デフォルトの ACRCloud 認証情報を使う場合、ACR は 7 秒以上の録音で、かつその前に少なくとも 3 つの別バックエンドを試す設定にしてください。",
+    "description": "Error when fallback rules violate built-in ACRCloud usage policy"
+  },
+  "acrDefaultFileRecognitionBlocked": {
+    "message": "ファイル認識では ACRCloud のデフォルト認証情報は使えません。独自の API キーを設定するか、別のバックエンドを選んでください。",
+    "description": "Error when file recognition is attempted with built-in ACRCloud keys"
+  },
   "fallbackRulesResetToDefault": {
     "message": "フォールバックルールがデフォルトにリセットされました",
     "description": "Toast message when rules reset"

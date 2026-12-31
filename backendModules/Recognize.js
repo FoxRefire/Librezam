@@ -6,7 +6,7 @@ import { neteaseGuess } from "/backendModules/neteaseGuess.js"
 import { kugouGuess } from "/backendModules/kugouGuess.js"
 import { STREAMING_PROVIDERS } from "/common/streamingProviders.js"
 
-export async function Recognize(audio, backend) {
+export async function Recognize(audio, backend, context = {}) {
     console.log(audio)
     let backendCall = null
     switch(backend) {
@@ -30,7 +30,7 @@ export async function Recognize(audio, backend) {
             break
     }
 
-    return await backendCall(audio).then(result => addStreamLinks(result))
+    return await backendCall(audio, context).then(result => addStreamLinks(result))
 }
 
 export function addStreamLinks(result) {

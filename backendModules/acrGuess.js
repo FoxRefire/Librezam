@@ -1,8 +1,9 @@
 import { getStorage, Defaults } from "../common/storageHelper.js"
+import { acrDefaultUseBlocked } from "../common/acrDefaultPolicy.js"
 import { artistFields, compactResult, yearFromDate } from "../common/songResult.js"
 
-export async function acrGuess(audio) {
-    let response = await getResponse(audio)
+export async function acrGuess(audio, context = {}) {
+    let response = await getResponse(audio, context)
     console.log(JSON.stringify(response))
     
     let recognizeCovers = await getStorage("recognizeCoverSongs")
@@ -48,7 +49,11 @@ export async function acrGuess(audio) {
     return result
 }
 
-async function getResponse(audio) {
+async function getResponse(audio, context) {
+    if (await acrDefaultUseBlocked(context)) {
+        throw new Error("ACRCloud default credentials are not allowed for this recognition attempt")
+    }
+
     let body = new FormData()
     let host, accessKey, accessSecret
     if(await getStorage("acrIsUseDefaultCredential")){

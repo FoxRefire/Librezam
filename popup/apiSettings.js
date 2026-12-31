@@ -1,4 +1,10 @@
 import { getStorage, setStorage } from "../common/storageHelper.js"
+import {
+    fallbackRulesIncludeAcr,
+    validateFallbackRulesForAcrDefault,
+} from "../common/acrDefaultPolicy.js"
+import { t } from "./i18n.js"
+import { uiToast } from "./ui.js"
 auddToken.value = await getStorage("auddToken")
 auddToken.addEventListener("change", async () => {
     await setStorage("auddToken", auddToken.value)
@@ -8,8 +14,17 @@ auddToken.addEventListener("change", async () => {
 // ACRCloud default credential checkbox
 acrIsUseDefaultCredential.checked = await getStorage("acrIsUseDefaultCredential") || false
 acrIsUseDefaultCredential.addEventListener("change", async () => {
-    await setStorage("acrIsUseDefaultCredential", acrIsUseDefaultCredential.checked)
-    updateAcrTextboxStates()
+  const useDefault = acrIsUseDefaultCredential.checked
+  if (useDefault) {
+    const rules = await getStorage("fallbackRules")
+    if (fallbackRulesIncludeAcr(rules) && !validateFallbackRulesForAcrDefault(rules).ok) {
+      acrIsUseDefaultCredential.checked = false
+      uiToast(t("acrDefaultFallbackRulesInvalid"))
+      return
+    }
+  }
+  await setStorage("acrIsUseDefaultCredential", useDefault)
+  updateAcrTextboxStates()
 })
 
 // Function to update textbox states based on checkbox

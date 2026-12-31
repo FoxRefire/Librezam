@@ -1,4 +1,5 @@
 import { Recognize, addStreamLinks } from "/backendModules/Recognize.js"
+import { acrDefaultUseBlocked } from "../common/acrDefaultPolicy.js"
 import { getStorage, setStorage } from "../common/storageHelper.js"
 import { t } from "./i18n.js"
 import { STREAMING_PROVIDERS } from "../common/streamingProviders.js"
@@ -108,8 +109,9 @@ async function runTabRecognition() {
     showStatus(t("listening"))
 
     let fallbackRules = await getStorage("fallbackRules")
-    let times = Object.keys(fallbackRules).map(t => Number(t))
-    let backendsMap = Object.values(fallbackRules)
+    let times = Object.keys(fallbackRules).map(t => Number(t)).sort((a, b) => a - b)
+    let backendsMap = times.map(t => fallbackRules[t])
+    const triedBackends = new Set()
 
     // chrome.tabCapture only hears the active tab. Recording another audible tab,
     // and Firefox (no tabCapture), stay on the content script. Auto recognition
@@ -174,7 +176,15 @@ async function runTabRecognition() {
             }
 
             for(let backend of backends) {
-                let isFound = await getResult(audios, backend, times[i])
+                const recognitionSource = "tab"
+                if (backend === "acr" && await acrDefaultUseBlocked({
+                    source: recognitionSource,
+                    clipMs: times[i],
+                    triedBackends,
+                })) {
+                    continue
+                }
+                let isFound = await getResult(audios, backend, times[i], triedBackends, recognitionSource)
                 if(isFound) {
                     return
                 }
@@ -240,11 +250,12 @@ async function recordFromTabCapture(times) {
     })
 }
 
-async function getResult(audios, backend, clipMs) {
+async function getResult(audios, backend, clipMs, triedBackends, source) {
     for(let audio of audios) {
         try{
             showStatus(t("queryingWith", [backend]))
-            let result = await Recognize(audio, backend)
+            let result = await Recognize(audio, backend, { clipMs, triedBackends, source })
+            if (backend !== "acr") triedBackends.add(backend)
             await writeResult(result)
             showMatchInfo(backend, clipMs, result)
             await saveHistory(result)
@@ -254,6 +265,7 @@ async function getResult(audios, backend, clipMs) {
             console.log(e)
         }
     }
+    if (backend !== "acr") triedBackends.add(backend)
     return false
 }
 
@@ -648,9 +660,10 @@ async function startMicRecognition() {
 
         // Get fallback rules
         let fallbackRules = await getStorage("fallbackRules")
-        let times = Object.keys(fallbackRules).map(t => Number(t))
-        let backendsMap = Object.values(fallbackRules)
-        
+        let times = Object.keys(fallbackRules).map(t => Number(t)).sort((a, b) => a - b)
+        let backendsMap = times.map(t => fallbackRules[t])
+        const triedBackends = new Set()
+
         // Record from microphone
         let micAudios = await recordFromMicrophone(times)
         showAttempts(times)
@@ -665,7 +678,14 @@ async function startMicRecognition() {
             }
 
             for(let backend of backends) {
-                let isFound = await getResult([audio], backend, times[i])
+                if (backend === "acr" && await acrDefaultUseBlocked({
+                    source: "mic",
+                    clipMs: times[i],
+                    triedBackends,
+                })) {
+                    continue
+                }
+                let isFound = await getResult([audio], backend, times[i], triedBackends, "mic")
                 if(isFound) {
                     return
                 }

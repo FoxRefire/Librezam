@@ -1,4 +1,9 @@
 import { getStorage, setStorage, Defaults } from "../common/storageHelper.js"
+import {
+    fallbackRulesIncludeAcr,
+    usesAcrDefaultCredential,
+    validateFallbackRulesForAcrDefault,
+} from "../common/acrDefaultPolicy.js"
 import { t } from "./i18n.js"
 import { uiToast } from "./ui.js"
 (function initFallbackRulesUI() {
@@ -52,7 +57,7 @@ import { uiToast } from "./ui.js"
         return rulesObj;
     }
 
-    function saveRulesFromDom() {
+    function buildRulesFromDom() {
         const ruleCards = container.querySelectorAll('.fallback-rule-card');
         const result = {};
         ruleCards.forEach(card => {
@@ -66,6 +71,20 @@ import { uiToast } from "./ui.js"
                 result[duration] = ordered;
             }
         });
+        return result;
+    }
+
+    async function saveRulesFromDom() {
+        const result = buildRulesFromDom();
+        if (await usesAcrDefaultCredential() && fallbackRulesIncludeAcr(result)) {
+            const check = validateFallbackRulesForAcrDefault(result);
+            if (!check.ok) {
+                uiToast(t('acrDefaultFallbackRulesInvalid'));
+                const rules = await loadRules();
+                renderRules(rules);
+                return;
+            }
+        }
         setStorage("fallbackRules", result)
     }
 
@@ -611,6 +630,13 @@ import { uiToast } from "./ui.js"
         presetSelect.value = '';
         if (!preset) return;
         const rules = JSON.parse(JSON.stringify(preset));
+        if (await usesAcrDefaultCredential() && fallbackRulesIncludeAcr(rules)) {
+            const check = validateFallbackRulesForAcrDefault(rules);
+            if (!check.ok) {
+                uiToast(t('acrDefaultFallbackRulesInvalid'));
+                return;
+            }
+        }
         await setStorage("fallbackRules", rules);
         renderRules(rules);
         uiToast(t('recommendedSettingsApplied', [t(presetLabelKeys[presetKey])]))

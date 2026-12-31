@@ -1,4 +1,5 @@
 import { Recognize } from "/backendModules/Recognize.js"
+import { usesAcrDefaultCredential } from "../common/acrDefaultPolicy.js"
 import { getStorage, setStorage } from "../common/storageHelper.js"
 import { t } from "./i18n.js"
 import { uiToast } from "./ui.js"
@@ -37,8 +38,11 @@ const clearFilesBtn = document.getElementById("clearFiles")
 init()
 
 async function init() {
+    await syncFileBackendSelect()
     const savedBackend = await getStorage("fileGuessBackend")
-    if (savedBackend && BACKEND_NAMES[savedBackend]) backendSelect.value = savedBackend
+    if (savedBackend && BACKEND_NAMES[savedBackend] && backendSelect.querySelector(`option[value="${savedBackend}"]`)) {
+        backendSelect.value = savedBackend
+    }
 
     backendSelect.addEventListener("change", () => {
         setStorage("fileGuessBackend", backendSelect.value)
@@ -73,6 +77,9 @@ async function init() {
     recognizeAllBtn.addEventListener("click", recognizeAll)
     writeAllTagsBtn.addEventListener("click", writeAllTags)
     clearFilesBtn.addEventListener("click", clearFiles)
+    chrome.storage.onChanged.addListener((changes, area) => {
+        if (area === "local" && changes.acrIsUseDefaultCredential) syncFileBackendSelect()
+    })
     window.addEventListener("resize", () => {
         items.forEach(item => {
             const card = fileList.querySelector(`[data-id="${item.id}"]`)
@@ -95,6 +102,18 @@ async function addFiles(fileListLike) {
         loadItemMetadata(item)
     }
     updateToolbar()
+}
+
+async function syncFileBackendSelect() {
+    const acrOption = backendSelect.querySelector('option[value="acr"]')
+    if (!acrOption) return
+    const blockAcr = await usesAcrDefaultCredential()
+    acrOption.hidden = blockAcr
+    acrOption.disabled = blockAcr
+    if (blockAcr && backendSelect.value === "acr") {
+        backendSelect.value = "shazam"
+        await setStorage("fileGuessBackend", "shazam")
+    }
 }
 
 function isAudioFile(file) {
@@ -425,13 +444,18 @@ async function recognizeItem(item) {
     updateToolbar()
 
     try {
+        if (backendSelect.value === "acr" && await usesAcrDefaultCredential()) {
+            item.status = "error"
+            item.error = t("acrDefaultFileRecognitionBlocked")
+            return
+        }
         const buffer = await getAudioBuffer(item)
         if (!item.duration) item.duration = buffer.duration
         const range = clampRange(item.start, item.end, buffer.duration)
         item.start = range.start
         item.end = range.end
         const wav = encodeWavSlice(buffer, item.start, item.end)
-        const result = await Recognize(wav, backendSelect.value)
+        const result = await Recognize(wav, backendSelect.value, { source: "file" })
         item.result = result
         item.taggedBytes = null
         item.status = "recognized"

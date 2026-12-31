@@ -185,6 +185,14 @@
     "message": "Duration must be between 1500ms and 13000ms",
     "description": "Error message for invalid duration"
   },
+  "acrDefaultFallbackRulesInvalid": {
+    "message": "With default ACRCloud credentials, use a clip of at least 7 seconds for ACR and try at least three other backends before ACR in the chain.",
+    "description": "Error when fallback rules violate built-in ACRCloud usage policy"
+  },
+  "acrDefaultFileRecognitionBlocked": {
+    "message": "Default ACRCloud credentials cannot be used for file recognition. Add your own API key or choose another backend.",
+    "description": "Error when file recognition is attempted with built-in ACRCloud keys"
+  },
   "fallbackRulesResetToDefault": {
     "message": "Fallback rules reset to default",
     "description": "Toast message when rules reset"

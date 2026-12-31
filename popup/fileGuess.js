@@ -12,8 +12,8 @@ import {
 } from "../common/fileAudio.js"
 import { readFileMetadata, taggedFileName, writeRecognitionTags } from "../common/fileTags.js"
 import { extraMetaLine, formatClock } from "../common/songResult.js"
-import { fetchLyrics } from "../common/lyrics.js"
-import { renderLyrics } from "./lyricsView.js"
+import { fetchLyrics, isLyricsEnabled } from "../common/lyrics.js"
+import { hideLyrics, renderLyrics } from "./lyricsView.js"
 
 const BACKEND_NAMES = {
     shazam: "Shazam",
@@ -275,12 +275,17 @@ function renderItem(item) {
         const meta = [extraMetaLine(item.result)]
         if (item.result.matchOffsetMs != null) meta.push(t("matchedAt", [formatClock(item.result.matchOffsetMs)]))
         card.querySelector(".result-meta").textContent = meta.filter(Boolean).join(" · ")
-        renderLyrics(card.querySelector(".lyrics-panel"), item.result.lyrics, {
-            offsetMs: item.result.matchOffsetMs,
-            status: item.lyricsStatus,
-            expanded: Boolean(item.lyricsExpanded),
-            onToggle: expanded => { item.lyricsExpanded = expanded },
-        })
+        const lyricsPanel = card.querySelector(".lyrics-panel")
+        if (item.showLyrics !== false) {
+            renderLyrics(lyricsPanel, item.result.lyrics, {
+                offsetMs: item.result.matchOffsetMs,
+                status: item.lyricsStatus,
+                expanded: Boolean(item.lyricsExpanded),
+                onToggle: expanded => { item.lyricsExpanded = expanded },
+            })
+        } else {
+            hideLyrics(lyricsPanel)
+        }
     }
 
     bindCard(card, item)
@@ -468,10 +473,11 @@ async function recognizeItem(item) {
         item.result = result
         item.taggedBytes = null
         item.status = "recognized"
-        item.lyricsStatus = "loading"
         item.lyricsExpanded = false
+        item.showLyrics = await isLyricsEnabled()
+        if (item.showLyrics) item.lyricsStatus = "loading"
         await saveHistory(result)
-        await attachLyrics(item)
+        if (item.showLyrics) await attachLyrics(item)
     } catch (e) {
         console.log(e)
         item.status = "error"
@@ -496,10 +502,11 @@ async function writeItemTags(item) {
     updateToolbar()
 
     try {
-        if (!item.result.lyrics && item.lyricsStatus !== "missing") await attachLyrics(item)
+        const lyricsEnabled = await isLyricsEnabled()
+        if (lyricsEnabled && !item.result.lyrics && item.lyricsStatus !== "missing") await attachLyrics(item)
         item.taggedBytes = await writeRecognitionTags(item.file, {
             ...item.result,
-            lyrics: item.result.lyrics?.plain,
+            lyrics: lyricsEnabled ? item.result.lyrics?.plain : undefined,
         })
         item.status = "tagged"
         downloadTagged(item)
@@ -575,6 +582,11 @@ function updateToolbar() {
 
 async function attachLyrics(item) {
     if (!item.result) return
+    item.showLyrics = await isLyricsEnabled()
+    if (!item.showLyrics) {
+        item.lyricsStatus = null
+        return
+    }
     if (item.result.lyrics?.lines) {
         item.lyricsStatus = "ready"
         return

@@ -27,6 +27,10 @@
     "message": "Streaming-Anbieter",
     "description": "Streaming providers menu item"
   },
+  "lyricsFallback": {
+    "message": "Liedtext-Fallback",
+    "description": "Lyrics fallback settings menu item"
+  },
   "miscellaneousSettings": {
     "message": "Verschiedene Einstellungen",
     "description": "Miscellaneous settings menu item"
@@ -637,6 +641,10 @@
     "message": "Liedtext",
     "description": "Lyrics section title"
   },
+  "showLyrics": {
+    "message": "Liedtext anzeigen",
+    "description": "Toggle lyrics fetching and display"
+  },
   "loadingLyrics": {
     "message": "Liedtext wird geladen...",
     "description": "Status while lyrics are being fetched"
@@ -644,5 +652,41 @@
   "lyricsNotFound": {
     "message": "Kein Liedtext gefunden",
     "description": "Status when no lyrics provider returned text"
+  },
+  "lyricsFallbackDescription": {
+    "message": "Liedtext-Anbieter werden in dieser Reihenfolge versucht. Wenn ein Anbieter keinen synchronisierten Text hat, wird der nächste versucht.",
+    "description": "Lyrics fallback settings description"
+  },
+  "enabledLyricsProviders": {
+    "message": "Aktivierte Anbieter",
+    "description": "Heading for enabled lyrics providers"
+  },
+  "disabledLyricsProviders": {
+    "message": "Deaktivierte Anbieter",
+    "description": "Heading for disabled lyrics providers"
+  },
+  "noDisabledLyricsProviders": {
+    "message": "Alle Liedtext-Anbieter sind aktiviert",
+    "description": "Empty state when every lyrics provider is enabled"
+  },
+  "moveLyricsProviderUp": {
+    "message": "Nach oben",
+    "description": "Move lyrics provider earlier in the fallback order"
+  },
+  "moveLyricsProviderDown": {
+    "message": "Nach unten",
+    "description": "Move lyrics provider later in the fallback order"
+  },
+  "enableLyricsProvider": {
+    "message": "Aktivieren",
+    "description": "Enable a lyrics provider"
+  },
+  "disableLyricsProvider": {
+    "message": "Deaktivieren",
+    "description": "Disable a lyrics provider"
+  },
+  "atLeastOneLyricsProviderMustBeEnabled": {
+    "message": "Mindestens ein Liedtext-Anbieter muss aktiviert sein",
+    "description": "Error when trying to disable the last lyrics provider"
   }
 }

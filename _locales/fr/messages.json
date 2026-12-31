@@ -27,6 +27,10 @@
     "message": "Fournisseurs de streaming",
     "description": "Streaming providers menu item"
   },
+  "lyricsFallback": {
+    "message": "Repli des paroles",
+    "description": "Lyrics fallback settings menu item"
+  },
   "miscellaneousSettings": {
     "message": "Paramètres divers",
     "description": "Miscellaneous settings menu item"
@@ -637,6 +641,10 @@
     "message": "Paroles",
     "description": "Lyrics section title"
   },
+  "showLyrics": {
+    "message": "Afficher les paroles",
+    "description": "Toggle lyrics fetching and display"
+  },
   "loadingLyrics": {
     "message": "Chargement des paroles...",
     "description": "Status while lyrics are being fetched"
@@ -644,5 +652,41 @@
   "lyricsNotFound": {
     "message": "Aucune parole trouvée",
     "description": "Status when no lyrics provider returned text"
+  },
+  "lyricsFallbackDescription": {
+    "message": "Les fournisseurs de paroles sont essayés dans cet ordre. Si un fournisseur n'a pas de paroles synchronisées, le suivant est essayé.",
+    "description": "Lyrics fallback settings description"
+  },
+  "enabledLyricsProviders": {
+    "message": "Fournisseurs activés",
+    "description": "Heading for enabled lyrics providers"
+  },
+  "disabledLyricsProviders": {
+    "message": "Fournisseurs désactivés",
+    "description": "Heading for disabled lyrics providers"
+  },
+  "noDisabledLyricsProviders": {
+    "message": "Tous les fournisseurs de paroles sont activés",
+    "description": "Empty state when every lyrics provider is enabled"
+  },
+  "moveLyricsProviderUp": {
+    "message": "Monter",
+    "description": "Move lyrics provider earlier in the fallback order"
+  },
+  "moveLyricsProviderDown": {
+    "message": "Descendre",
+    "description": "Move lyrics provider later in the fallback order"
+  },
+  "enableLyricsProvider": {
+    "message": "Activer",
+    "description": "Enable a lyrics provider"
+  },
+  "disableLyricsProvider": {
+    "message": "Désactiver",
+    "description": "Disable a lyrics provider"
+  },
+  "atLeastOneLyricsProviderMustBeEnabled": {
+    "message": "Au moins un fournisseur de paroles doit être activé",
+    "description": "Error when trying to disable the last lyrics provider"
   }
 }

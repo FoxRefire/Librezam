@@ -27,6 +27,10 @@
     "message": "ストリーミングプロバイダー",
     "description": "Streaming providers menu item"
   },
+  "lyricsFallback": {
+    "message": "歌詞のフォールバック",
+    "description": "Lyrics fallback settings menu item"
+  },
   "miscellaneousSettings": {
     "message": "その他の設定",
     "description": "Miscellaneous settings menu item"
@@ -637,6 +641,10 @@
     "message": "歌詞",
     "description": "Lyrics section title"
   },
+  "showLyrics": {
+    "message": "歌詞を表示する",
+    "description": "Toggle lyrics fetching and display"
+  },
   "loadingLyrics": {
     "message": "歌詞を取得しています...",
     "description": "Status while lyrics are being fetched"
@@ -644,5 +652,41 @@
   "lyricsNotFound": {
     "message": "歌詞が見つかりませんでした",
     "description": "Status when no lyrics provider returned text"
+  },
+  "lyricsFallbackDescription": {
+    "message": "この順番で歌詞プロバイダーを試します。同期歌詞がなければ次のプロバイダーを試します。",
+    "description": "Lyrics fallback settings description"
+  },
+  "enabledLyricsProviders": {
+    "message": "有効なプロバイダー",
+    "description": "Heading for enabled lyrics providers"
+  },
+  "disabledLyricsProviders": {
+    "message": "無効なプロバイダー",
+    "description": "Heading for disabled lyrics providers"
+  },
+  "noDisabledLyricsProviders": {
+    "message": "すべての歌詞プロバイダーが有効です",
+    "description": "Empty state when every lyrics provider is enabled"
+  },
+  "moveLyricsProviderUp": {
+    "message": "上へ",
+    "description": "Move lyrics provider earlier in the fallback order"
+  },
+  "moveLyricsProviderDown": {
+    "message": "下へ",
+    "description": "Move lyrics provider later in the fallback order"
+  },
+  "enableLyricsProvider": {
+    "message": "有効にする",
+    "description": "Enable a lyrics provider"
+  },
+  "disableLyricsProvider": {
+    "message": "無効にする",
+    "description": "Disable a lyrics provider"
+  },
+  "atLeastOneLyricsProviderMustBeEnabled": {
+    "message": "少なくとも1つの歌詞プロバイダーを有効にする必要があります",
+    "description": "Error when trying to disable the last lyrics provider"
   }
 }

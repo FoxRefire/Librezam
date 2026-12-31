@@ -27,6 +27,10 @@
     "message": "Streaming Providers",
     "description": "Streaming providers menu item"
   },
+  "lyricsFallback": {
+    "message": "Lyrics Fallback",
+    "description": "Lyrics fallback settings menu item"
+  },
   "miscellaneousSettings": {
     "message": "Miscellaneous Settings",
     "description": "Miscellaneous settings menu item"
@@ -637,6 +641,10 @@
     "message": "Lyrics",
     "description": "Lyrics section title"
   },
+  "showLyrics": {
+    "message": "Show lyrics",
+    "description": "Toggle lyrics fetching and display"
+  },
   "loadingLyrics": {
     "message": "Loading lyrics...",
     "description": "Status while lyrics are being fetched"
@@ -644,5 +652,41 @@
   "lyricsNotFound": {
     "message": "No lyrics found",
     "description": "Status when no lyrics provider returned text"
+  },
+  "lyricsFallbackDescription": {
+    "message": "Lyrics providers are tried in this order. If a provider has no synced lyrics, the next one is tried.",
+    "description": "Lyrics fallback settings description"
+  },
+  "enabledLyricsProviders": {
+    "message": "Enabled providers",
+    "description": "Heading for enabled lyrics providers"
+  },
+  "disabledLyricsProviders": {
+    "message": "Disabled providers",
+    "description": "Heading for disabled lyrics providers"
+  },
+  "noDisabledLyricsProviders": {
+    "message": "All lyrics providers are enabled",
+    "description": "Empty state when every lyrics provider is enabled"
+  },
+  "moveLyricsProviderUp": {
+    "message": "Move up",
+    "description": "Move lyrics provider earlier in the fallback order"
+  },
+  "moveLyricsProviderDown": {
+    "message": "Move down",
+    "description": "Move lyrics provider later in the fallback order"
+  },
+  "enableLyricsProvider": {
+    "message": "Enable",
+    "description": "Enable a lyrics provider"
+  },
+  "disableLyricsProvider": {
+    "message": "Disable",
+    "description": "Disable a lyrics provider"
+  },
+  "atLeastOneLyricsProviderMustBeEnabled": {
+    "message": "At least one lyrics provider must be enabled",
+    "description": "Error when trying to disable the last lyrics provider"
   }
 }

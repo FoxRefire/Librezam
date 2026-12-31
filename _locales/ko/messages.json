@@ -27,6 +27,10 @@
     "message": "스트리밍 제공업체",
     "description": "Streaming providers menu item"
   },
+  "lyricsFallback": {
+    "message": "가사 대체 순서",
+    "description": "Lyrics fallback settings menu item"
+  },
   "miscellaneousSettings": {
     "message": "기타 설정",
     "description": "Miscellaneous settings menu item"
@@ -637,6 +641,10 @@
     "message": "가사",
     "description": "Lyrics section title"
   },
+  "showLyrics": {
+    "message": "가사 표시",
+    "description": "Toggle lyrics fetching and display"
+  },
   "loadingLyrics": {
     "message": "가사를 불러오는 중...",
     "description": "Status while lyrics are being fetched"
@@ -644,5 +652,41 @@
   "lyricsNotFound": {
     "message": "가사를 찾지 못했습니다",
     "description": "Status when no lyrics provider returned text"
+  },
+  "lyricsFallbackDescription": {
+    "message": "이 순서로 가사 제공자를 시도합니다. 동기화 가사가 없으면 다음 제공자를 시도합니다.",
+    "description": "Lyrics fallback settings description"
+  },
+  "enabledLyricsProviders": {
+    "message": "사용 중인 제공자",
+    "description": "Heading for enabled lyrics providers"
+  },
+  "disabledLyricsProviders": {
+    "message": "사용 안 함 제공자",
+    "description": "Heading for disabled lyrics providers"
+  },
+  "noDisabledLyricsProviders": {
+    "message": "모든 가사 제공자가 사용 중입니다",
+    "description": "Empty state when every lyrics provider is enabled"
+  },
+  "moveLyricsProviderUp": {
+    "message": "위로",
+    "description": "Move lyrics provider earlier in the fallback order"
+  },
+  "moveLyricsProviderDown": {
+    "message": "아래로",
+    "description": "Move lyrics provider later in the fallback order"
+  },
+  "enableLyricsProvider": {
+    "message": "사용",
+    "description": "Enable a lyrics provider"
+  },
+  "disableLyricsProvider": {
+    "message": "사용 안 함",
+    "description": "Disable a lyrics provider"
+  },
+  "atLeastOneLyricsProviderMustBeEnabled": {
+    "message": "가사 제공자를 하나 이상 사용해야 합니다",
+    "description": "Error when trying to disable the last lyrics provider"
   }
 }

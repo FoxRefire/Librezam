@@ -27,6 +27,10 @@
     "message": "Dostawcy streamingu",
     "description": "Streaming providers menu item"
   },
+  "lyricsFallback": {
+    "message": "Kolejność źródeł tekstu",
+    "description": "Lyrics fallback settings menu item"
+  },
   "miscellaneousSettings": {
     "message": "Różne",
     "description": "Miscellaneous settings menu item"
@@ -637,6 +641,10 @@
     "message": "Tekst utworu",
     "description": "Lyrics section title"
   },
+  "showLyrics": {
+    "message": "Pokazuj tekst utworu",
+    "description": "Toggle lyrics fetching and display"
+  },
   "loadingLyrics": {
     "message": "Wczytywanie tekstu...",
     "description": "Status while lyrics are being fetched"
@@ -644,5 +652,41 @@
   "lyricsNotFound": {
     "message": "Nie znaleziono tekstu",
     "description": "Status when no lyrics provider returned text"
+  },
+  "lyricsFallbackDescription": {
+    "message": "Dostawcy tekstu są sprawdzani w tej kolejności. Jeśli dostawca nie ma zsynchronizowanego tekstu, sprawdzany jest następny.",
+    "description": "Lyrics fallback settings description"
+  },
+  "enabledLyricsProviders": {
+    "message": "Włączeni dostawcy",
+    "description": "Heading for enabled lyrics providers"
+  },
+  "disabledLyricsProviders": {
+    "message": "Wyłączeni dostawcy",
+    "description": "Heading for disabled lyrics providers"
+  },
+  "noDisabledLyricsProviders": {
+    "message": "Wszyscy dostawcy tekstu są włączeni",
+    "description": "Empty state when every lyrics provider is enabled"
+  },
+  "moveLyricsProviderUp": {
+    "message": "W górę",
+    "description": "Move lyrics provider earlier in the fallback order"
+  },
+  "moveLyricsProviderDown": {
+    "message": "W dół",
+    "description": "Move lyrics provider later in the fallback order"
+  },
+  "enableLyricsProvider": {
+    "message": "Włącz",
+    "description": "Enable a lyrics provider"
+  },
+  "disableLyricsProvider": {
+    "message": "Wyłącz",
+    "description": "Disable a lyrics provider"
+  },
+  "atLeastOneLyricsProviderMustBeEnabled": {
+    "message": "Co najmniej jeden dostawca tekstu musi być włączony",
+    "description": "Error when trying to disable the last lyrics provider"
   }
 }

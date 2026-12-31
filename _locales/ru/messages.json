@@ -27,6 +27,10 @@
     "message": "Провайдеры потоковой передачи",
     "description": "Streaming providers menu item"
   },
+  "lyricsFallback": {
+    "message": "Резервные источники текстов",
+    "description": "Lyrics fallback settings menu item"
+  },
   "miscellaneousSettings": {
     "message": "Разные настройки",
     "description": "Miscellaneous settings menu item"
@@ -637,6 +641,10 @@
     "message": "Текст песни",
     "description": "Lyrics section title"
   },
+  "showLyrics": {
+    "message": "Показывать текст песни",
+    "description": "Toggle lyrics fetching and display"
+  },
   "loadingLyrics": {
     "message": "Загрузка текста...",
     "description": "Status while lyrics are being fetched"
@@ -644,5 +652,41 @@
   "lyricsNotFound": {
     "message": "Текст песни не найден",
     "description": "Status when no lyrics provider returned text"
+  },
+  "lyricsFallbackDescription": {
+    "message": "Источники текстов проверяются в этом порядке. Если синхронизированного текста нет, используется следующий источник.",
+    "description": "Lyrics fallback settings description"
+  },
+  "enabledLyricsProviders": {
+    "message": "Включённые источники",
+    "description": "Heading for enabled lyrics providers"
+  },
+  "disabledLyricsProviders": {
+    "message": "Отключённые источники",
+    "description": "Heading for disabled lyrics providers"
+  },
+  "noDisabledLyricsProviders": {
+    "message": "Все источники текстов включены",
+    "description": "Empty state when every lyrics provider is enabled"
+  },
+  "moveLyricsProviderUp": {
+    "message": "Выше",
+    "description": "Move lyrics provider earlier in the fallback order"
+  },
+  "moveLyricsProviderDown": {
+    "message": "Ниже",
+    "description": "Move lyrics provider later in the fallback order"
+  },
+  "enableLyricsProvider": {
+    "message": "Включить",
+    "description": "Enable a lyrics provider"
+  },
+  "disableLyricsProvider": {
+    "message": "Отключить",
+    "description": "Disable a lyrics provider"
+  },
+  "atLeastOneLyricsProviderMustBeEnabled": {
+    "message": "Должен быть включён хотя бы один источник текстов",
+    "description": "Error when trying to disable the last lyrics provider"
   }
 }

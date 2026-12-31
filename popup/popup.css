@@ -1036,6 +1036,9 @@ body a[class="btn filled icon-left modal-trigger"] {
 /* Streaming Providers Settings Styles */
 .container {
     padding: 0;
+    width: 100%;
+    max-width: none;
+    margin: 0;
 }
 
 .selected-providers, .available-providers {

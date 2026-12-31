@@ -4,7 +4,7 @@ import { getStorage, setStorage } from "../common/storageHelper.js"
 import { t } from "./i18n.js"
 import { STREAMING_PROVIDERS } from "../common/streamingProviders.js"
 import { extraMetaLine, formatClock } from "../common/songResult.js"
-import { fetchLyrics } from "../common/lyrics.js"
+import { fetchLyrics, isLyricsEnabled } from "../common/lyrics.js"
 import { hideLyrics, renderLyrics } from "./lyricsView.js"
 
 // Trust Media Session metadata only on major music services (not arbitrary video titles).
@@ -524,6 +524,10 @@ async function writeResult(result){
 async function loadLyrics(result) {
     const request = ++lyricsRequest
     const panel = document.getElementById("lyricsPanel")
+    if (!(await isLyricsEnabled())) {
+        hideLyrics(panel)
+        return
+    }
     const lyricsOptions = () => ({
         offsetMs: result.matchOffsetMs,
         expanded: panel.classList.contains("is-expanded"),

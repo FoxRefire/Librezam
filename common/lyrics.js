@@ -1,5 +1,5 @@
 // Lyrics lookup adapted from the provider samples in .tmp/.
-// Providers are tried in the sample priority order; synced lyrics win over plain text.
+// Providers are tried in the stored fallback order; synced lyrics win over plain text.
 
 const USER_AGENT = "Librezam (https://github.com/FoxRefire/Librezam)"
 const APPLE_SEARCH = "https://amp-api.music.apple.com/v1/catalog/us/search"
@@ -15,22 +15,54 @@ const LYRICSPLUS_MIRRORS = [
     "https://lyricsplus.atomix.one",
 ]
 
+export const LYRICS_PROVIDERS = [
+    { id: "lyricsplus", name: "LyricsPlus" },
+    { id: "lrclib", name: "LRCLIB" },
+    { id: "kugou", name: "KuGou" },
+    { id: "apple_music", name: "Apple Music" },
+]
+
+export const DEFAULT_LYRICS_FALLBACK = LYRICS_PROVIDERS.map(provider => provider.id)
+
 const PROVIDERS = [
-    { id: "apple_music", name: "Apple Music", priority: 2, getLyrics: getAppleMusicLyrics },
-    { id: "lyricsplus", name: "LyricsPlus", priority: 2, getLyrics: getLyricsPlusLyrics },
-    { id: "lrclib", name: "LRCLIB", priority: 4, getLyrics: getLrclibLyrics },
-    { id: "kugou", name: "KuGou", priority: 5, getLyrics: getKugouLyrics },
+    { id: "apple_music", name: "Apple Music", getLyrics: getAppleMusicLyrics },
+    { id: "lyricsplus", name: "LyricsPlus", getLyrics: getLyricsPlusLyrics },
+    { id: "lrclib", name: "LRCLIB", getLyrics: getLrclibLyrics },
+    { id: "kugou", name: "KuGou", getLyrics: getKugouLyrics },
 ]
 
 let appleDynamicToken = null
 const lyricsCache = new Map()
 
+export function normalizeLyricsFallback(order) {
+    const known = new Set(DEFAULT_LYRICS_FALLBACK)
+    const normalized = []
+    for (const id of Array.isArray(order) ? order : []) {
+        if (known.has(id) && !normalized.includes(id)) normalized.push(id)
+    }
+    return normalized.length ? normalized : [...DEFAULT_LYRICS_FALLBACK]
+}
+
+export async function isLyricsEnabled() {
+    try {
+        if (typeof chrome !== "undefined" && chrome.storage?.local) {
+            const stored = await chrome.storage.local.get("showLyrics").then(result => result.showLyrics)
+            return stored ?? true
+        }
+    } catch (error) {
+        console.log("Failed to read lyrics display setting:", error)
+    }
+    return true
+}
+
 export async function fetchLyrics(track) {
     if (!track?.title) return null
-    const key = lyricsCacheKey(track)
+    if (!(await isLyricsEnabled())) return null
+    const fallback = await readLyricsFallback()
+    const key = lyricsCacheKey(track, fallback)
     if (lyricsCache.has(key)) return lyricsCache.get(key)
 
-    const pending = lookupLyrics(track).catch(error => {
+    const pending = lookupLyrics(track, fallback).catch(error => {
         console.log("Lyrics lookup failed:", error)
         return null
     })
@@ -89,7 +121,7 @@ export function activeLyricIndex(lines, offsetMs) {
     return index
 }
 
-async function lookupLyrics(track) {
+async function lookupLyrics(track, fallback) {
     const query = {
         title: track.title,
         artist: track.artist || "",
@@ -97,35 +129,35 @@ async function lookupLyrics(track) {
         durationMs: Number(track.durationMs) || 0,
     }
 
-    const fastHits = await collectProviderHits(query, PROVIDERS.filter(provider => provider.id !== "apple_music"))
-    const fastBest = pickBestLyrics(fastHits)
-    if (fastBest?.synced) return fastBest
-
-    const appleHits = await collectProviderHits(query, PROVIDERS.filter(provider => provider.id === "apple_music"))
-    return pickBestLyrics([...fastHits, ...appleHits])
-}
-
-async function collectProviderHits(query, providers) {
-    const settled = await Promise.all(providers.map(async provider => {
+    let plainFallback = null
+    for (const id of fallback) {
+        const provider = PROVIDERS.find(entry => entry.id === id)
+        if (!provider) continue
         try {
             const raw = await provider.getLyrics(query)
-            if (!raw || !String(raw).trim()) return null
+            if (!raw || !String(raw).trim()) continue
             const parsed = parseLyrics(raw)
-            if (!parsed.plain) return null
-            return { provider: provider.name, priority: provider.priority, raw: String(raw).trim(), ...parsed }
+            if (!parsed.plain) continue
+            const hit = { provider: provider.name, raw: String(raw).trim(), ...parsed }
+            if (hit.synced) return hit
+            if (!plainFallback) plainFallback = hit
         } catch (error) {
             console.log(`${provider.name} lyrics failed:`, error)
-            return null
         }
-    }))
-    return settled.filter(Boolean)
+    }
+    return plainFallback
 }
 
-function pickBestLyrics(hits) {
-    return [...hits].sort((a, b) => {
-        if (a.synced !== b.synced) return a.synced ? -1 : 1
-        return a.priority - b.priority
-    })[0] || null
+async function readLyricsFallback() {
+    try {
+        if (typeof chrome !== "undefined" && chrome.storage?.local) {
+            const stored = await chrome.storage.local.get("lyricsFallback").then(result => result.lyricsFallback)
+            return normalizeLyricsFallback(stored ?? DEFAULT_LYRICS_FALLBACK)
+        }
+    } catch (error) {
+        console.log("Failed to read lyrics fallback settings:", error)
+    }
+    return [...DEFAULT_LYRICS_FALLBACK]
 }
 
 async function getLrclibLyrics(track) {
@@ -379,8 +411,10 @@ function decodeBase64Utf8(base64) {
     return new TextDecoder("utf-8").decode(bytes)
 }
 
-function lyricsCacheKey(track) {
-    return [track.title, track.artist, track.album, track.durationMs || 0].map(value => String(value || "").toLowerCase()).join("|")
+function lyricsCacheKey(track, fallback) {
+    return [track.title, track.artist, track.album, track.durationMs || 0, ...(fallback || [])]
+        .map(value => String(value || "").toLowerCase())
+        .join("|")
 }
 
 function cleanLrclibText(text) {

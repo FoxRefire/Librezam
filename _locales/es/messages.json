@@ -27,6 +27,10 @@
     "message": "Proveedores de transmisión",
     "description": "Streaming providers menu item"
   },
+  "lyricsFallback": {
+    "message": "Respaldo de letras",
+    "description": "Lyrics fallback settings menu item"
+  },
   "miscellaneousSettings": {
     "message": "Configuración diversa",
     "description": "Miscellaneous settings menu item"
@@ -637,6 +641,10 @@
     "message": "Letra",
     "description": "Lyrics section title"
   },
+  "showLyrics": {
+    "message": "Mostrar la letra",
+    "description": "Toggle lyrics fetching and display"
+  },
   "loadingLyrics": {
     "message": "Cargando la letra...",
     "description": "Status while lyrics are being fetched"
@@ -644,5 +652,41 @@
   "lyricsNotFound": {
     "message": "No se encontró la letra",
     "description": "Status when no lyrics provider returned text"
+  },
+  "lyricsFallbackDescription": {
+    "message": "Los proveedores de letras se prueban en este orden. Si uno no tiene letras sincronizadas, se prueba el siguiente.",
+    "description": "Lyrics fallback settings description"
+  },
+  "enabledLyricsProviders": {
+    "message": "Proveedores activados",
+    "description": "Heading for enabled lyrics providers"
+  },
+  "disabledLyricsProviders": {
+    "message": "Proveedores desactivados",
+    "description": "Heading for disabled lyrics providers"
+  },
+  "noDisabledLyricsProviders": {
+    "message": "Todos los proveedores de letras están activados",
+    "description": "Empty state when every lyrics provider is enabled"
+  },
+  "moveLyricsProviderUp": {
+    "message": "Subir",
+    "description": "Move lyrics provider earlier in the fallback order"
+  },
+  "moveLyricsProviderDown": {
+    "message": "Bajar",
+    "description": "Move lyrics provider later in the fallback order"
+  },
+  "enableLyricsProvider": {
+    "message": "Activar",
+    "description": "Enable a lyrics provider"
+  },
+  "disableLyricsProvider": {
+    "message": "Desactivar",
+    "description": "Disable a lyrics provider"
+  },
+  "atLeastOneLyricsProviderMustBeEnabled": {
+    "message": "Debe haber al menos un proveedor de letras activado",
+    "description": "Error when trying to disable the last lyrics provider"
   }
 }

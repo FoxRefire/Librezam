@@ -1,0 +1,59 @@
+<html>
+    <head>
+        <script src="/popup/styleInit.js"></script>
+        <link href="/libs/material-icons/material-icons.css" rel="stylesheet">
+        <link rel="stylesheet" href="/libs/materialize/materialize.min.css"/>
+        <link href="popup.css" rel="stylesheet">
+        <link href="theme.css" rel="stylesheet">
+        <link href="ui.css" rel="stylesheet">
+        <link href="/popup/styles.css" rel="stylesheet">
+        <link href="lyricsSettings.css" rel="stylesheet">
+        <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+    </head>
+    <body class="themed">
+        <nav class="nav navbar">
+            <div class="nav-wrapper">
+                <a class="brand-logo center" data-i18n="lyrics">Lyrics</a>
+                <a href="/popup/settingsMenu.html"><i class="material-icons back_button">arrow_back</i></a>
+            </div>
+        </nav>
+
+        <div class="container lyrics-settings">
+            <h5 data-i18n="lyrics">Lyrics</h5>
+            <p>
+                <label>
+                    <input id="showLyrics" type="checkbox" class="filled-in"/>
+                    <span data-i18n="showLyrics">Show lyrics</span>
+                </label>
+            </p>
+
+            <div id="lyricsFallbackControls">
+                <h6 data-i18n="lyricsFallback">Lyrics Fallback</h6>
+                <p data-i18n="lyricsFallbackDescription">
+                    Lyrics providers are tried in this order. If a provider has no synced lyrics, the next one is tried.
+                </p>
+
+                <div id="enabledLyricsProviders" class="lyrics-provider-section">
+                    <h6 data-i18n="enabledLyricsProviders">Enabled providers</h6>
+                    <div id="enabledLyricsList" class="lyrics-provider-list"></div>
+                </div>
+
+                <div id="disabledLyricsProviders" class="lyrics-provider-section">
+                    <h6 data-i18n="disabledLyricsProviders">Disabled providers</h6>
+                    <div id="disabledLyricsList" class="lyrics-provider-list"></div>
+                </div>
+
+                <div class="reset-section">
+                    <button id="resetLyricsFallback" class="btn waves-effect waves-light">
+                        <i class="material-icons left">refresh</i>
+                        <span data-i18n="resetToDefault">Reset to Default</span>
+                    </button>
+                </div>
+            </div>
+        </div>
+
+        <script src="./i18n.js" type="module"></script>
+        <script src="./ui.js" type="module"></script>
+        <script src="./lyricsSettings.js" type="module"></script>
+    </body>
+</html>

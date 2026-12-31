@@ -27,6 +27,10 @@
     "message": "流媒体提供商",
     "description": "Streaming providers menu item"
   },
+  "lyricsFallback": {
+    "message": "歌词回退",
+    "description": "Lyrics fallback settings menu item"
+  },
   "miscellaneousSettings": {
     "message": "其他设置",
     "description": "Miscellaneous settings menu item"
@@ -637,6 +641,10 @@
     "message": "歌词",
     "description": "Lyrics section title"
   },
+  "showLyrics": {
+    "message": "显示歌词",
+    "description": "Toggle lyrics fetching and display"
+  },
   "loadingLyrics": {
     "message": "正在获取歌词...",
     "description": "Status while lyrics are being fetched"
@@ -644,5 +652,41 @@
   "lyricsNotFound": {
     "message": "未找到歌词",
     "description": "Status when no lyrics provider returned text"
+  },
+  "lyricsFallbackDescription": {
+    "message": "按此顺序尝试歌词来源。如果没有同步歌词，则尝试下一个来源。",
+    "description": "Lyrics fallback settings description"
+  },
+  "enabledLyricsProviders": {
+    "message": "已启用的来源",
+    "description": "Heading for enabled lyrics providers"
+  },
+  "disabledLyricsProviders": {
+    "message": "已停用的来源",
+    "description": "Heading for disabled lyrics providers"
+  },
+  "noDisabledLyricsProviders": {
+    "message": "所有歌词来源均已启用",
+    "description": "Empty state when every lyrics provider is enabled"
+  },
+  "moveLyricsProviderUp": {
+    "message": "上移",
+    "description": "Move lyrics provider earlier in the fallback order"
+  },
+  "moveLyricsProviderDown": {
+    "message": "下移",
+    "description": "Move lyrics provider later in the fallback order"
+  },
+  "enableLyricsProvider": {
+    "message": "启用",
+    "description": "Enable a lyrics provider"
+  },
+  "disableLyricsProvider": {
+    "message": "停用",
+    "description": "Disable a lyrics provider"
+  },
+  "atLeastOneLyricsProviderMustBeEnabled": {
+    "message": "至少需要启用一个歌词来源",
+    "description": "Error when trying to disable the last lyrics provider"
   }
 }

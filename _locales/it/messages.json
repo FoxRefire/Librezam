@@ -27,6 +27,10 @@
     "message": "Provider di streaming",
     "description": "Streaming providers menu item"
   },
+  "lyricsFallback": {
+    "message": "Fallback dei testi",
+    "description": "Lyrics fallback settings menu item"
+  },
   "miscellaneousSettings": {
     "message": "Impostazioni varie",
     "description": "Miscellaneous settings menu item"
@@ -637,6 +641,10 @@
     "message": "Testo",
     "description": "Lyrics section title"
   },
+  "showLyrics": {
+    "message": "Mostra il testo",
+    "description": "Toggle lyrics fetching and display"
+  },
   "loadingLyrics": {
     "message": "Caricamento del testo...",
     "description": "Status while lyrics are being fetched"
@@ -644,5 +652,41 @@
   "lyricsNotFound": {
     "message": "Nessun testo trovato",
     "description": "Status when no lyrics provider returned text"
+  },
+  "lyricsFallbackDescription": {
+    "message": "I provider dei testi vengono provati in quest'ordine. Se un provider non ha testi sincronizzati, viene provato il successivo.",
+    "description": "Lyrics fallback settings description"
+  },
+  "enabledLyricsProviders": {
+    "message": "Provider attivi",
+    "description": "Heading for enabled lyrics providers"
+  },
+  "disabledLyricsProviders": {
+    "message": "Provider disattivati",
+    "description": "Heading for disabled lyrics providers"
+  },
+  "noDisabledLyricsProviders": {
+    "message": "Tutti i provider dei testi sono attivi",
+    "description": "Empty state when every lyrics provider is enabled"
+  },
+  "moveLyricsProviderUp": {
+    "message": "Sposta su",
+    "description": "Move lyrics provider earlier in the fallback order"
+  },
+  "moveLyricsProviderDown": {
+    "message": "Sposta giù",
+    "description": "Move lyrics provider later in the fallback order"
+  },
+  "enableLyricsProvider": {
+    "message": "Attiva",
+    "description": "Enable a lyrics provider"
+  },
+  "disableLyricsProvider": {
+    "message": "Disattiva",
+    "description": "Disable a lyrics provider"
+  },
+  "atLeastOneLyricsProviderMustBeEnabled": {
+    "message": "Almeno un provider dei testi deve essere attivo",
+    "description": "Error when trying to disable the last lyrics provider"
   }
 }

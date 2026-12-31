@@ -1,0 +1,97 @@
+.lyrics-settings {
+    padding: 0 0 24px;
+}
+
+.lyrics-settings label {
+    display: flex;
+    align-items: center;
+}
+
+#lyricsFallbackControls[hidden] {
+    display: none;
+}
+
+.lyrics-provider-section {
+    margin: 18px 0;
+}
+
+.lyrics-provider-list {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+    margin-top: 10px;
+}
+
+.lyrics-provider-item {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    padding: 10px 12px;
+    border: 1px solid var(--line);
+    border-radius: 12px;
+    background: var(--surface);
+    color: var(--text);
+    user-select: none;
+}
+
+.lyrics-provider-item.enabled {
+    cursor: grab;
+}
+
+.lyrics-provider-item.enabled:active {
+    cursor: grabbing;
+}
+
+.lyrics-provider-item.disabled {
+    opacity: 0.72;
+}
+
+.lyrics-provider-item.dragging {
+    opacity: 0.5;
+}
+
+.lyrics-provider-item.drag-over {
+    border-color: var(--brand-light);
+    background: var(--brand-soft);
+}
+
+.lyrics-provider-rank {
+    width: 22px;
+    color: var(--muted);
+    font-size: 12px;
+    text-align: center;
+}
+
+.lyrics-provider-name {
+    flex: 1;
+    font-weight: 550;
+}
+
+.lyrics-provider-actions {
+    display: flex;
+    align-items: center;
+    gap: 2px;
+}
+
+.lyrics-provider-actions button {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 32px;
+    height: 32px;
+    border: 0;
+    border-radius: 8px;
+    background: transparent;
+    color: var(--muted);
+    cursor: pointer;
+}
+
+.lyrics-provider-actions button:hover {
+    background: var(--hover);
+    color: var(--text);
+}
+
+.lyrics-provider-empty {
+    color: var(--muted);
+    font-size: 13px;
+}

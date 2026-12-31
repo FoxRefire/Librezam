@@ -16,7 +16,9 @@ export const Defaults = {
     showAutomaticRecognitionNotifications: true,
     spotifyOpenMode: "app",
     uiStyle: "classic",
-    fileGuessBackend: "shazam"
+    fileGuessBackend: "shazam",
+    showLyrics: true,
+    lyricsFallback: ["lyricsplus", "lrclib", "kugou", "apple_music"]
 }
 
 export async function getStorage(key) {

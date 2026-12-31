@@ -2,6 +2,7 @@
 // Request shape follows lx-music-desktop-enhanced's kgRecognizer:
 // s16le mono 8 kHz PCM, Android signature MD5(key + sorted params + raw body + key).
 
+import { getStorage } from "../common/storageHelper.js"
 import { artistFields, compactResult, yearFromDate } from "../common/songResult.js"
 
 const ANDROID_KEY = "OIlwieks28dk2k092lksi2UIkp"
@@ -16,7 +17,13 @@ export async function kugouGuess(audio) {
     const items = Array.isArray(response?.data)
         ? response.data
         : (response?.data?.list ?? response?.data?.songs ?? [])
-    const song = items.map(mapItem).find(Boolean)
+    const recognizeCovers = await getStorage("kugouRecognizeCovers")
+    // db_from "cover" means the input matched through Kugou's cover index.
+    // Related suggestions omit db_from, so they must not count as original matches.
+    const candidates = recognizeCovers
+        ? items
+        : items.filter(item => item?.db_from && item.db_from !== "cover")
+    const song = candidates.map(mapItem).find(Boolean)
     if (response?.status !== 1 || !song) {
         throw new Error(response?.error_msg || response?.msg || "Kugou recognition found no match")
     }

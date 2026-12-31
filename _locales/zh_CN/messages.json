@@ -237,6 +237,18 @@
     "message": "腾讯",
     "description": "Tencent section title"
   },
+  "kugou": {
+    "message": "酷狗",
+    "description": "Kugou section title"
+  },
+  "recognizeCoverSongs": {
+    "message": "识别翻唱歌曲",
+    "description": "Kugou setting to accept cover or humming matches"
+  },
+  "recognizeCoverSongsDescription": {
+    "message": "关闭后，将忽略酷狗判定为翻唱或哼唱的结果。",
+    "description": "Explanation of the Kugou cover recognition setting"
+  },
   "history": {
     "message": "历史记录",
     "description": "History title"

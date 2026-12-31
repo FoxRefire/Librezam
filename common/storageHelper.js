@@ -9,6 +9,7 @@ export const Defaults = {
     acrIsUseDefaultCredential: true,
     acrMode: "both",
     tencentMode: "both",
+    kugouRecognizeCovers: true,
     selectedStreamingProviders: ["apple", "deezer", "spotify", "youtube"],
     enableExperimentalFix: true,
     noAppendHosts: ["osu.ppy.sh"],

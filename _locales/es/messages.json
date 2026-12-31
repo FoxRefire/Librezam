@@ -237,6 +237,18 @@
     "message": "Tencent",
     "description": "Tencent section title"
   },
+  "kugou": {
+    "message": "Kugou",
+    "description": "Kugou section title"
+  },
+  "recognizeCoverSongs": {
+    "message": "Reconocer versiones cover",
+    "description": "Kugou setting to accept cover or humming matches"
+  },
+  "recognizeCoverSongsDescription": {
+    "message": "Si está desactivado, se ignoran las coincidencias de Kugou marcadas como cover o tarareo.",
+    "description": "Explanation of the Kugou cover recognition setting"
+  },
   "history": {
     "message": "Historial",
     "description": "History title"

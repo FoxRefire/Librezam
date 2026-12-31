@@ -58,3 +58,8 @@ document.getElementById("tencentMode").addEventListener("change", async (event) 
         await setStorage("tencentMode", event.target.value)
     }
 });
+
+kugouRecognizeCovers.checked = await getStorage("kugouRecognizeCovers")
+kugouRecognizeCovers.addEventListener("change", async () => {
+    await setStorage("kugouRecognizeCovers", kugouRecognizeCovers.checked)
+})

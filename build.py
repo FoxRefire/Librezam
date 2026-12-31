@@ -196,7 +196,15 @@ if __name__ == '__main__':
     base_dir = os.path.dirname(os.path.abspath(__file__))
     # For watch mode, don't exclude manifest files as they should trigger rebuilds
     # For normal build, exclude them to avoid copying them to dist
-    exclude_list = ['dist', 'manifest.json', 'build.py', '.git', '.gitignore', 'requirements.txt']
+    exclude_list = [
+        'dist',
+        'manifest.json',
+        'build.py',
+        '.git',
+        '.gitignore',
+        'requirements.txt',
+        'store_descriptions',
+    ]
     if not args.watch:
         # In non-watch mode, exclude manifest files from being copied
         exclude_list.extend(['manifest_chrome.json', 'manifest_firefox.json', 'manifest_ffdroid.json'])

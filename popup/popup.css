@@ -15,8 +15,8 @@
 body {
     margin: 0;
     box-sizing: border-box;
-    width: 350px;
-    height: 500px;
+    width: var(--popup-width, 360px);
+    height: var(--popup-height, 540px);
     background-image: url("/images/background-2.webp"); /*default*/
     background-size: cover;
     background-position: center;
@@ -34,20 +34,20 @@ body {
    rotation, pulse scale) change the popup size every frame. Firefox keeps
    the specified body box. Lock the root so the viewport cannot grow. */
 html:has(body.main) {
-    width: 350px;
-    height: 500px;
-    max-width: 350px;
-    max-height: 500px;
+    width: var(--popup-width, 360px);
+    height: var(--popup-height, 540px);
+    max-width: var(--popup-width, 360px);
+    max-height: var(--popup-height, 540px);
     overflow: hidden;
 }
 
 body.main {
     display: flex;
     flex-direction: column;
-    width: 350px;
-    height: 500px;
-    max-width: 350px;
-    max-height: 500px;
+    width: var(--popup-width, 360px);
+    height: var(--popup-height, 540px);
+    max-width: var(--popup-width, 360px);
+    max-height: var(--popup-height, 540px);
     overflow: hidden;
 }
 /* Reusable elements */

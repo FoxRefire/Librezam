@@ -3,15 +3,17 @@
 html, body.file-guess {
     width: auto !important;
     height: auto !important;
+    min-width: 0 !important;
+    min-height: 100vh;
     max-width: none !important;
     max-height: none !important;
-    min-height: 100vh;
     overflow: auto !important;
 }
 
 body.themed.file-guess {
     width: auto !important;
     height: auto !important;
+    min-width: 0 !important;
     padding: 0 !important;
     background: var(--bg);
     color: var(--text);

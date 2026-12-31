@@ -52,6 +52,10 @@
 
 /* ---------- Page ---------- */
 
+html:has(body.themed) {
+    background-color: var(--bg);
+}
+
 body.themed {
     width: 360px;
     height: 540px;
@@ -62,6 +66,17 @@ body.themed {
     padding: 60px 14px 18px !important;
     scrollbar-width: thin;
     scrollbar-color: var(--surface-hover) transparent;
+}
+
+/* Firefox for Android opens extension pages in a full-screen view. */
+@media (min-width: 361px), (min-height: 541px) {
+    html:has(body.themed),
+    body.themed {
+        width: 100%;
+        height: 100%;
+        max-width: none;
+        max-height: none;
+    }
 }
 
 body.themed a { color: var(--brand-light); }

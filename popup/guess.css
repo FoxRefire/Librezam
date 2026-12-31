@@ -39,6 +39,7 @@ html {
     max-width: 360px;
     max-height: 540px;
     overflow: hidden;
+    background-color: var(--bg);
 }
 
 body {
@@ -54,6 +55,18 @@ body {
     background-color: var(--bg);
     scrollbar-width: thin;
     scrollbar-color: var(--surface-hover) transparent;
+}
+
+/* Firefox for Android opens the popup as a full-screen view. Keep the
+   desktop popup size, and fill the viewport when the screen is larger. */
+@media (min-width: 361px), (min-height: 541px) {
+    html,
+    body {
+        width: 100%;
+        height: 100%;
+        max-width: none;
+        max-height: none;
+    }
 }
 
 button {

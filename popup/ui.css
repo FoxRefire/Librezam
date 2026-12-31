@@ -4,8 +4,8 @@
     /* Desktop extension window size. Change these two values to resize the
        popup and settings pages together. Larger viewports, such as Firefox
        for Android, fill the screen instead. */
-    --popup-width: 360px;
-    --popup-height: 540px;
+    --popup-width: 400px;
+    --popup-height: 615px;
     --ui-brand: var(--brand, #1a70d8);
     --ui-brand-light: var(--brand-light, #4f95ec);
     --ui-surface: var(--surface, #171a21);

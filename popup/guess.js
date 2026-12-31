@@ -4,11 +4,14 @@ import { getStorage, setStorage } from "../common/storageHelper.js"
 import { t } from "./i18n.js"
 import { STREAMING_PROVIDERS } from "../common/streamingProviders.js"
 import { extraMetaLine, formatClock } from "../common/songResult.js"
+import { fetchLyrics } from "../common/lyrics.js"
+import { hideLyrics, renderLyrics } from "./lyricsView.js"
 
 // Trust Media Session metadata only on major music services (not arbitrary video titles).
 const MUSIC_SERVICES = /^(open\.spotify\.com|music\.apple\.com|music\.amazon\.[a-z.]+|(listen\.)?tidal\.com|www\.deezer\.com)$/
 
 let isBusy = false
+let lyricsRequest = 0
 
 function tabHostname(tab) {
     try {
@@ -61,6 +64,10 @@ function init() {
 // UI state: "idle" | "listening" | "result" | "error"
 function setState(state) {
     document.body.dataset.state = state
+    if (state !== "result") {
+        lyricsRequest += 1
+        hideLyrics(document.getElementById("lyricsPanel"))
+    }
 }
 
 function menuController() {
@@ -510,6 +517,28 @@ async function writeResult(result){
     // Update streaming providers
     await updateStreamingProviders(result)
     setState("result")
+    document.getElementById("lyricsPanel").classList.remove("is-expanded")
+    loadLyrics(result)
+}
+
+async function loadLyrics(result) {
+    const request = ++lyricsRequest
+    const panel = document.getElementById("lyricsPanel")
+    const lyricsOptions = () => ({
+        offsetMs: result.matchOffsetMs,
+        expanded: panel.classList.contains("is-expanded"),
+    })
+    if (result.lyrics?.lines) {
+        renderLyrics(panel, result.lyrics, lyricsOptions())
+        return
+    }
+
+    renderLyrics(panel, null, { ...lyricsOptions(), status: "loading" })
+    const lyrics = await fetchLyrics(result)
+    if (request !== lyricsRequest) return
+    if (lyrics) result.lyrics = lyrics
+    renderLyrics(panel, lyrics, lyricsOptions())
+    if (lyrics) await updateStoredSong(result, { lyrics })
 }
 
 async function updateStreamingProviders(result) {

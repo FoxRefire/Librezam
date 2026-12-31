@@ -304,6 +304,63 @@ body.themed.file-guess {
 
 .result-meta:empty { display: none; }
 
+.file-card .lyrics-panel {
+    grid-column: 1 / -1;
+    margin-top: 4px;
+    padding: 4px;
+    border: 1px solid var(--line);
+    border-radius: 10px;
+    background: var(--surface-2);
+}
+.file-card .lyrics-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    width: 100%;
+    padding: 6px 8px;
+    border: 0;
+    border-radius: 8px;
+    background: none;
+    color: inherit;
+    cursor: pointer;
+}
+.file-card .lyrics-header:hover { background: var(--hover); }
+.file-card .lyrics-header-meta {
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+}
+.file-card .lyrics-toggle {
+    font-size: 18px;
+    color: var(--muted);
+}
+.file-card .lyrics-title {
+    font-size: 12px;
+    font-weight: 650;
+    color: var(--muted);
+}
+.file-card .lyrics-source {
+    font-size: 11px;
+    color: var(--faint, var(--muted));
+}
+.file-card .lyrics-body {
+    display: none;
+    position: relative;
+    max-height: 220px;
+    overflow: auto;
+    padding: 2px 8px 8px;
+    font-size: 13px;
+    line-height: 1.55;
+}
+.file-card .lyrics-panel.is-expanded .lyrics-body { display: block; }
+.file-card .lyrics-body.is-muted { color: var(--muted); }
+.file-card .lyrics-line { padding: 1px 0; overflow-wrap: anywhere; }
+.file-card .lyrics-line.is-active {
+    color: var(--brand-light);
+    font-weight: 650;
+}
+
 .icon-btn {
     display: inline-flex;
     align-items: center;

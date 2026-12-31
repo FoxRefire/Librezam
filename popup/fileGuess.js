@@ -12,6 +12,8 @@ import {
 } from "../common/fileAudio.js"
 import { readFileMetadata, taggedFileName, writeRecognitionTags } from "../common/fileTags.js"
 import { extraMetaLine, formatClock } from "../common/songResult.js"
+import { fetchLyrics } from "../common/lyrics.js"
+import { renderLyrics } from "./lyricsView.js"
 
 const BACKEND_NAMES = {
     shazam: "Shazam",
@@ -234,6 +236,7 @@ function renderItem(item) {
                 <input class="result-album" type="text" placeholder="${escapeAttr(t("album"))}">
                 <div class="result-meta"></div>
             </div>
+            <div class="lyrics-panel" hidden></div>
         </div>
     `
 
@@ -272,6 +275,12 @@ function renderItem(item) {
         const meta = [extraMetaLine(item.result)]
         if (item.result.matchOffsetMs != null) meta.push(t("matchedAt", [formatClock(item.result.matchOffsetMs)]))
         card.querySelector(".result-meta").textContent = meta.filter(Boolean).join(" · ")
+        renderLyrics(card.querySelector(".lyrics-panel"), item.result.lyrics, {
+            offsetMs: item.result.matchOffsetMs,
+            status: item.lyricsStatus,
+            expanded: Boolean(item.lyricsExpanded),
+            onToggle: expanded => { item.lyricsExpanded = expanded },
+        })
     }
 
     bindCard(card, item)
@@ -459,7 +468,10 @@ async function recognizeItem(item) {
         item.result = result
         item.taggedBytes = null
         item.status = "recognized"
+        item.lyricsStatus = "loading"
+        item.lyricsExpanded = false
         await saveHistory(result)
+        await attachLyrics(item)
     } catch (e) {
         console.log(e)
         item.status = "error"
@@ -484,7 +496,11 @@ async function writeItemTags(item) {
     updateToolbar()
 
     try {
-        item.taggedBytes = await writeRecognitionTags(item.file, item.result)
+        if (!item.result.lyrics && item.lyricsStatus !== "missing") await attachLyrics(item)
+        item.taggedBytes = await writeRecognitionTags(item.file, {
+            ...item.result,
+            lyrics: item.result.lyrics?.plain,
+        })
         item.status = "tagged"
         downloadTagged(item)
         uiToast(t("tagsWritten"))
@@ -555,6 +571,20 @@ function updateToolbar() {
     recognizeAllBtn.disabled = !hasReady || items.some(item => item.busy)
     writeAllTagsBtn.disabled = !items.some(item => item.result) || items.some(item => item.busy)
     clearFilesBtn.disabled = !items.length
+}
+
+async function attachLyrics(item) {
+    if (!item.result) return
+    if (item.result.lyrics?.lines) {
+        item.lyricsStatus = "ready"
+        return
+    }
+    item.lyricsStatus = "loading"
+    renderItem(item)
+    const lyrics = await fetchLyrics(item.result)
+    if (lyrics) item.result.lyrics = lyrics
+    item.lyricsStatus = lyrics ? "ready" : "missing"
+    if (lyrics) await saveHistory(item.result)
 }
 
 async function saveHistory(result) {

@@ -632,5 +632,17 @@
   "acrDefaultFileRecognitionBlocked": {
     "message": "Default ACRCloud credentials cannot be used for file recognition. Add your own API key or choose another backend.",
     "description": "Error when file recognition is attempted with built-in ACRCloud keys"
+  },
+  "lyrics": {
+    "message": "Letra",
+    "description": "Lyrics section title"
+  },
+  "loadingLyrics": {
+    "message": "Cargando la letra...",
+    "description": "Status while lyrics are being fetched"
+  },
+  "lyricsNotFound": {
+    "message": "No se encontró la letra",
+    "description": "Status when no lyrics provider returned text"
   }
 }

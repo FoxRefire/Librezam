@@ -632,5 +632,17 @@
   "acrDefaultFileRecognitionBlocked": {
     "message": "Default ACRCloud credentials cannot be used for file recognition. Add your own API key or choose another backend.",
     "description": "Error when file recognition is attempted with built-in ACRCloud keys"
+  },
+  "lyrics": {
+    "message": "歌词",
+    "description": "Lyrics section title"
+  },
+  "loadingLyrics": {
+    "message": "正在获取歌词...",
+    "description": "Status while lyrics are being fetched"
+  },
+  "lyricsNotFound": {
+    "message": "未找到歌词",
+    "description": "Status when no lyrics provider returned text"
   }
 }

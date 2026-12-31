@@ -632,5 +632,17 @@
   "recognizeCoverSongs": {
     "message": "カバー楽曲を認識する",
     "description": "Shared setting to accept cover or humming matches"
+  },
+  "lyrics": {
+    "message": "歌詞",
+    "description": "Lyrics section title"
+  },
+  "loadingLyrics": {
+    "message": "歌詞を取得しています...",
+    "description": "Status while lyrics are being fetched"
+  },
+  "lyricsNotFound": {
+    "message": "歌詞が見つかりませんでした",
+    "description": "Status when no lyrics provider returned text"
   }
 }

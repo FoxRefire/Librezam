@@ -55,6 +55,7 @@ async function buildPatch(tags) {
     if (tags.composer) patch.composer = tags.composer
     if (tags.trackNumber) patch.track = { no: Number(tags.trackNumber) }
     if (tags.discNumber) patch.disk = { no: Number(tags.discNumber) }
+    if (tags.lyrics) patch.lyrics = tags.lyrics
 
     const picture = tags.picture || await fetchCoverPicture(tags.art)
     if (picture) patch.picture = [picture]

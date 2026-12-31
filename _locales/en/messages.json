@@ -632,5 +632,17 @@
   "recognizeCoverSongs": {
     "message": "Recognize cover songs",
     "description": "Shared setting to accept cover or humming matches"
+  },
+  "lyrics": {
+    "message": "Lyrics",
+    "description": "Lyrics section title"
+  },
+  "loadingLyrics": {
+    "message": "Loading lyrics...",
+    "description": "Status while lyrics are being fetched"
+  },
+  "lyricsNotFound": {
+    "message": "No lyrics found",
+    "description": "Status when no lyrics provider returned text"
   }
 }

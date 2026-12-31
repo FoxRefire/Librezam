@@ -653,6 +653,18 @@
     "message": "Kein Liedtext gefunden",
     "description": "Status when no lyrics provider returned text"
   },
+  "copyLyrics": {
+    "message": "Liedtext kopieren",
+    "description": "Button that copies the displayed lyrics"
+  },
+  "lyricsCopied": {
+    "message": "Liedtext kopiert",
+    "description": "Confirmation after lyrics are copied"
+  },
+  "copyLyricsFailed": {
+    "message": "Liedtext konnte nicht kopiert werden",
+    "description": "Error when copying lyrics fails"
+  },
   "lyricsFallbackDescription": {
     "message": "Liedtext-Anbieter werden in dieser Reihenfolge versucht. Wenn ein Anbieter keinen synchronisierten Text hat, wird der nächste versucht.",
     "description": "Lyrics fallback settings description"

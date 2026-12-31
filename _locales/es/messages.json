@@ -653,6 +653,18 @@
     "message": "No se encontró la letra",
     "description": "Status when no lyrics provider returned text"
   },
+  "copyLyrics": {
+    "message": "Copiar letra",
+    "description": "Button that copies the displayed lyrics"
+  },
+  "lyricsCopied": {
+    "message": "Letra copiada",
+    "description": "Confirmation after lyrics are copied"
+  },
+  "copyLyricsFailed": {
+    "message": "No se pudo copiar la letra",
+    "description": "Error when copying lyrics fails"
+  },
   "lyricsFallbackDescription": {
     "message": "Los proveedores de letras se prueban en este orden. Si uno no tiene letras sincronizadas, se prueba el siguiente.",
     "description": "Lyrics fallback settings description"

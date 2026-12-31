@@ -653,6 +653,18 @@
     "message": "Текст песни не найден",
     "description": "Status when no lyrics provider returned text"
   },
+  "copyLyrics": {
+    "message": "Копировать текст",
+    "description": "Button that copies the displayed lyrics"
+  },
+  "lyricsCopied": {
+    "message": "Текст скопирован",
+    "description": "Confirmation after lyrics are copied"
+  },
+  "copyLyricsFailed": {
+    "message": "Не удалось скопировать текст",
+    "description": "Error when copying lyrics fails"
+  },
   "lyricsFallbackDescription": {
     "message": "Источники текстов проверяются в этом порядке. Если синхронизированного текста нет, используется следующий источник.",
     "description": "Lyrics fallback settings description"

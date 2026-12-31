@@ -393,19 +393,39 @@ body[data-state="result"] #result { display: block; animation: rise 0.35s ease; 
 .lyrics-header {
     display: flex;
     align-items: center;
+    gap: 2px;
+    width: 100%;
+}
+.lyrics-toggle-btn {
+    display: flex;
+    align-items: center;
     justify-content: space-between;
     gap: 8px;
-    width: 100%;
+    flex: 1;
+    min-width: 0;
     padding: 6px 8px;
     border-radius: 8px;
     color: inherit;
 }
-.lyrics-header:hover { background: var(--hover); }
+.lyrics-toggle-btn:hover { background: var(--hover); }
 .lyrics-header-meta {
     display: inline-flex;
     align-items: center;
     gap: 4px;
 }
+.lyrics-copy {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 28px;
+    height: 28px;
+    border-radius: 8px;
+    color: var(--muted);
+    flex: none;
+}
+.lyrics-copy .material-icons { font-size: 16px; }
+.lyrics-copy:hover { background: var(--hover); color: var(--text); }
+.lyrics-copy.is-copied { color: var(--brand-light); }
 .lyrics-toggle {
     font-size: 18px;
     color: var(--muted);

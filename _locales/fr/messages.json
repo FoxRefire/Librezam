@@ -653,6 +653,18 @@
     "message": "Aucune parole trouvée",
     "description": "Status when no lyrics provider returned text"
   },
+  "copyLyrics": {
+    "message": "Copier les paroles",
+    "description": "Button that copies the displayed lyrics"
+  },
+  "lyricsCopied": {
+    "message": "Paroles copiées",
+    "description": "Confirmation after lyrics are copied"
+  },
+  "copyLyricsFailed": {
+    "message": "Impossible de copier les paroles",
+    "description": "Error when copying lyrics fails"
+  },
   "lyricsFallbackDescription": {
     "message": "Les fournisseurs de paroles sont essayés dans cet ordre. Si un fournisseur n'a pas de paroles synchronisées, le suivant est essayé.",
     "description": "Lyrics fallback settings description"

@@ -12,15 +12,18 @@ export function renderLyrics(container, lyrics, { offsetMs, status, expanded = f
     container.innerHTML = ""
     container.classList.toggle("is-expanded", Boolean(expanded))
 
-    const header = document.createElement("button")
-    header.type = "button"
+    const header = document.createElement("div")
     header.className = "lyrics-header"
-    header.setAttribute("aria-expanded", String(Boolean(expanded)))
+
+    const toggle = document.createElement("button")
+    toggle.type = "button"
+    toggle.className = "lyrics-toggle-btn"
+    toggle.setAttribute("aria-expanded", String(Boolean(expanded)))
 
     const title = document.createElement("span")
     title.className = "lyrics-title"
     title.textContent = t("lyrics")
-    header.appendChild(title)
+    toggle.appendChild(title)
 
     const meta = document.createElement("span")
     meta.className = "lyrics-header-meta"
@@ -34,14 +37,20 @@ export function renderLyrics(container, lyrics, { offsetMs, status, expanded = f
     icon.className = "material-icons lyrics-toggle"
     icon.textContent = expanded ? "expand_less" : "expand_more"
     meta.appendChild(icon)
-    header.appendChild(meta)
+    toggle.appendChild(meta)
+    header.appendChild(toggle)
+
+    const plainText = lyricsPlainText(lyrics)
+    if (plainText && status !== "loading") {
+        header.appendChild(createCopyButton(plainText))
+    }
     container.appendChild(header)
 
     const body = document.createElement("div")
     body.className = "lyrics-body"
     container.appendChild(body)
 
-    header.addEventListener("click", () => {
+    toggle.addEventListener("click", () => {
         const next = !container.classList.contains("is-expanded")
         setLyricsExpanded(container, next)
         onToggle?.(next)
@@ -152,11 +161,58 @@ export function stopLyricsFollow(container) {
     followState.delete(container)
 }
 
+function lyricsPlainText(lyrics) {
+    if (lyrics?.plain?.trim()) return lyrics.plain.trim()
+    return (lyrics?.lines || []).map(line => line.text).filter(Boolean).join("\n")
+}
+
+function createCopyButton(plainText) {
+    const button = document.createElement("button")
+    button.type = "button"
+    button.className = "lyrics-copy"
+    button.title = t("copyLyrics")
+    button.setAttribute("aria-label", t("copyLyrics"))
+
+    const icon = document.createElement("i")
+    icon.className = "material-icons"
+    icon.textContent = "content_copy"
+    button.appendChild(icon)
+
+    let resetTimer = null
+    button.addEventListener("click", async event => {
+        event.preventDefault()
+        event.stopPropagation()
+        const copied = await copyText(plainText)
+        icon.textContent = copied ? "check" : "content_copy"
+        button.title = copied ? t("lyricsCopied") : t("copyLyricsFailed")
+        button.setAttribute("aria-label", button.title)
+        button.classList.toggle("is-copied", copied)
+        clearTimeout(resetTimer)
+        resetTimer = setTimeout(() => {
+            icon.textContent = "content_copy"
+            button.title = t("copyLyrics")
+            button.setAttribute("aria-label", t("copyLyrics"))
+            button.classList.remove("is-copied")
+        }, 1600)
+    })
+    return button
+}
+
+async function copyText(text) {
+    try {
+        await navigator.clipboard.writeText(text)
+        return true
+    } catch (error) {
+        console.log("Failed to copy lyrics:", error)
+        return false
+    }
+}
+
 function setLyricsExpanded(container, expanded) {
     container.classList.toggle("is-expanded", expanded)
-    const header = container.querySelector(".lyrics-header")
+    const toggle = container.querySelector(".lyrics-toggle-btn")
     const icon = container.querySelector(".lyrics-toggle")
-    if (header) header.setAttribute("aria-expanded", String(expanded))
+    if (toggle) toggle.setAttribute("aria-expanded", String(expanded))
     if (icon) icon.textContent = expanded ? "expand_less" : "expand_more"
     if (!expanded) return
 

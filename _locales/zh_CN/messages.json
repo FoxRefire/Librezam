@@ -653,6 +653,18 @@
     "message": "未找到歌词",
     "description": "Status when no lyrics provider returned text"
   },
+  "copyLyrics": {
+    "message": "复制歌词",
+    "description": "Button that copies the displayed lyrics"
+  },
+  "lyricsCopied": {
+    "message": "已复制歌词",
+    "description": "Confirmation after lyrics are copied"
+  },
+  "copyLyricsFailed": {
+    "message": "无法复制歌词",
+    "description": "Error when copying lyrics fails"
+  },
   "lyricsFallbackDescription": {
     "message": "按此顺序尝试歌词来源。如果没有同步歌词，则尝试下一个来源。",
     "description": "Lyrics fallback settings description"

@@ -653,6 +653,18 @@
     "message": "가사를 찾지 못했습니다",
     "description": "Status when no lyrics provider returned text"
   },
+  "copyLyrics": {
+    "message": "가사 복사",
+    "description": "Button that copies the displayed lyrics"
+  },
+  "lyricsCopied": {
+    "message": "가사를 복사했습니다",
+    "description": "Confirmation after lyrics are copied"
+  },
+  "copyLyricsFailed": {
+    "message": "가사를 복사하지 못했습니다",
+    "description": "Error when copying lyrics fails"
+  },
   "lyricsFallbackDescription": {
     "message": "이 순서로 가사 제공자를 시도합니다. 동기화 가사가 없으면 다음 제공자를 시도합니다.",
     "description": "Lyrics fallback settings description"

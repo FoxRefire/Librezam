@@ -315,9 +315,16 @@ body.themed.file-guess {
 .file-card .lyrics-header {
     display: flex;
     align-items: center;
+    gap: 2px;
+    width: 100%;
+}
+.file-card .lyrics-toggle-btn {
+    display: flex;
+    align-items: center;
     justify-content: space-between;
     gap: 8px;
-    width: 100%;
+    flex: 1;
+    min-width: 0;
     padding: 6px 8px;
     border: 0;
     border-radius: 8px;
@@ -325,12 +332,28 @@ body.themed.file-guess {
     color: inherit;
     cursor: pointer;
 }
-.file-card .lyrics-header:hover { background: var(--hover); }
+.file-card .lyrics-toggle-btn:hover { background: var(--hover); }
 .file-card .lyrics-header-meta {
     display: inline-flex;
     align-items: center;
     gap: 4px;
 }
+.file-card .lyrics-copy {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 28px;
+    height: 28px;
+    border: 0;
+    border-radius: 8px;
+    background: none;
+    color: var(--muted);
+    cursor: pointer;
+    flex: none;
+}
+.file-card .lyrics-copy .material-icons { font-size: 16px; }
+.file-card .lyrics-copy:hover { background: var(--hover); color: var(--text); }
+.file-card .lyrics-copy.is-copied { color: var(--brand-light); }
 .file-card .lyrics-toggle {
     font-size: 18px;
     color: var(--muted);

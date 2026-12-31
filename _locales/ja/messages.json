@@ -653,6 +653,18 @@
     "message": "歌詞が見つかりませんでした",
     "description": "Status when no lyrics provider returned text"
   },
+  "copyLyrics": {
+    "message": "歌詞をコピー",
+    "description": "Button that copies the displayed lyrics"
+  },
+  "lyricsCopied": {
+    "message": "歌詞をコピーしました",
+    "description": "Confirmation after lyrics are copied"
+  },
+  "copyLyricsFailed": {
+    "message": "歌詞をコピーできませんでした",
+    "description": "Error when copying lyrics fails"
+  },
   "lyricsFallbackDescription": {
     "message": "この順番で歌詞プロバイダーを試します。同期歌詞がなければ次のプロバイダーを試します。",
     "description": "Lyrics fallback settings description"

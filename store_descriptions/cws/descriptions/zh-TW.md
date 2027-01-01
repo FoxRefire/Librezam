@@ -10,10 +10,10 @@ https://github.com/FoxRefire/Librezam/issues/86
 
 ==Librezam 特色==
 
-- 可依後備規則自由設定的 6 個後端（Shazam、ACRCloud、Audd、Kugou、網易雲、騰訊）
-- 可自訂串流連結（Apple Music、Deezer、Spotify、YouTube、YouTube Music、KKBOX、SoundCloud、Tidal、Beatport、QQ 音樂、網易雲音樂、Google、DuckDuckGo、MusicBrainz）
-- 翻唱曲目辨識（ACRCloud、Kugou、騰訊）
-- 歌詞顯示（來自 Apple、LyricsPlus、LRCLIB、Kugou、網易雲、QQ 音樂）
+- 可依後備規則自由設定的 6 個後端
+- 可自訂串流連結
+- 翻唱曲目辨識（部分後端）
+- 多來源歌詞顯示
 - 支援分頁音訊、麥克風輸入、檔案辨識
 - 歷史記錄匯出與備份
 - 自動辨識
@@ -22,6 +22,8 @@ https://github.com/FoxRefire/Librezam/issues/86
 - 開源（AGPL）
 - 不進行與音樂辨識無關的遙測
 - 多瀏覽器支援
+
+支援的後端與串流目標可在螢幕截圖中查看。
 
 Android 版
 https://github.com/FoxRefire/LibrezamDroid

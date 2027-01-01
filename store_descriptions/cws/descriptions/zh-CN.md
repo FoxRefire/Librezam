@@ -10,10 +10,10 @@ https://github.com/FoxRefire/Librezam/issues/86
 
 ==Librezam 特性==
 
-- 可按回退规则自由配置的 6 个后端（Shazam、ACRCloud、Audd、Kugou、网易云、腾讯）
-- 可自定义流媒体链接（Apple Music、Deezer、Spotify、YouTube、YouTube Music、KKBOX、SoundCloud、Tidal、Beatport、QQ 音乐、网易云音乐、Google、DuckDuckGo、MusicBrainz）
-- 翻唱曲目识别（ACRCloud、Kugou、腾讯）
-- 歌词显示（来自 Apple、LyricsPlus、LRCLIB、Kugou、网易云、QQ 音乐）
+- 可按回退规则自由配置的 6 个后端
+- 可自定义流媒体链接
+- 翻唱曲目识别（部分后端）
+- 多来源歌词显示
 - 支持标签页音频、麦克风输入、文件识别
 - 历史记录导出与备份
 - 自动识别
@@ -22,6 +22,8 @@ https://github.com/FoxRefire/Librezam/issues/86
 - 开源（AGPL）
 - 不进行与音乐识别无关的遥测
 - 多浏览器支持
+
+支持的后端和流媒体目标可在截图中查看。
 
 Android 版
 https://github.com/FoxRefire/LibrezamDroid

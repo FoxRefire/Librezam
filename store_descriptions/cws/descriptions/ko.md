@@ -10,10 +10,10 @@ https://github.com/FoxRefire/Librezam/issues/86
 
 ==Librezam 특징==
 
-- 폴백 규칙으로 자유롭게 설정 가능한 6개 백엔드(Shazam, ACRCloud, Audd, Kugou, NetEase, Tencent)
-- 사용자 지정 스트리밍 링크(Apple Music, Deezer, Spotify, YouTube, YouTube Music, KKBOX, SoundCloud, Tidal, Beatport, QQ Music, NetEase Music, Google, DuckDuckGo, MusicBrainz)
-- 커버 곡 인식(ACRCloud, Kugou, Tencent)
-- 가사 표시(Apple, LyricsPlus, LRCLIB, Kugou, NetEase, QQ Music)
+- 폴백 규칙으로 자유롭게 설정 가능한 6개 백엔드
+- 사용자 지정 스트리밍 링크
+- 커버 곡 인식(일부 백엔드)
+- 여러 소스의 가사 표시
 - 탭 오디오, 마이크, 파일에서 인식
 - 기록 내보내기 및 백업
 - 자동 인식
@@ -22,6 +22,8 @@ https://github.com/FoxRefire/Librezam/issues/86
 - 오픈 소스(AGPL)
 - 음악 인식과 무관한 원격 측정 없음
 - 여러 브라우저 지원
+
+지원 백엔드와 스트리밍 대상은 스크린샷에서 확인할 수 있습니다.
 
 Android 앱
 https://github.com/FoxRefire/LibrezamDroid

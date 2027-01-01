@@ -10,10 +10,10 @@ https://github.com/FoxRefire/Librezam/issues/86
 
 ==Points forts de Librezam==
 
-- Six backends configurables (Shazam, ACRCloud, Audd, Kugou, NetEase, Tencent) avec règles de secours personnalisables
-- Liens de streaming personnalisables (Apple Music, Deezer, Spotify, YouTube, YouTube Music, KKBOX, SoundCloud, Tidal, Beatport, QQ Music, NetEase Music, Google, DuckDuckGo, MusicBrainz)
-- Reconnaissance des reprises (ACRCloud, Kugou, Tencent)
-- Paroles (Apple, LyricsPlus, LRCLIB, Kugou, NetEase, QQ Music)
+- Six backends configurables avec règles de secours personnalisables
+- Liens de streaming personnalisables
+- Reconnaissance des reprises (certains backends)
+- Paroles provenant de plusieurs sources
 - Reconnaissance depuis l'audio de l'onglet, le micro ou des fichiers
 - Export et sauvegarde de l'historique
 - Reconnaissance automatique
@@ -22,6 +22,8 @@ https://github.com/FoxRefire/Librezam/issues/86
 - Open source (AGPL)
 - Aucune télémétrie sans rapport avec la reconnaissance musicale
 - Prise en charge de plusieurs navigateurs
+
+Les backends et destinations de streaming pris en charge sont visibles dans les captures d'écran.
 
 Application Android
 https://github.com/FoxRefire/LibrezamDroid

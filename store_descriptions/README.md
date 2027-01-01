@@ -39,6 +39,7 @@ python3 store_descriptions/cws/sync_descriptions_from_amo.py
 ```
 
 `cws/descriptions/` drops two Firefox-only troubleshooting bullets (Netflix/DRM, media-element permissions).  
+It also removes long brand/site lists from the feature bullets. Chrome Web Store policy allows listing at most five supported websites or brands in the description; the full lists stay on the CWS screenshots (`03-backends.png`, `04-providers.png`) and in the AMO descriptions.  
 Summaries are usually copied from `amo/summaries/` into `cws/summaries/` when they change.
 
 Chrome Web Store screenshots must be **1280x800** or **640x400**, with square corners and no padding. Upload the PNGs in `cws/screenshots/` from the dashboard (up to 5).

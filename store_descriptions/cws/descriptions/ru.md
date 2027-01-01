@@ -10,10 +10,10 @@ https://github.com/FoxRefire/Librezam/issues/86
 
 ==Возможности Librezam==
 
-- Шесть настраиваемых бэкендов (Shazam, ACRCloud, Audd, Kugou, NetEase, Tencent) с правилами резервного переключения
-- Настраиваемые ссылки на стриминг (Apple Music, Deezer, Spotify, YouTube, YouTube Music, KKBOX, SoundCloud, Tidal, Beatport, QQ Music, NetEase Music, Google, DuckDuckGo, MusicBrainz)
-- Распознавание каверов (ACRCloud, Kugou, Tencent)
-- Тексты песен (Apple, LyricsPlus, LRCLIB, Kugou, NetEase, QQ Music)
+- Шесть настраиваемых бэкендов с правилами резервного переключения
+- Настраиваемые ссылки на стриминг
+- Распознавание каверов (некоторые бэкенды)
+- Тексты песен из нескольких источников
 - Распознавание с аудио вкладки, микрофона или из файлов
 - Экспорт и резервное копирование истории
 - Автоматическое распознавание
@@ -22,6 +22,8 @@ https://github.com/FoxRefire/Librezam/issues/86
 - Открытый исходный код (AGPL)
 - Нет телеметрии, не связанной с распознаванием музыки
 - Поддержка нескольких браузеров
+
+Поддерживаемые бэкенды и стриминговые сервисы показаны на скриншотах.
 
 Приложение для Android
 https://github.com/FoxRefire/LibrezamDroid

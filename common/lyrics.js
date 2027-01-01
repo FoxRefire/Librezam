@@ -18,6 +18,8 @@ export const LYRICS_PROVIDERS = [
     { id: "lyricsplus", name: "LyricsPlus" },
     { id: "lrclib", name: "LRCLIB" },
     { id: "kugou", name: "KuGou" },
+    { id: "netease", name: "NetEase" },
+    { id: "qq_music", name: "QQ Music" },
     { id: "apple_music", name: "Apple Music" },
 ]
 
@@ -28,6 +30,8 @@ const PROVIDERS = [
     { id: "lyricsplus", name: "LyricsPlus", getLyrics: getLyricsPlusLyrics },
     { id: "lrclib", name: "LRCLIB", getLyrics: getLrclibLyrics },
     { id: "kugou", name: "KuGou", getLyrics: getKugouLyrics },
+    { id: "netease", name: "NetEase", getLyrics: getNeteaseLyrics },
+    { id: "qq_music", name: "QQ Music", getLyrics: getQqMusicLyrics },
 ]
 
 const lyricsCache = new Map()
@@ -129,6 +133,10 @@ async function lookupLyrics(track, fallback) {
         apple: track.apple,
         isrc: track.isrc,
         upc: track.upc,
+        songId: track.songId,
+        songMid: track.songMid,
+        netease_music: track.netease_music,
+        qq_music: track.qq_music,
     }
 
     let plainFallback = null
@@ -223,6 +231,478 @@ async function getKugouLyrics(track) {
         return decodeBase64Utf8(downloadData.content)
     } catch (e) {
         return null
+    }
+}
+
+async function getNeteaseLyrics(track) {
+    const title = cleanTitle(track.title)
+    const artist = cleanArtist(track.artist || "")
+    const durationMs = track.durationMs || 0
+
+    try {
+        const knownId = neteaseSongIdFromResult(track)
+        let songIds = knownId ? [knownId] : await searchNeteaseSongIds(title, artist, durationMs, track.album)
+        if (!knownId && !songIds.length && artist) {
+            songIds = await searchNeteaseSongIds(title, "", durationMs, track.album)
+        }
+        for (const songId of songIds) {
+            const lyrics = await fetchNeteaseLyricsById(songId)
+            if (lyrics?.trim()) return lyrics.trim()
+        }
+    } catch (e) {}
+    return null
+}
+
+function neteaseSongIdFromResult(track) {
+    const url = String(track.netease_music || "")
+    return url.match(/[?&]id=(\d+)/)?.[1] || url.match(/\/song\/(\d+)/)?.[1] || null
+}
+
+async function searchNeteaseSongIds(title, artist, durationMs, album) {
+    const keyword = `${title} ${artist}`.trim()
+    if (!keyword) return []
+    const searchUrl = "https://music.163.com/api/cloudsearch/pc?s=" + encodeURIComponent(keyword) +
+        "&type=1&offset=0&limit=10"
+    const searchRes = await fetch(searchUrl, {
+        headers: { "Accept": "application/json", "User-Agent": USER_AGENT },
+    })
+    if (!searchRes.ok) return []
+    const songs = (await searchRes.json())?.result?.songs
+    if (!Array.isArray(songs) || !songs.length) return []
+    return rankNeteaseSongs(songs, title, artist, durationMs, album)
+        .filter(song => isAcceptableNeteaseSong(song, title, artist, durationMs))
+        .map(song => song.id)
+        .filter(Boolean)
+        .slice(0, 2)
+}
+
+function neteaseSongArtists(song) {
+    return (song.ar || song.artists || []).map(artist => artist?.name).filter(Boolean)
+}
+
+function isAcceptableNeteaseSong(song, title, artist, durationMs) {
+    const songName = cleanTitle(song.name || "").toLowerCase()
+    const normTitle = cleanTitle(title).toLowerCase()
+    if (!isCloseTitleMatch(songName, normTitle) || isAlternateCut(song.name, title)) return false
+    const songDur = song.dt || song.duration || 0
+    const durationClose = durationMs > 0 && songDur > 0 && Math.abs(songDur - durationMs) <= 15000
+    if (durationMs > 0 && songDur > 0 && !durationClose) return false
+    const normArtist = cleanArtist(artist).toLowerCase()
+    const songArtist = neteaseSongArtists(song).join(" ").toLowerCase()
+    if (normArtist && songArtist && !artistsLooselyMatch(songArtist, normArtist) && !(songName === normTitle && durationClose)) {
+        return false
+    }
+    return true
+}
+
+function rankNeteaseSongs(songs, title, artist, durationMs, album) {
+    const normTitle = cleanTitle(title).toLowerCase()
+    const normArtist = cleanArtist(artist).toLowerCase()
+    const normAlbum = String(album || "").trim().toLowerCase()
+    return [...songs].sort((a, b) => neteaseSongScore(b, normTitle, normArtist, durationMs, normAlbum) - neteaseSongScore(a, normTitle, normArtist, durationMs, normAlbum))
+}
+
+function neteaseSongScore(song, normTitle, normArtist, durationMs, normAlbum) {
+    const songName = cleanTitle(song.name || "").toLowerCase()
+    const songArtist = neteaseSongArtists(song).join(" ").toLowerCase()
+    const songAlbum = String(song.al?.name || song.album?.name || "").toLowerCase()
+    let score = 0
+    if (songName === normTitle) score += 100
+    else if (songName.startsWith(normTitle)) score += 50
+    else if (songName.includes(normTitle)) score += 20
+    if (normArtist && songArtist.includes(normArtist)) score += 40
+    const songDur = song.dt || song.duration || 0
+    if (durationMs > 0 && songDur > 0) {
+        const diff = Math.abs(songDur - durationMs)
+        if (diff < 10000) score += 30
+        else if (diff < 30000) score += 10
+    }
+    if (normAlbum && songAlbum && (songAlbum === normAlbum || songAlbum.includes(normAlbum))) score += 10
+    return score
+}
+
+async function fetchNeteaseLyricsById(songId) {
+    const lyricsRes = await fetch("https://music.163.com/api/song/lyric/v1?id=" + encodeURIComponent(songId) +
+        "&lv=1&kv=1&tv=-1&yv=1", {
+        headers: { "Accept": "application/json", "User-Agent": USER_AGENT },
+    })
+    if (!lyricsRes.ok) return null
+    const data = await lyricsRes.json()
+    const yrc = convertYrcToEnhancedLrc(data?.yrc?.lyric)
+    if (yrc?.trim()) return stripNeteaseCreditRows(yrc)
+    const lrc = stripNeteaseCreditRows(data?.lrc?.lyric)
+    return lrc?.trim() || null
+}
+
+function convertYrcToEnhancedLrc(yrc) {
+    if (!yrc || !String(yrc).trim()) return null
+    const lines = []
+    for (const rawLine of String(yrc).split(/\r?\n/)) {
+        const trimmed = rawLine.trim()
+        if (!trimmed || trimmed.startsWith("{")) continue
+        const lineMatch = trimmed.match(/^\[(\d+),(\d+)](.*)$/)
+        if (!lineMatch) continue
+        const lineStart = Number(lineMatch[1])
+        const content = lineMatch[3] || ""
+        const words = [...content.matchAll(/\((\d+),(\d+),\d+\)([^(]*)/g)]
+        if (!words.length) {
+            const text = content.replace(/\(\d+,\d+(?:,\d+)?\)/g, "").trim()
+            if (text) lines.push(msToLRCTimestamp(lineStart) + text)
+            continue
+        }
+        let lineStr = msToLRCTimestamp(lineStart)
+        let previous = ""
+        for (const word of words) {
+            const text = word[3] || ""
+            lineStr += "<" + msToLRCTimestampInline(Number(word[1])) + ">" + latinWordGap(previous, text) + text
+            previous = text
+        }
+        lines.push(lineStr)
+    }
+    return lines.length ? lines.join("\n") : null
+}
+
+function stripNeteaseCreditRows(raw) {
+    if (!raw) return ""
+    return String(raw).split(/\r?\n/).filter(line => {
+        const trimmed = line.trim()
+        if (!trimmed || trimmed.startsWith("{")) return false
+        const text = trimmed.replace(/^(?:\[\d{1,3}:\d{2}(?:[.:]\d{1,3})?])+/, "").trim()
+        return !/^(?:作词|作曲|编曲|作詞|編曲|詞曲|词曲|制作人|製作人|词|曲)\s*[:：]/.test(text)
+    }).join("\n")
+}
+
+async function getQqMusicLyrics(track) {
+    const title = cleanTitle(track.title)
+    const artist = cleanArtist(track.artist || "")
+    const durationMs = track.durationMs || 0
+
+    try {
+        const knownMid = qqSongMidFromResult(track)
+        let candidates = knownMid
+            ? [{ mid: knownMid, id: qqSongIdFromResult(track), title: track.title, artist: track.artist, album: track.album }]
+            : await searchQqSongs(title, artist)
+        if (!knownMid && !candidates.length && artist) {
+            candidates = await searchQqSongs(title, "")
+        }
+        const selected = knownMid ? candidates : pickQqSongs(candidates, title, artist, durationMs, track.album)
+        for (const song of selected) {
+            const lyrics = await fetchQqLyricsByMid(song.mid)
+            const cleaned = cleanQqLyrics(lyrics, song.title || title, song.artist || artist)
+            if (cleaned?.trim()) return cleaned.trim()
+            const pax = await fetchQqPaxLyrics(song)
+            const paxCleaned = cleanQqLyrics(pax, song.title || title, song.artist || artist)
+            if (paxCleaned?.trim()) return paxCleaned.trim()
+        }
+        const portato = await fetchQqPortatoLyrics(title, artist, durationMs, track.album)
+        const portatoCleaned = cleanQqLyrics(portato, title, artist)
+        if (portatoCleaned?.trim()) return portatoCleaned.trim()
+    } catch (e) {}
+    return null
+}
+
+function qqSongMidFromResult(track) {
+    const direct = String(track.songMid || "").trim()
+    if (/^[0-9A-Za-z]+$/.test(direct)) return direct
+    return String(track.qq_music || "").match(/songDetail\/([0-9A-Za-z]+)/)?.[1] || null
+}
+
+function qqSongIdFromResult(track) {
+    const url = String(track.qq_music || "")
+    if (!/songDetail\//.test(url) && !track.songMid) return 0
+    const id = Number(track.songId)
+    return Number.isFinite(id) && id > 0 ? id : 0
+}
+
+async function searchQqSongs(title, artist) {
+    const query = `${title} ${artist}`.trim()
+    if (!query) return []
+    const smartbox = await searchQqSmartbox(query)
+    if (smartbox.length) return smartbox
+    return searchQqCatalog(query)
+}
+
+async function searchQqCatalog(query) {
+    try {
+        const searchUrl = "https://c.y.qq.com/soso/fcgi-bin/client_search_cp?format=json&inCharset=utf8&outCharset=utf8&platform=yqq.json&new_json=1&n=20&p=1&w=" +
+            encodeURIComponent(query)
+        const searchRes = await fetch(searchUrl, {
+            headers: { "Accept": "application/json", "User-Agent": USER_AGENT },
+            signal: AbortSignal.timeout(2500),
+        })
+        if (!searchRes.ok) return []
+        const songs = (await searchRes.json())?.data?.song?.list
+        if (!Array.isArray(songs) || !songs.length) return []
+        return songs.map(song => {
+            const artists = (song.singer || song.artists || []).map(item => item?.name).filter(Boolean)
+            const durationMs = song.interval ? song.interval * 1000 : (song.duration > 20000 ? song.duration : (song.duration || 0) * 1000)
+            return {
+                id: song.id || 0,
+                mid: song.mid || song.songmid || "",
+                title: song.title || song.name || "",
+                artist: artists.join(", "),
+                artists,
+                album: song.album?.name || song.album || "",
+                durationMs,
+            }
+        }).filter(song => song.mid)
+    } catch (e) {
+        return []
+    }
+}
+
+async function searchQqSmartbox(query) {
+    try {
+        const searchUrl = "https://c.y.qq.com/splcloud/fcgi-bin/smartbox_new.fcg?format=json&inCharset=utf-8&outCharset=utf-8&key=" +
+            encodeURIComponent(query)
+        const searchRes = await fetch(searchUrl, {
+            headers: { "Accept": "application/json", "User-Agent": USER_AGENT },
+        })
+        if (!searchRes.ok) return []
+        const songs = (await searchRes.json())?.data?.song?.itemlist
+        if (!Array.isArray(songs) || !songs.length) return []
+        return songs.map(song => ({
+            id: Number(song.id) || 0,
+            mid: song.mid || "",
+            title: song.name || "",
+            artist: song.singer || "",
+            artists: song.singer ? [song.singer] : [],
+            album: "",
+            durationMs: 0,
+        })).filter(song => song.mid)
+    } catch (e) {
+        return []
+    }
+}
+
+function pickQqSongs(candidates, title, artist, durationMs, album) {
+    const normTitle = cleanTitle(title).toLowerCase()
+    const normArtist = cleanArtist(artist).toLowerCase()
+    const ranked = [...candidates].sort((a, b) => qqSongScore(b, normTitle, normArtist, durationMs, album) - qqSongScore(a, normTitle, normArtist, durationMs, album))
+    const acceptable = ranked.filter(song => isAcceptableQqSong(song, title, artist, durationMs))
+    return (acceptable.length ? acceptable : ranked.filter(song => isCloseTitleMatch(cleanTitle(song.title).toLowerCase(), normTitle) && !isAlternateCut(song.title, title))).slice(0, 2)
+}
+
+function isAcceptableQqSong(song, title, artist, durationMs) {
+    const songName = cleanTitle(song.title || "").toLowerCase()
+    const normTitle = cleanTitle(title).toLowerCase()
+    if (!isCloseTitleMatch(songName, normTitle) || isAlternateCut(song.title, title)) return false
+    const durationClose = durationMs > 0 && song.durationMs > 0 && Math.abs(song.durationMs - durationMs) <= 15000
+    if (durationMs > 0 && song.durationMs > 0 && !durationClose) return false
+    const normArtist = cleanArtist(artist).toLowerCase()
+    const songArtist = String(song.artist || "").toLowerCase()
+    if (normArtist && songArtist && !artistsLooselyMatch(songArtist, normArtist) && !(songName === normTitle && (durationClose || !song.durationMs))) {
+        return false
+    }
+    return true
+}
+
+function qqSongScore(song, normTitle, normArtist, durationMs, album) {
+    const songName = cleanTitle(song.title || "").toLowerCase()
+    const songArtist = String(song.artist || "").toLowerCase()
+    const songAlbum = String(song.album || "").toLowerCase()
+    const normAlbum = String(album || "").trim().toLowerCase()
+    let score = 0
+    if (songName === normTitle) score += 100
+    else if (songName.startsWith(normTitle)) score += 50
+    else if (songName.includes(normTitle)) score += 20
+    if (normArtist && songArtist.includes(normArtist)) score += 40
+    if (durationMs > 0 && song.durationMs > 0) {
+        const diff = Math.abs(song.durationMs - durationMs)
+        if (diff < 10000) score += 30
+        else if (diff < 30000) score += 10
+    }
+    if (normAlbum && songAlbum && (songAlbum === normAlbum || songAlbum.includes(normAlbum))) score += 10
+    return score
+}
+
+async function fetchQqLyricsByMid(songMid) {
+    if (!songMid) return null
+    const lyricsRes = await fetch("https://u.y.qq.com/cgi-bin/musicu.fcg", {
+        method: "POST",
+        headers: { "Accept": "application/json", "Content-Type": "application/json", "User-Agent": USER_AGENT },
+        body: JSON.stringify({
+            lyric: {
+                module: "music.musichallSong.PlayLyricInfo",
+                method: "GetPlayLyricInfo",
+                param: { songMID: songMid, songID: 0 },
+            },
+        }),
+    })
+    if (!lyricsRes.ok) return null
+    const data = (await lyricsRes.json())?.lyric?.data
+    const lyric = decodeMaybeBase64(data?.lyric)
+    if (lyric?.trim()) return lyric.trim()
+    return decodeMaybeBase64(data?.trans)?.trim() || null
+}
+
+async function fetchQqPaxLyrics(song) {
+    try {
+        const lyricsRes = await fetch("https://paxsenix.alwaysdata.net/getQQLyrics.php", {
+            method: "POST",
+            headers: { "Accept": "application/json", "Content-Type": "application/json", "User-Agent": USER_AGENT },
+            body: JSON.stringify({
+                artist: song.artists?.length ? song.artists : String(song.artist || "").split(/[,、/&]/).map(name => name.trim()).filter(Boolean),
+                album: song.album || "",
+                id: song.id || 0,
+                title: song.title || "",
+            }),
+        })
+        if (!lyricsRes.ok) return null
+        const raw = await lyricsRes.text()
+        return convertPaxQqResponse(raw)
+    } catch (e) {
+        return null
+    }
+}
+
+async function fetchQqPortatoLyrics(title, artist, durationMs, album) {
+    try {
+        const durationSec = Math.floor((durationMs || 0) / 1000)
+        const url = "https://lyrics-api.boidu.dev/qq/getLyrics?s=" + encodeURIComponent(title) +
+            "&a=" + encodeURIComponent(artist) +
+            (durationSec > 0 ? "&d=" + durationSec : "") +
+            (album ? "&al=" + encodeURIComponent(album) : "")
+        const res = await fetch(url, { headers: { "Accept": "application/json", "User-Agent": USER_AGENT } })
+        if (!res.ok) return null
+        const data = await res.json()
+        const raw = data?.lyrics || data?.lrc || data?.ttml || ""
+        return convertQqRawLyrics(raw)
+    } catch (e) {
+        return null
+    }
+}
+
+function convertPaxQqResponse(raw) {
+    const text = String(raw || "").trim()
+    if (!text) return null
+    try {
+        const data = JSON.parse(text)
+        const rows = Array.isArray(data) ? data : data?.content
+        if (Array.isArray(rows) && rows.length) {
+            return formatPaxContent(data?.type || "Syllable", rows)
+        }
+        if (typeof data?.lrc === "string" && data.lrc.trim()) return data.lrc.trim()
+        if (typeof data?.lyrics === "string" && data.lyrics.trim()) return convertQqRawLyrics(data.lyrics)
+    } catch (e) {}
+    return convertQqRawLyrics(text)
+}
+
+function convertQqRawLyrics(raw) {
+    let text = String(raw || "").trim()
+    if (!text) return null
+    const xmlContent = text.match(/LyricContent="([^"]*)"/)
+    if (xmlContent) {
+        text = xmlContent[1]
+            .replace(/&quot;/g, "\"")
+            .replace(/&apos;/g, "'")
+            .replace(/&lt;/g, "<")
+            .replace(/&gt;/g, ">")
+            .replace(/&amp;/g, "&")
+    }
+    if (/^\[\d+,\d+]/.test(text.split(/\r?\n/).find(line => /^\[\d+,\d+]/.test(line.trim())) || "")) {
+        return convertKaraokeLrc(text)
+    }
+    return text
+}
+
+function convertKaraokeLrc(raw) {
+    const lines = []
+    for (const rawLine of String(raw || "").split(/\r?\n/)) {
+        const trimmed = rawLine.trim()
+        const lineMatch = trimmed.match(/^\[(\d+),(\d+)](.*)$/)
+        if (!lineMatch) {
+            if (trimmed) lines.push(trimmed)
+            continue
+        }
+        const lineStart = Number(lineMatch[1])
+        const body = lineMatch[3] || ""
+        const prefixWords = [...body.matchAll(/\((\d+),(\d+)(?:,\d+)?\)([^()]*)/g)]
+        const suffixWords = [...body.matchAll(/([^()]*)\((\d+),(\d+)(?:,\d+)?\)/g)]
+        const prefixText = prefixWords.map(word => word[3] || "").join("")
+        const suffixText = suffixWords.map(word => word[1] || "").join("")
+        if (prefixWords.length && prefixText.length >= suffixText.length) {
+            let lineStr = msToLRCTimestamp(lineStart)
+            let previous = ""
+            for (const word of prefixWords) {
+                const text = word[3] || ""
+                lineStr += "<" + msToLRCTimestampInline(Number(word[1])) + ">" + latinWordGap(previous, text) + text
+                previous = text
+            }
+            lines.push(lineStr)
+            continue
+        }
+        if (suffixWords.length) {
+            let lineStr = msToLRCTimestamp(lineStart)
+            let previous = ""
+            for (const word of suffixWords) {
+                const text = word[1] || ""
+                lineStr += "<" + msToLRCTimestampInline(Number(word[2])) + ">" + latinWordGap(previous, text) + text
+                previous = text
+            }
+            lines.push(lineStr)
+            continue
+        }
+        const text = body.replace(/\(\d+,\d+(?:,\d+)?\)/g, "").trim()
+        lines.push(msToLRCTimestamp(lineStart) + text)
+    }
+    return lines.join("\n")
+}
+
+function cleanQqLyrics(raw, songTitle, artist) {
+    const converted = convertQqRawLyrics(raw)
+    if (!converted?.trim()) return null
+    const title = compactLyricText(cleanTitle(songTitle) || songTitle)
+    const artistName = compactLyricText(cleanArtist(artist))
+    const lines = converted.split(/\r?\n/)
+    const cleaned = []
+    let seenLyric = false
+    for (const line of lines) {
+        const text = line.replace(/^(?:\[\d{1,3}:\d{2}(?:[.:]\d{1,3})?])+/, "").replace(/<\d{1,3}:\d{2}(?:[.:]\d{1,3})?>/g, "").trim()
+        const compact = compactLyricText(text)
+        if (/^\[[a-zA-Z]+:/.test(text)) continue
+        if (/^(?:作词|作詞|作曲|作曲者|编曲|编曲者|編曲|編曲者|詞曲|词曲|作詞作曲|作词作曲|詞|词|曲)\s*[:：]/.test(text)) continue
+        if (!seenLyric && title && compact.includes(title) && (!artistName || compact.includes(artistName) || /\s[-–—]\s/.test(text))) continue
+        if (text) seenLyric = true
+        cleaned.push(line)
+    }
+    return cleaned.join("\n").trim()
+}
+
+function isCloseTitleMatch(songName, normTitle) {
+    if (!normTitle || !songName) return false
+    return songName === normTitle || songName.startsWith(normTitle + " ") || songName.startsWith(normTitle + "(") || songName.startsWith(normTitle + "（")
+}
+
+function artistsLooselyMatch(songArtist, normArtist) {
+    return songArtist.includes(normArtist) || normArtist.includes(cleanArtist(songArtist).toLowerCase())
+}
+
+function isAlternateCut(songTitle, queryTitle) {
+    const song = String(songTitle || "").toLowerCase()
+    const query = String(queryTitle || "").toLowerCase()
+    return /カラオケ|karaoke|instrumental|inst\.|伴奏|off vocal|original karaoke/.test(song) &&
+        !/カラオケ|karaoke|instrumental|inst\.|伴奏|off vocal|original karaoke/.test(query)
+}
+
+function compactLyricText(text) {
+    return String(text || "").toLowerCase().replace(/\s+/g, "")
+}
+
+function latinWordGap(previous, next) {
+    if (!previous || !next) return ""
+    if (/\s$/.test(previous) || /^\s/.test(next)) return ""
+    return /[A-Za-z0-9]$/.test(previous) && /^[A-Za-z0-9]/.test(next) ? " " : ""
+}
+
+function decodeMaybeBase64(value) {
+    const text = String(value || "").trim()
+    if (!text) return ""
+    if (/^\[[a-zA-Z]+:/.test(text) || /^\[\d{1,3}:\d{2}/.test(text)) return text
+    try {
+        return decodeBase64Utf8(text)
+    } catch (e) {
+        return text
     }
 }
 
@@ -440,7 +920,7 @@ function decodeBase64Utf8(base64) {
 }
 
 function lyricsCacheKey(track, fallback) {
-    return [track.title, track.artist, track.album, track.durationMs || 0, track.appleTrackId, track.isrc, track.upc, ...(fallback || [])]
+    return [track.title, track.artist, track.album, track.durationMs || 0, track.appleTrackId, track.isrc, track.upc, track.songId, track.songMid, ...(fallback || [])]
         .map(value => String(value || "").toLowerCase())
         .join("|")
 }

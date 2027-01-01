@@ -18,7 +18,7 @@ export const Defaults = {
     uiStyle: "classic",
     fileGuessBackend: "shazam",
     showLyrics: true,
-    lyricsFallback: ["lyricsplus", "lrclib", "kugou", "apple_music"]
+    lyricsFallback: ["lyricsplus", "lrclib", "kugou", "netease", "qq_music", "apple_music"]
 }
 
 export async function getStorage(key) {

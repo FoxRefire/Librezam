@@ -139,12 +139,14 @@ async function lookupLyrics(track, fallback) {
         qq_music: track.qq_music,
     }
 
+    await enrichLyricsQuery(query)
+
     let plainFallback = null
     for (const id of fallback) {
         const provider = PROVIDERS.find(entry => entry.id === id)
         if (!provider) continue
         try {
-            const raw = await provider.getLyrics(query)
+            const raw = await lookupProviderLyrics(provider, query)
             if (!raw || !String(raw).trim()) continue
             const parsed = parseLyrics(raw)
             if (!parsed.plain) continue
@@ -156,6 +158,51 @@ async function lookupLyrics(track, fallback) {
         }
     }
     return plainFallback
+}
+
+async function lookupProviderLyrics(provider, query) {
+    for (const identity of searchIdentities(query)) {
+        const raw = await provider.getLyrics({
+            ...query,
+            title: identity.title,
+            artist: identity.artist,
+            matchTitle: query.title,
+            matchArtist: query.artist,
+        })
+        if (raw && String(raw).trim()) return raw
+    }
+    return null
+}
+
+function searchIdentities(query) {
+    const titles = uniqueLyricValues([
+        query.title,
+        titleBase(query.title),
+        query.catalogTitle,
+        titleBase(query.catalogTitle),
+    ])
+    const artists = uniqueLyricValues([query.artist, query.catalogArtist])
+    const identities = []
+    for (const title of titles) {
+        for (const artist of artists.length ? artists : [""]) {
+            identities.push({ title, artist })
+        }
+    }
+    return identities.length ? identities : [{ title: query.title, artist: query.artist || "" }]
+}
+
+function uniqueLyricValues(values) {
+    const seen = new Set()
+    const out = []
+    for (const value of values) {
+        const text = String(value || "").trim()
+        if (!text) continue
+        const key = text.toLowerCase()
+        if (seen.has(key)) continue
+        seen.add(key)
+        out.push(text)
+    }
+    return out
 }
 
 async function readLyricsFallback() {
@@ -170,30 +217,145 @@ async function readLyricsFallback() {
     return [...DEFAULT_LYRICS_FALLBACK]
 }
 
+async function enrichLyricsQuery(query) {
+    try {
+        const song = await lookupItunesCatalogSong(query)
+        if (!song) return query
+        if (!query.durationMs && song.trackTimeMillis) query.durationMs = song.trackTimeMillis
+        if (!query.appleTrackId && song.trackId) query.appleTrackId = String(song.trackId)
+        if (!query.album && song.collectionName) query.album = song.collectionName
+
+        const catalogTitle = String(song.trackName || "").trim()
+        if (catalogTitle) query.catalogTitle = catalogTitle
+
+        const catalogArtist = String(song.artistName || "").trim()
+        if (catalogArtist) query.catalogArtist = catalogArtist
+    } catch (e) {}
+    return query
+}
+
+async function lookupItunesCatalogSong(query) {
+    const knownId = appleTrackIdFromResult(query)
+    if (knownId) {
+        const song = await lookupItunesSongById(knownId)
+        if (song) return song
+    }
+
+    const isrcIds = await lookupItunesTrackIdsByIsrc(query.isrc)
+    if (isrcIds[0]) {
+        const song = await lookupItunesSongById(isrcIds[0])
+        if (song) return song
+    }
+
+    return searchItunesCatalogSong(query.title, query.artist, query.durationMs)
+}
+
+async function searchItunesCatalogSong(title, artist, durationMs) {
+    const term = `${title || ""} ${artist || ""}`.trim()
+    if (!term) return null
+    for (const country of itunesSearchCountries()) {
+        try {
+            const searchUrl = ITUNES_SEARCH + "?media=music&entity=song&limit=8&term=" + encodeURIComponent(term) +
+                (country ? "&country=" + encodeURIComponent(country) : "")
+            const searchRes = await fetch(searchUrl, { headers: { "User-Agent": USER_AGENT } })
+            if (!searchRes.ok) continue
+            const songs = (await searchRes.json())?.results
+            if (!Array.isArray(songs) || !songs.length) continue
+            const match = pickItunesSearchSong(songs, title, artist, durationMs)
+            if (!match?.trackId) continue
+            return await lookupItunesSongById(match.trackId) || match
+        } catch (e) {}
+    }
+    return null
+}
+
+function itunesSearchCountries() {
+    const countries = ["us"]
+    try {
+        const current = region()
+        if (current && !countries.includes(current)) countries.push(current)
+    } catch (e) {}
+    countries.push("")
+    return countries
+}
+
+function pickItunesSearchSong(songs, title, artist, durationMs) {
+    const close = rankItunesSongs(songs, title, artist, durationMs).filter(song => {
+        const songName = cleanTitle(song.trackName || "").toLowerCase()
+        const normTitle = cleanTitle(title).toLowerCase()
+        if (!isCloseTitleMatch(songName, normTitle) || isAlternateCut(song.trackName, title)) return false
+        const songDur = song.trackTimeMillis || 0
+        if (durationMs > 0 && songDur > 0 && Math.abs(songDur - durationMs) > 15000) return false
+        return true
+    })
+    if (!close.length) return null
+
+    const normArtist = cleanArtist(artist).toLowerCase()
+    const artistHits = close.filter(song => {
+        const songArtist = cleanArtist(song.artistName || "").toLowerCase()
+        return !normArtist || (songArtist && artistsLooselyMatch(songArtist, normArtist))
+    })
+    if (artistHits.length) return artistHits[0]
+    if (!normArtist) return close[0]
+
+    const topArtist = cleanArtist(close[0].artistName || "").toLowerCase()
+    if (!topArtist) return null
+    const agreeing = close.filter(song => artistsLooselyMatch(cleanArtist(song.artistName || "").toLowerCase(), topArtist))
+    return agreeing.length >= 2 ? close[0] : null
+}
+
+function itunesLookupCountries() {
+    const countries = ["", "us"]
+    try {
+        const current = region()
+        if (current && !countries.includes(current)) countries.push(current)
+    } catch (e) {}
+    return countries
+}
+
+async function lookupItunesSongById(trackId) {
+    const id = String(trackId || "").trim()
+    if (!/^\d+$/.test(id)) return null
+    for (const country of itunesLookupCountries()) {
+        try {
+            const lookupUrl = "https://itunes.apple.com/lookup?id=" + encodeURIComponent(id) +
+                "&entity=song" + (country ? "&country=" + encodeURIComponent(country) : "")
+            const lookupRes = await fetch(lookupUrl, { headers: { "User-Agent": USER_AGENT } })
+            if (!lookupRes.ok) continue
+            const songs = ((await lookupRes.json())?.results || []).filter(song => song.wrapperType === "track" && song.trackId)
+            const match = songs.find(song => String(song.trackId) === id) || songs[0]
+            if (match) return match
+        } catch (e) {}
+    }
+    return null
+}
+
 async function getLrclibLyrics(track) {
     const title = cleanLrclibText(track.title)
     const artist = cleanLrclibText(track.artist || "")
     const durationSec = Math.floor((track.durationMs || 0) / 1000)
 
-    try {
-        const getUrl = "https://lrclib.net/api/get?track_name=" + encodeURIComponent(title) +
-            "&artist_name=" + encodeURIComponent(artist) +
-            "&duration=" + durationSec
-        const getRes = await fetch(getUrl, { headers: { "User-Agent": USER_AGENT } })
-        if (getRes.ok) {
-            const data = await getRes.json()
-            if (data.syncedLyrics?.trim()) return data.syncedLyrics
-            if (data.plainLyrics?.trim()) return data.plainLyrics
-        }
-    } catch (e) {}
+    if (durationSec > 0) {
+        try {
+            const getUrl = "https://lrclib.net/api/get?track_name=" + encodeURIComponent(title) +
+                "&artist_name=" + encodeURIComponent(artist) +
+                "&duration=" + durationSec
+            const getRes = await fetch(getUrl, { headers: { "User-Agent": USER_AGENT } })
+            if (getRes.ok) {
+                const data = await getRes.json()
+                if (data.syncedLyrics?.trim()) return data.syncedLyrics
+                if (data.plainLyrics?.trim()) return data.plainLyrics
+            }
+        } catch (e) {}
+    }
 
     try {
         const searchUrl = "https://lrclib.net/api/search?track_name=" + encodeURIComponent(title) +
             "&artist_name=" + encodeURIComponent(artist)
         const searchRes = await fetch(searchUrl, { headers: { "User-Agent": USER_AGENT } })
         if (!searchRes.ok) return null
-        const hits = await searchRes.json()
-        if (!Array.isArray(hits) || !hits.length) return null
+        const hits = (await searchRes.json() || []).filter(hit => isAcceptableLrclibHit(hit, title, artist, durationSec, track))
+        if (!hits.length) return null
 
         const syncedHits = hits.filter(hit => hit.syncedLyrics?.trim())
         if (syncedHits.length) {
@@ -210,6 +372,15 @@ async function getLrclibLyrics(track) {
     return null
 }
 
+function isAcceptableLrclibHit(hit, title, artist, durationSec, track) {
+    if (!titlesMatchQuery(hit.trackName || hit.name, title, track) || isAlternateCut(hit.trackName || hit.name, title)) return false
+    const songDur = Number(hit.duration) || 0
+    if (durationSec > 0 && songDur > 0 && Math.abs(songDur - durationSec) > 15) return false
+    const songArtist = cleanArtist(hit.artistName || "")
+    if ((artist || track?.catalogArtist) && songArtist && !artistsMatchQuery(songArtist, artist, track)) return false
+    return true
+}
+
 async function getKugouLyrics(track) {
     const keyword = `${track.title} ${track.artist || ""}`.trim()
     try {
@@ -218,7 +389,7 @@ async function getKugouLyrics(track) {
         const searchRes = await fetch(searchUrl, { headers: { "User-Agent": USER_AGENT } })
         if (!searchRes.ok) return null
         const searchData = await searchRes.json()
-        const best = searchData?.candidates?.[0]
+        const best = pickKugouCandidate(searchData?.candidates, track)
         if (!best?.id || !best?.accesskey) return null
 
         const downloadUrl = "https://lyrics.kugou.com/download?ver=1&client=pc&id=" +
@@ -234,6 +405,41 @@ async function getKugouLyrics(track) {
     }
 }
 
+function pickKugouCandidate(candidates, track) {
+    if (!Array.isArray(candidates) || !candidates.length) return null
+    const title = cleanTitle(track.title).toLowerCase()
+    const artist = cleanArtist(track.artist || "").toLowerCase()
+    const durationMs = track.durationMs || 0
+    const ranked = [...candidates].sort((a, b) => kugouCandidateScore(b, title, artist, durationMs) - kugouCandidateScore(a, title, artist, durationMs))
+    return ranked.find(candidate => isAcceptableKugouCandidate(candidate, track.title, track.artist, durationMs, track)) || null
+}
+
+function isAcceptableKugouCandidate(candidate, title, artist, durationMs, track) {
+    if (!titlesMatchQuery(candidate.song || candidate.songname, title, track) || isAlternateCut(candidate.song || candidate.songname, title)) return false
+    const songDur = Number(candidate.duration) || 0
+    const durationClose = durationMs > 0 && songDur > 0 && Math.abs(songDur - durationMs) <= 30000
+    if (durationMs > 0 && songDur > 0 && !durationClose) return false
+    const songArtist = String(candidate.singer || candidate.singername || "")
+    if ((artist || track?.catalogArtist) && songArtist && !artistsMatchQuery(songArtist, artist, track)) return false
+    return Boolean(candidate.id && candidate.accesskey)
+}
+
+function kugouCandidateScore(candidate, normTitle, normArtist, durationMs) {
+    const songName = cleanTitle(candidate.song || candidate.songname || "").toLowerCase()
+    const songArtist = String(candidate.singer || candidate.singername || "").toLowerCase()
+    let score = Number(candidate.score) || 0
+    if (songName === normTitle) score += 100
+    else if (isCloseTitleMatch(songName, normTitle)) score += 50
+    if (normArtist && songArtist.includes(normArtist)) score += 40
+    const songDur = Number(candidate.duration) || 0
+    if (durationMs > 0 && songDur > 0) {
+        const diff = Math.abs(songDur - durationMs)
+        if (diff < 10000) score += 30
+        else if (diff < 30000) score += 10
+    }
+    return score
+}
+
 async function getNeteaseLyrics(track) {
     const title = cleanTitle(track.title)
     const artist = cleanArtist(track.artist || "")
@@ -241,9 +447,9 @@ async function getNeteaseLyrics(track) {
 
     try {
         const knownId = neteaseSongIdFromResult(track)
-        let songIds = knownId ? [knownId] : await searchNeteaseSongIds(title, artist, durationMs, track.album)
+        let songIds = knownId ? [knownId] : await searchNeteaseSongIds(title, artist, durationMs, track.album, artist, track)
         if (!knownId && !songIds.length && artist) {
-            songIds = await searchNeteaseSongIds(title, "", durationMs, track.album)
+            songIds = await searchNeteaseSongIds(title, "", durationMs, track.album, artist, track)
         }
         for (const songId of songIds) {
             const lyrics = await fetchNeteaseLyricsById(songId)
@@ -258,7 +464,7 @@ function neteaseSongIdFromResult(track) {
     return url.match(/[?&]id=(\d+)/)?.[1] || url.match(/\/song\/(\d+)/)?.[1] || null
 }
 
-async function searchNeteaseSongIds(title, artist, durationMs, album) {
+async function searchNeteaseSongIds(title, artist, durationMs, album, matchArtist = artist, track) {
     const keyword = `${title} ${artist}`.trim()
     if (!keyword) return []
     const searchUrl = "https://music.163.com/api/cloudsearch/pc?s=" + encodeURIComponent(keyword) +
@@ -269,8 +475,8 @@ async function searchNeteaseSongIds(title, artist, durationMs, album) {
     if (!searchRes.ok) return []
     const songs = (await searchRes.json())?.result?.songs
     if (!Array.isArray(songs) || !songs.length) return []
-    return rankNeteaseSongs(songs, title, artist, durationMs, album)
-        .filter(song => isAcceptableNeteaseSong(song, title, artist, durationMs))
+    return rankNeteaseSongs(songs, title, matchArtist, durationMs, album)
+        .filter(song => isAcceptableNeteaseSong(song, title, matchArtist, durationMs, track))
         .map(song => song.id)
         .filter(Boolean)
         .slice(0, 2)
@@ -280,16 +486,13 @@ function neteaseSongArtists(song) {
     return (song.ar || song.artists || []).map(artist => artist?.name).filter(Boolean)
 }
 
-function isAcceptableNeteaseSong(song, title, artist, durationMs) {
-    const songName = cleanTitle(song.name || "").toLowerCase()
-    const normTitle = cleanTitle(title).toLowerCase()
-    if (!isCloseTitleMatch(songName, normTitle) || isAlternateCut(song.name, title)) return false
+function isAcceptableNeteaseSong(song, title, artist, durationMs, track) {
+    if (!titlesMatchQuery(song.name, title, track) || isAlternateCut(song.name, title)) return false
     const songDur = song.dt || song.duration || 0
     const durationClose = durationMs > 0 && songDur > 0 && Math.abs(songDur - durationMs) <= 15000
     if (durationMs > 0 && songDur > 0 && !durationClose) return false
-    const normArtist = cleanArtist(artist).toLowerCase()
-    const songArtist = neteaseSongArtists(song).join(" ").toLowerCase()
-    if (normArtist && songArtist && !artistsLooselyMatch(songArtist, normArtist) && !(songName === normTitle && durationClose)) {
+    const songArtist = neteaseSongArtists(song).join(" ")
+    if ((artist || track?.catalogArtist) && (!songArtist || !artistsMatchQuery(songArtist, artist, track))) {
         return false
     }
     return true
@@ -385,7 +588,7 @@ async function getQqMusicLyrics(track) {
         if (!knownMid && !candidates.length && artist) {
             candidates = await searchQqSongs(title, "")
         }
-        const selected = knownMid ? candidates : pickQqSongs(candidates, title, artist, durationMs, track.album)
+        const selected = knownMid ? candidates : pickQqSongs(candidates, title, artist, durationMs, track.album, track)
         for (const song of selected) {
             const lyrics = await fetchQqLyricsByMid(song.mid)
             const cleaned = cleanQqLyrics(lyrics, song.title || title, song.artist || artist)
@@ -475,23 +678,19 @@ async function searchQqSmartbox(query) {
     }
 }
 
-function pickQqSongs(candidates, title, artist, durationMs, album) {
+function pickQqSongs(candidates, title, artist, durationMs, album, track) {
     const normTitle = cleanTitle(title).toLowerCase()
     const normArtist = cleanArtist(artist).toLowerCase()
     const ranked = [...candidates].sort((a, b) => qqSongScore(b, normTitle, normArtist, durationMs, album) - qqSongScore(a, normTitle, normArtist, durationMs, album))
-    const acceptable = ranked.filter(song => isAcceptableQqSong(song, title, artist, durationMs))
-    return (acceptable.length ? acceptable : ranked.filter(song => isCloseTitleMatch(cleanTitle(song.title).toLowerCase(), normTitle) && !isAlternateCut(song.title, title))).slice(0, 2)
+    return ranked.filter(song => isAcceptableQqSong(song, title, artist, durationMs, track)).slice(0, 2)
 }
 
-function isAcceptableQqSong(song, title, artist, durationMs) {
-    const songName = cleanTitle(song.title || "").toLowerCase()
-    const normTitle = cleanTitle(title).toLowerCase()
-    if (!isCloseTitleMatch(songName, normTitle) || isAlternateCut(song.title, title)) return false
+function isAcceptableQqSong(song, title, artist, durationMs, track) {
+    if (!titlesMatchQuery(song.title, title, track) || isAlternateCut(song.title, title)) return false
     const durationClose = durationMs > 0 && song.durationMs > 0 && Math.abs(song.durationMs - durationMs) <= 15000
     if (durationMs > 0 && song.durationMs > 0 && !durationClose) return false
-    const normArtist = cleanArtist(artist).toLowerCase()
-    const songArtist = String(song.artist || "").toLowerCase()
-    if (normArtist && songArtist && !artistsLooselyMatch(songArtist, normArtist) && !(songName === normTitle && (durationClose || !song.durationMs))) {
+    const songArtist = String(song.artist || "")
+    if ((artist || track?.catalogArtist) && (!songArtist || !artistsMatchQuery(songArtist, artist, track))) {
         return false
     }
     return true
@@ -671,11 +870,66 @@ function cleanQqLyrics(raw, songTitle, artist) {
 
 function isCloseTitleMatch(songName, normTitle) {
     if (!normTitle || !songName) return false
-    return songName === normTitle || songName.startsWith(normTitle + " ") || songName.startsWith(normTitle + "(") || songName.startsWith(normTitle + "（")
+    if (songName === normTitle) return true
+    const songBase = titleBase(songName)
+    const queryBase = titleBase(normTitle)
+    if (songBase && queryBase && songBase === queryBase) return true
+    return ["(", "（", "[", "【", " - ", " feat.", " feat ", " ft.", " ft "].some(suffix =>
+        songName.startsWith(normTitle + suffix) || songName.startsWith(normTitle + " " + suffix) ||
+        (queryBase && (songName.startsWith(queryBase + suffix) || songName.startsWith(queryBase + " " + suffix)))
+    )
+}
+
+function titleBase(title) {
+    let text = cleanTitle(title).toLowerCase()
+    let previous = ""
+    while (text && text !== previous) {
+        previous = text
+        text = text.replace(/\s*[\(（\[【][^\)）\]】]*[\)）\]】]\s*$/u, "").trim()
+    }
+    return text || cleanTitle(title).toLowerCase()
+}
+
+function titlesMatchQuery(songTitle, queryTitle, track) {
+    const songName = cleanTitle(songTitle).toLowerCase()
+    const titles = uniqueLyricValues([queryTitle, track?.matchTitle, track?.title, track?.catalogTitle, titleBase(queryTitle), titleBase(track?.matchTitle), titleBase(track?.catalogTitle)])
+    return titles.some(title => isCloseTitleMatch(songName, cleanTitle(title).toLowerCase()))
 }
 
 function artistsLooselyMatch(songArtist, normArtist) {
     return songArtist.includes(normArtist) || normArtist.includes(cleanArtist(songArtist).toLowerCase())
+}
+
+function artistsMatch(songArtist, queryArtist) {
+    const song = cleanArtist(songArtist).toLowerCase()
+    const query = cleanArtist(queryArtist).toLowerCase()
+    if (!song || !query) return false
+    if (artistsLooselyMatch(String(songArtist || "").toLowerCase(), query) || artistsLooselyMatch(song, query)) return true
+    return cjkArtistsClose(song, query)
+}
+
+function artistsMatchQuery(songArtist, queryArtist, track) {
+    const names = uniqueLyricValues([queryArtist, track?.matchArtist, track?.artist, track?.catalogArtist])
+    if (!names.length) return true
+    return names.some(name => artistsMatch(songArtist, name))
+}
+
+function cjkArtistsClose(left, right) {
+    if (!/[\u3040-\u30ff\u3400-\u9fff]/.test(left) || !/[\u3040-\u30ff\u3400-\u9fff]/.test(right)) return false
+    if (Math.min(left.length, right.length) < 4 || Math.abs(left.length - right.length) > 1) return false
+    return levenshtein(left, right) <= 1
+}
+
+function levenshtein(left, right) {
+    const rows = Array.from({ length: left.length + 1 }, (_, i) => [i])
+    for (let j = 1; j <= right.length; j++) rows[0][j] = j
+    for (let i = 1; i <= left.length; i++) {
+        for (let j = 1; j <= right.length; j++) {
+            const cost = left[i - 1] === right[j - 1] ? 0 : 1
+            rows[i][j] = Math.min(rows[i - 1][j] + 1, rows[i][j - 1] + 1, rows[i - 1][j - 1] + cost)
+        }
+    }
+    return rows[left.length][right.length]
 }
 
 function isAlternateCut(songTitle, queryTitle) {
@@ -753,10 +1007,10 @@ async function resolveAppleTrackIds(track, title, artist, durationMs) {
     const isrcIds = await lookupItunesTrackIdsByIsrc(track.isrc)
     if (isrcIds.length) return isrcIds
 
-    const upcIds = await lookupItunesTrackIdsByUpc(track.upc, title, artist, durationMs)
+    const upcIds = await lookupItunesTrackIdsByUpc(track.upc, title, artist, durationMs, track)
     if (upcIds.length) return upcIds
 
-    return searchItunesTrackIds(title, artist, durationMs)
+    return searchItunesTrackIds(title, artist, durationMs, track)
 }
 
 function appleTrackIdFromResult(track) {
@@ -769,15 +1023,20 @@ function appleTrackIdFromResult(track) {
 async function lookupItunesTrackIdsByIsrc(isrc) {
     const code = normalizeIsrc(isrc)
     if (!code) return []
-    const lookupUrl = "https://itunes.apple.com/lookup?isrc=" + encodeURIComponent(code) +
-        "&country=" + encodeURIComponent(region()) + "&entity=song"
-    const lookupRes = await fetch(lookupUrl, { headers: { "User-Agent": USER_AGENT } })
-    if (!lookupRes.ok) return []
-    const songs = ((await lookupRes.json())?.results || []).filter(song => song.wrapperType === "track" && song.trackId)
-    return songs.map(song => song.trackId)
+    for (const country of itunesLookupCountries()) {
+        try {
+            const lookupUrl = "https://itunes.apple.com/lookup?isrc=" + encodeURIComponent(code) +
+                "&entity=song" + (country ? "&country=" + encodeURIComponent(country) : "")
+            const lookupRes = await fetch(lookupUrl, { headers: { "User-Agent": USER_AGENT } })
+            if (!lookupRes.ok) continue
+            const songs = ((await lookupRes.json())?.results || []).filter(song => song.wrapperType === "track" && song.trackId)
+            if (songs.length) return songs.map(song => song.trackId)
+        } catch (e) {}
+    }
+    return []
 }
 
-async function lookupItunesTrackIdsByUpc(upc, title, artist, durationMs) {
+async function lookupItunesTrackIdsByUpc(upc, title, artist, durationMs, track) {
     const code = String(upc || "").replace(/\D/g, "")
     if (!code) return []
     const lookupUrl = "https://itunes.apple.com/lookup?upc=" + encodeURIComponent(code) +
@@ -785,10 +1044,10 @@ async function lookupItunesTrackIdsByUpc(upc, title, artist, durationMs) {
     const lookupRes = await fetch(lookupUrl, { headers: { "User-Agent": USER_AGENT } })
     if (!lookupRes.ok) return []
     const songs = ((await lookupRes.json())?.results || []).filter(song => song.wrapperType === "track" && song.trackId)
-    return matchingItunesTrackIds(songs, title, artist, durationMs)
+    return matchingItunesTrackIds(songs, title, artist, durationMs, track)
 }
 
-async function searchItunesTrackIds(title, artist, durationMs) {
+async function searchItunesTrackIds(title, artist, durationMs, track) {
     const term = `${title} ${artist}`.trim()
     if (!term) return []
     const searchUrl = ITUNES_SEARCH + "?media=music&entity=song&limit=8&country=" + encodeURIComponent(region()) + "&term=" + encodeURIComponent(term)
@@ -796,26 +1055,23 @@ async function searchItunesTrackIds(title, artist, durationMs) {
     if (!searchRes.ok) return []
     const songs = (await searchRes.json())?.results
     if (!Array.isArray(songs) || !songs.length) return []
-    return matchingItunesTrackIds(songs, title, artist, durationMs)
+    return matchingItunesTrackIds(songs, title, artist, durationMs, track)
 }
 
-function matchingItunesTrackIds(songs, title, artist, durationMs) {
+function matchingItunesTrackIds(songs, title, artist, durationMs, track) {
     return rankItunesSongs(songs, title, artist, durationMs)
-        .filter(song => isAcceptableItunesSong(song, title, artist, durationMs))
+        .filter(song => isAcceptableItunesSong(song, title, artist, durationMs, track))
         .map(song => song.trackId)
         .filter(Boolean)
         .slice(0, 2)
 }
 
-function isAcceptableItunesSong(song, title, artist, durationMs) {
-    const songName = cleanTitle(song.trackName || "").toLowerCase()
-    const normTitle = cleanTitle(title).toLowerCase()
-    if (!normTitle || !(songName === normTitle || songName.startsWith(normTitle) || songName.includes(normTitle))) {
+function isAcceptableItunesSong(song, title, artist, durationMs, track) {
+    if (!titlesMatchQuery(song.trackName, title, track) || isAlternateCut(song.trackName, title)) {
         return false
     }
-    const normArtist = cleanArtist(artist).toLowerCase()
-    const songArtist = cleanArtist(song.artistName || "").toLowerCase()
-    if (normArtist && songArtist && songArtist !== normArtist && !songArtist.includes(normArtist) && !normArtist.includes(songArtist)) {
+    const songArtist = cleanArtist(song.artistName || "")
+    if ((artist || track?.catalogArtist) && songArtist && !artistsMatchQuery(songArtist, artist, track)) {
         return false
     }
     const songDur = song.trackTimeMillis || 0

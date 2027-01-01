@@ -13,7 +13,7 @@ https://github.com/FoxRefire/Librezam/issues/86
 - フォールバックルールに従って自在に設定可能な6つのバックエンド(Shazam、ACRCloud、Audd、Kugou、Netease、Tencent)
 - カスタマイズ可能なストリーミングリンクの表示(Apple Music、Deezer、Spotify、YouTube、YouTube Music、KKBOX、SoundCloud、Tidal、Beatport、QQ Music、Netease Music、Google、DuckDuckGo、MusicBrainz)
 - カバー楽曲の認識(ACRCloud、Kugou、Tencent)
-- 歌詞の表示(Apple、LyricsPlus、LRCLIB、Kugouから取得)
+- 歌詞の表示(Apple、LyricsPlus、LRCLIB、Kugou、Netease、QQ Musicから取得)
 - タブ音声、マイク入力、ファイルから認識可能
 - 履歴のエクスポートとバックアップ
 - 自動認識

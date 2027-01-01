@@ -13,7 +13,7 @@ https://github.com/FoxRefire/Librezam/issues/86
 - Шесть настраиваемых бэкендов (Shazam, ACRCloud, Audd, Kugou, NetEase, Tencent) с правилами резервного переключения
 - Настраиваемые ссылки на стриминг (Apple Music, Deezer, Spotify, YouTube, YouTube Music, KKBOX, SoundCloud, Tidal, Beatport, QQ Music, NetEase Music, Google, DuckDuckGo, MusicBrainz)
 - Распознавание каверов (ACRCloud, Kugou, Tencent)
-- Тексты песен (Apple, LyricsPlus, LRCLIB, Kugou)
+- Тексты песен (Apple, LyricsPlus, LRCLIB, Kugou, NetEase, QQ Music)
 - Распознавание с аудио вкладки, микрофона или из файлов
 - Экспорт и резервное копирование истории
 - Автоматическое распознавание

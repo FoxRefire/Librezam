@@ -13,7 +13,7 @@ https://github.com/FoxRefire/Librezam/issues/86
 - 可依後備規則自由設定的 6 個後端（Shazam、ACRCloud、Audd、Kugou、網易雲、騰訊）
 - 可自訂串流連結（Apple Music、Deezer、Spotify、YouTube、YouTube Music、KKBOX、SoundCloud、Tidal、Beatport、QQ 音樂、網易雲音樂、Google、DuckDuckGo、MusicBrainz）
 - 翻唱曲目辨識（ACRCloud、Kugou、騰訊）
-- 歌詞顯示（來自 Apple、LyricsPlus、LRCLIB、Kugou）
+- 歌詞顯示（來自 Apple、LyricsPlus、LRCLIB、Kugou、網易雲、QQ 音樂）
 - 支援分頁音訊、麥克風輸入、檔案辨識
 - 歷史記錄匯出與備份
 - 自動辨識

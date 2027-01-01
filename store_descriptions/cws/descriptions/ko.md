@@ -13,7 +13,7 @@ https://github.com/FoxRefire/Librezam/issues/86
 - 폴백 규칙으로 자유롭게 설정 가능한 6개 백엔드(Shazam, ACRCloud, Audd, Kugou, NetEase, Tencent)
 - 사용자 지정 스트리밍 링크(Apple Music, Deezer, Spotify, YouTube, YouTube Music, KKBOX, SoundCloud, Tidal, Beatport, QQ Music, NetEase Music, Google, DuckDuckGo, MusicBrainz)
 - 커버 곡 인식(ACRCloud, Kugou, Tencent)
-- 가사 표시(Apple, LyricsPlus, LRCLIB, Kugou)
+- 가사 표시(Apple, LyricsPlus, LRCLIB, Kugou, NetEase, QQ Music)
 - 탭 오디오, 마이크, 파일에서 인식
 - 기록 내보내기 및 백업
 - 자동 인식

@@ -13,7 +13,7 @@ https://github.com/FoxRefire/Librezam/issues/86
 - Sechs konfigurierbare Backends (Shazam, ACRCloud, Audd, Kugou, NetEase, Tencent) mit anpassbaren Fallback-Regeln
 - Anpassbare Streaming-Links (Apple Music, Deezer, Spotify, YouTube, YouTube Music, KKBOX, SoundCloud, Tidal, Beatport, QQ Music, NetEase Music, Google, DuckDuckGo, MusicBrainz)
 - Erkennung von Cover-Versionen (ACRCloud, Kugou, Tencent)
-- Songtexte (von Apple, LyricsPlus, LRCLIB, Kugou)
+- Songtexte (von Apple, LyricsPlus, LRCLIB, Kugou, NetEase, QQ Music)
 - Erkennung aus Tab-Audio, Mikrofon oder Dateien
 - Verlauf exportieren und sichern
 - Automatische Erkennung

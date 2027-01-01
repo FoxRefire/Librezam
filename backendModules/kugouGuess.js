@@ -59,7 +59,8 @@ function mapItem(item) {
         releaseDate,
         year: yearFromDate(releaseDate),
         durationMs,
-        matchOffsetMs: Number.isFinite(Number(item.timeoffset)) ? Number(item.timeoffset) : undefined,
+        // Kugou reports match offset in 64 ms fingerprint frames.
+        matchOffsetMs: Number.isFinite(Number(item.timeoffset)) ? Math.round(Number(item.timeoffset) * 64) : undefined,
         lyricsId: item.lyric_id,
         language: item.res_privilege?.[0]?.trans_param?.language,
         songId: item.mixsongid || item.songid,

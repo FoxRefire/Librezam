@@ -79,17 +79,24 @@ export function parseLyrics(raw) {
     if (!text) return { synced: false, lines: [], plain: "" }
 
     const lines = []
+    let lrcOffsetMs = 0
     for (const row of text.split(/\r?\n/)) {
+        const trimmed = row.trim()
+        const offsetMatch = trimmed.match(/^\[offset:\s*(-?\d+)\s*\]$/i)
+        if (offsetMatch) {
+            lrcOffsetMs = Number(offsetMatch[1]) || 0
+            continue
+        }
         const stamps = [...row.matchAll(/\[(\d{1,3}):(\d{2})(?:[.:](\d{1,3}))?\]/g)]
         if (!stamps.length) {
-            if (/^\[[a-zA-Z]+:/.test(row.trim())) continue
+            if (/^\[[a-zA-Z]+:/.test(trimmed)) continue
             const plainLine = stripWordTimings(row).trim()
             if (plainLine) lines.push({ timeMs: null, text: plainLine })
             continue
         }
         const lyricText = stripWordTimings(row.replace(/\[(\d{1,3}):(\d{2})(?:[.:](\d{1,3}))?\]/g, "")).trim()
         for (const stamp of stamps) {
-            lines.push({ timeMs: lrcStampToMs(stamp), text: lyricText })
+            lines.push({ timeMs: lrcStampToMs(stamp) + lrcOffsetMs, text: lyricText })
         }
     }
 
@@ -137,6 +144,8 @@ async function lookupLyrics(track, fallback) {
         songMid: track.songMid,
         netease_music: track.netease_music,
         qq_music: track.qq_music,
+        lyricsId: track.lyricsId,
+        artists: track.artists,
     }
 
     await enrichLyricsQuery(query)
@@ -149,7 +158,7 @@ async function lookupLyrics(track, fallback) {
             const raw = await lookupProviderLyrics(provider, query)
             if (!raw || !String(raw).trim()) continue
             const parsed = parseLyrics(raw)
-            if (!parsed.plain) continue
+            if (!parsed.plain || lyricPlainLooksUnusable(parsed.plain)) continue
             const hit = { provider: provider.name, raw: String(raw).trim(), ...parsed }
             if (hit.synced) return hit
             if (!plainFallback) plainFallback = hit
@@ -175,13 +184,8 @@ async function lookupProviderLyrics(provider, query) {
 }
 
 function searchIdentities(query) {
-    const titles = uniqueLyricValues([
-        query.title,
-        titleBase(query.title),
-        query.catalogTitle,
-        titleBase(query.catalogTitle),
-    ])
-    const artists = uniqueLyricValues([query.artist, query.catalogArtist])
+    const titles = lyricsSearchTitles(query)
+    const artists = lyricsSearchArtists(query)
     const identities = []
     for (const title of titles) {
         for (const artist of artists.length ? artists : [""]) {
@@ -389,20 +393,34 @@ async function getKugouLyrics(track) {
         const searchRes = await fetch(searchUrl, { headers: { "User-Agent": USER_AGENT } })
         if (!searchRes.ok) return null
         const searchData = await searchRes.json()
-        const best = pickKugouCandidate(searchData?.candidates, track)
-        if (!best?.id || !best?.accesskey) return null
-
-        const downloadUrl = "https://lyrics.kugou.com/download?ver=1&client=pc&id=" +
-            encodeURIComponent(best.id) + "&accesskey=" + encodeURIComponent(best.accesskey) +
-            "&fmt=lrc&charset=utf8"
-        const downloadRes = await fetch(downloadUrl, { headers: { "User-Agent": USER_AGENT } })
-        if (!downloadRes.ok) return null
-        const downloadData = await downloadRes.json()
-        if (!downloadData?.content) return null
-        return decodeBase64Utf8(downloadData.content)
+        const candidates = rankKugouCandidates(searchData?.candidates, track)
+        for (const candidate of candidates) {
+            const downloadUrl = "https://lyrics.kugou.com/download?ver=1&client=pc&id=" +
+                encodeURIComponent(candidate.id) + "&accesskey=" + encodeURIComponent(candidate.accesskey) +
+                "&fmt=lrc&charset=utf8"
+            const downloadRes = await fetch(downloadUrl, { headers: { "User-Agent": USER_AGENT } })
+            if (!downloadRes.ok) continue
+            const downloadData = await downloadRes.json()
+            if (!downloadData?.content) continue
+            const raw = decodeBase64Utf8(downloadData.content)
+            if (lyricPlainLooksUnusable(parseLyrics(raw).plain)) continue
+            return raw
+        }
+        return null
     } catch (e) {
         return null
     }
+}
+
+function rankKugouCandidates(candidates, track) {
+    if (!Array.isArray(candidates) || !candidates.length) return []
+    const title = cleanTitle(track.title).toLowerCase()
+    const artist = cleanArtist(track.artist || "").toLowerCase()
+    const durationMs = track.durationMs || 0
+    const lyricsId = Number(track.lyricsId) || 0
+    return [...candidates]
+        .sort((a, b) => kugouCandidateScore(b, title, artist, durationMs, lyricsId) - kugouCandidateScore(a, title, artist, durationMs, lyricsId))
+        .filter(candidate => isAcceptableKugouCandidate(candidate, track.title, track.artist, durationMs, track))
 }
 
 function pickKugouCandidate(candidates, track) {
@@ -415,7 +433,9 @@ function pickKugouCandidate(candidates, track) {
 }
 
 function isAcceptableKugouCandidate(candidate, title, artist, durationMs, track) {
-    if (!titlesMatchQuery(candidate.song || candidate.songname, title, track) || isAlternateCut(candidate.song || candidate.songname, title)) return false
+    const songTitle = candidate.song || candidate.songname
+    if (!titlesMatchQuery(songTitle, title, track) || isAlternateCut(songTitle, title)) return false
+    if (isLowQualityKugouCandidate(candidate, songTitle)) return false
     const songDur = Number(candidate.duration) || 0
     const durationClose = durationMs > 0 && songDur > 0 && Math.abs(songDur - durationMs) <= 30000
     if (durationMs > 0 && songDur > 0 && !durationClose) return false
@@ -424,7 +444,7 @@ function isAcceptableKugouCandidate(candidate, title, artist, durationMs, track)
     return Boolean(candidate.id && candidate.accesskey)
 }
 
-function kugouCandidateScore(candidate, normTitle, normArtist, durationMs) {
+function kugouCandidateScore(candidate, normTitle, normArtist, durationMs, lyricsId = 0) {
     const songName = cleanTitle(candidate.song || candidate.songname || "").toLowerCase()
     const songArtist = String(candidate.singer || candidate.singername || "").toLowerCase()
     let score = Number(candidate.score) || 0
@@ -437,7 +457,36 @@ function kugouCandidateScore(candidate, normTitle, normArtist, durationMs) {
         if (diff < 10000) score += 30
         else if (diff < 30000) score += 10
     }
+    const productFrom = String(candidate.product_from || "")
+    if (productFrom.includes("官方")) score += 30
+    const language = String(candidate.language || "")
+    if (language.includes("日语")) score += 25
+    else if (language.includes("汉语") || language.includes("国语")) score += 15
+    else if (language.includes("纯音乐")) score -= 80
+    if (lyricsId && Number(candidate.id) === lyricsId) score += 120
     return score
+}
+
+function isLowQualityKugouCandidate(candidate, songTitle) {
+    const language = String(candidate.language || "")
+    if (language.includes("纯音乐")) return true
+    const song = String(songTitle || "")
+    if (/instrumental|off[\s-]?vocal|伴奏/i.test(song)) return true
+    return false
+}
+
+function lyricPlainLooksUnusable(plain) {
+    const lines = String(plain || "").split(/\r?\n/).map(line => line.trim()).filter(Boolean).slice(0, 10)
+    if (!lines.length) return false
+    let brokenLines = 0
+    for (const line of lines) {
+        if (/[\u3040-\u30ff\u3400-\u9fff]/.test(line)) continue
+        const tokens = line.split(/\s+/)
+        if (tokens.length < 5) continue
+        const shortLatin = tokens.filter(token => token.length >= 1 && token.length <= 4 && /^[A-Za-z]+$/.test(token)).length
+        if (shortLatin >= Math.floor(tokens.length * 0.65)) brokenLines++
+    }
+    return brokenLines >= 2
 }
 
 async function getNeteaseLyrics(track) {
@@ -892,7 +941,12 @@ function titleBase(title) {
 
 function titlesMatchQuery(songTitle, queryTitle, track) {
     const songName = cleanTitle(songTitle).toLowerCase()
-    const titles = uniqueLyricValues([queryTitle, track?.matchTitle, track?.title, track?.catalogTitle, titleBase(queryTitle), titleBase(track?.matchTitle), titleBase(track?.catalogTitle)])
+    const titles = uniqueLyricValues([
+        ...lyricsSearchTitles(track || {}),
+        queryTitle,
+        lyricsPrimaryTitle(queryTitle),
+        titleBase(queryTitle),
+    ])
     return titles.some(title => isCloseTitleMatch(songName, cleanTitle(title).toLowerCase()))
 }
 
@@ -909,7 +963,11 @@ function artistsMatch(songArtist, queryArtist) {
 }
 
 function artistsMatchQuery(songArtist, queryArtist, track) {
-    const names = uniqueLyricValues([queryArtist, track?.matchArtist, track?.artist, track?.catalogArtist])
+    const names = uniqueLyricValues([
+        ...lyricsSearchArtists(track || {}),
+        queryArtist,
+        track?.matchArtist,
+    ])
     if (!names.length) return true
     return names.some(name => artistsMatch(songArtist, name))
 }
@@ -961,26 +1019,122 @@ function decodeMaybeBase64(value) {
 }
 
 async function getLyricsPlusLyrics(track) {
-    const title = cleanTitle(track.title)
-    const artist = cleanArtist(track.artist || "")
-    const durationSec = (track.durationMs || 0) / 1000
+    const durationSec = Math.max(0, Math.floor((track.durationMs || 0) / 1000))
+    const titles = lyricsSearchTitles(track)
+    const artists = lyricsSearchArtists(track)
+    if (!artists.length) return null
 
-    for (const server of LYRICSPLUS_MIRRORS) {
-        try {
-            const url = server + "/v2/lyrics/get?title=" + encodeURIComponent(title) +
-                "&artist=" + encodeURIComponent(artist) +
-                (durationSec > 0 ? "&duration=" + durationSec : "")
-            const res = await fetch(url, {
-                headers: { "Accept": "application/json", "User-Agent": USER_AGENT },
-            })
-            if (!res.ok) continue
-            const data = await res.json()
-            if (!data || !Array.isArray(data.lyrics) || !data.lyrics.length) continue
-            const lrc = buildLyricsPlusLRC(data)
-            if (lrc?.trim()) return lrc.trim()
-        } catch (e) {}
+    for (const title of titles) {
+        for (const artist of artists) {
+            const hit = await fetchLyricsPlusHit(title, artist, durationSec)
+            if (hit?.trim()) return hit.trim()
+        }
     }
     return null
+}
+
+async function fetchLyricsPlusHit(title, artist, durationSec) {
+    const durations = [...new Set(durationSec > 0 ? [durationSec, 0] : [0])]
+    for (const duration of durations) {
+        for (const server of LYRICSPLUS_MIRRORS) {
+            try {
+                const url = server + "/v2/lyrics/get?title=" + encodeURIComponent(title) +
+                    "&artist=" + encodeURIComponent(artist) +
+                    (duration > 0 ? "&duration=" + duration : "")
+                const res = await fetch(url, {
+                    headers: { "Accept": "application/json", "User-Agent": USER_AGENT },
+                })
+                if (!res.ok) continue
+                const data = await res.json()
+                if (!data || !Array.isArray(data.lyrics) || !data.lyrics.length) continue
+                const lrc = buildLyricsPlusLRC(data)
+                if (lrc?.trim()) return lrc.trim()
+            } catch (e) {}
+        }
+    }
+    return null
+}
+
+function lyricsSearchTitles(track) {
+    const ordered = []
+    const seen = new Set()
+    const addTitle = raw => {
+        const text = String(raw || "").trim()
+        if (!text) return
+        const candidates = [
+            lyricsPrimaryTitle(text),
+            cleanTitle(text),
+            titleBase(text),
+            text,
+        ]
+        for (const title of candidates) {
+            const key = String(title || "").trim()
+            if (!key || seen.has(key)) continue
+            seen.add(key)
+            ordered.push(key)
+        }
+    }
+    addTitle(track.catalogTitle)
+    addTitle(track.title)
+    addTitle(track.matchTitle)
+    return ordered
+}
+
+function lyricsSearchArtists(track) {
+    const ordered = []
+    const seen = new Set()
+    const add = name => {
+        const text = String(name || "").trim()
+        if (!text) return
+        const candidates = [lyricsArtistBase(text), ...splitArtistTokens(text).map(lyricsArtistBase)]
+        for (const artist of candidates) {
+            const key = String(artist || "").trim()
+            if (!key || seen.has(key)) continue
+            seen.add(key)
+            ordered.push(key)
+        }
+    }
+    add(track.catalogArtist)
+    add(track.artist || "")
+    if (Array.isArray(track.artists)) track.artists.forEach(add)
+    for (const name of lyricArtistNames(track)) add(name)
+    return ordered
+}
+
+function lyricsPrimaryTitle(title) {
+    let text = cleanTitle(title)
+    text = text.replace(/\s+sung by\b.*$/i, "").trim()
+    return stripTrailingParentheticals(text).trim()
+}
+
+function lyricsArtistBase(name) {
+    return cleanArtist(name)
+}
+
+function stripTrailingParentheticals(text) {
+    let out = String(text || "").trim()
+    let previous = ""
+    while (out && out !== previous) {
+        previous = out
+        out = out.replace(/\s*[\(（][^)）]*[\)）]\s*$/u, "").trim()
+    }
+    return out
+}
+
+function lyricArtistNames(track) {
+    const seeds = [track.artist, track.catalogArtist, ...(Array.isArray(track.artists) ? track.artists : [])]
+    const tokens = []
+    for (const seed of seeds) {
+        const text = String(seed || "").trim()
+        if (!text) continue
+        tokens.push(text)
+        tokens.push(...splitArtistTokens(text))
+    }
+    return uniqueLyricValues(...tokens)
+}
+
+function splitArtistTokens(text) {
+    return String(text || "").split(/[,&/、]/).map(part => part.trim()).filter(Boolean)
 }
 
 async function getAppleMusicLyrics(track) {
@@ -1199,11 +1353,15 @@ function cleanTitle(title) {
 }
 
 function cleanArtist(artist) {
-    return String(artist || "").split(/[,&/]/)[0].trim()
+    return splitArtistTokens(stripTrailingParentheticals(String(artist || "").trim()))[0] || ""
 }
 
 function stripWordTimings(text) {
-    return String(text || "").replace(/<\d{1,3}:\d{2}(?:[.:]\d{1,3})?>/g, "")
+    return String(text || "")
+        .replace(/<\d{1,3}:\d{2}(?:[.:]\d{1,3})?>/g, "")
+        .replace(/<\d+,\d+,\d+>/g, "")
+        .replace(/(?<=[\u3040-\u30ff\u3400-\u9fff])\s+(?=[\u3040-\u30ff\u3400-\u9fff])/g, "")
+        .replace(/\s{2,}/g, " ")
 }
 
 function lrcStampToMs(stamp) {
